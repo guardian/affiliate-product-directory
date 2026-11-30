@@ -161,6 +161,8 @@ const CurrentPrice = ({
 	articleCurrency?: Currency;
 }) => {
 	const [editing, setEditing] = useState(false);
+	// Where the edit button was when pressed, so the embed can open the modal beside it.
+	const [anchorTop, setAnchorTop] = useState<number>();
 	const { currency, price, updatedBy } = link;
 	const shown =
 		currency !== undefined && price !== undefined ? (
@@ -179,13 +181,17 @@ const CurrentPrice = ({
 				theme={plainIconTheme}
 				cssOverrides={plainIconStyles}
 				ariaLabel={`${updatedBy === 'manualOverride' ? 'Change' : 'Set'} the price at ${link.retailer ?? link.url} by hand`}
-				onPress={() => setEditing(true)}
+				onPress={(event) => {
+					setAnchorTop(event.target.getBoundingClientRect().top);
+					setEditing(true);
+				}}
 			/>
 			{editing && (
 				<PriceOverrideModal
 					link={link}
 					productName={productName}
 					articleCurrency={articleCurrency}
+					anchorTop={anchorTop}
 					isOpen={editing}
 					onOpenChange={setEditing}
 				/>

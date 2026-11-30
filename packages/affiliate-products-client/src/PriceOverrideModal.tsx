@@ -10,7 +10,7 @@ import { Option, Select } from '@guardian/stand/Select';
 import { TextInput } from '@guardian/stand/TextInput';
 import { Typography } from '@guardian/stand/Typography';
 import { parseDate } from '@internationalized/date';
-import { useContext, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import type { DateValue } from 'react-aria-components';
 import { removePriceOverride, setPriceOverride } from './api/manualOverride';
 import {
@@ -87,6 +87,16 @@ const modalTheme = {
 	overlay: { position: 'fixed', overflow: 'auto' },
 };
 
+// The embed's iframe is as tall as its list, so Stand's centring would squeeze the modal into
+// a short list, or put it halfway down a long one. It opens beside the edit button instead, at
+// its full height, and the embed grows the iframe to fit it.
+const embedModalStyles = (anchorTop = 0) => css`
+	position: absolute;
+	top: ${Math.max(8, anchorTop - 8)}px;
+	translate: -50% 0;
+	max-height: none;
+`;
+
 /**
  * A form to set a product link's price by hand, or to remove a price set by hand. The
  * price providers leave a manual price as it is until it expires or is removed.
@@ -95,6 +105,7 @@ export const PriceOverrideModal = ({
 	link,
 	productName,
 	articleCurrency,
+	anchorTop,
 	isOpen,
 	onOpenChange,
 }: {
@@ -102,10 +113,13 @@ export const PriceOverrideModal = ({
 	productName?: string;
 	/** The currency the article's section is priced in, to warn when another is chosen. */
 	articleCurrency?: Currency;
+	/** Where the button that opened the modal is, from the top of the window. */
+	anchorTop?: number;
 	isOpen: boolean;
 	onOpenChange: (isOpen: boolean) => void;
 }) => {
-	const { onPriceEdit, draftRegion } = useContext(PriceEditingContext);
+	const { onPriceEdit, draftRegion, onModalBottom } =
+		useContext(PriceEditingContext);
 	const isOverridden = link.updatedBy === 'manualOverride';
 	const [currency, setCurrency] = useState<Currency>(defaultCurrency(link));
 	const [price, setPrice] = useState(
@@ -126,6 +140,24 @@ export const PriceOverrideModal = ({
 	const [submitted, setSubmitted] = useState(false);
 	const [saving, setSaving] = useState(false);
 	const [error, setError] = useState<string>();
+
+	// Tells the embed where the modal ends while it's open. Stand's Dialog doesn't take a ref,
+	// so the modal's box is found from its content.
+	const contentRef = useRef<HTMLDivElement>(null);
+	useEffect(() => {
+		const box = contentRef.current?.closest('[role="dialog"]')?.parentElement;
+		if (!onModalBottom || !box) {
+			return;
+		}
+		const observer = new ResizeObserver(() =>
+			onModalBottom(box.getBoundingClientRect().bottom),
+		);
+		observer.observe(box);
+		return () => {
+			observer.disconnect();
+			onModalBottom(undefined);
+		};
+	}, [onModalBottom]);
 
 	const amount = Number(price.trim());
 	const priceError =
@@ -181,6 +213,7 @@ export const PriceOverrideModal = ({
 			onOpenChange={onOpenChange}
 			isDismissable={!saving}
 			theme={modalTheme}
+			cssOverrides={onModalBottom && embedModalStyles(anchorTop)}
 		>
 			<Dialog>
 				<Dialog.Dismiss ariaLabel="Close" />
@@ -188,7 +221,7 @@ export const PriceOverrideModal = ({
 					{isOverridden ? 'Change manual price' : 'Set price manually'}
 				</Dialog.Header>
 				<Dialog.Content>
-					<div>
+					<div ref={contentRef}>
 						<div css={summaryStyles}>
 							{productName && (
 								<Typography element="div" variant="bodyBoldSm">
