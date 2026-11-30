@@ -3,7 +3,7 @@ import type { GuStack } from '@guardian/cdk/lib/constructs/core';
 import { GuCname } from '@guardian/cdk/lib/constructs/dns';
 import { GuApiLambda } from '@guardian/cdk/lib/patterns/api-lambda';
 import { Duration } from 'aws-cdk-lib';
-import { EndpointType } from 'aws-cdk-lib/aws-apigateway';
+import { EndpointType, ResponseType } from 'aws-cdk-lib/aws-apigateway';
 import { type Policy, PolicyStatement } from 'aws-cdk-lib/aws-iam';
 import { Architecture, Runtime } from 'aws-cdk-lib/aws-lambda';
 import { StringParameter } from 'aws-cdk-lib/aws-ssm';
@@ -56,6 +56,16 @@ export function createTool(
 			},
 		},
 	});
+	for (const type of [ResponseType.UNAUTHORIZED, ResponseType.ACCESS_DENIED]) {
+		toolLambda.api.addGatewayResponse(`${type.responseType}Redirect`, {
+			type,
+			statusCode: '302',
+			responseHeaders: {
+				// the single quotes inside the string are required: they mark a static value
+				Location: "'https://example.com/login'",
+			},
+		});
+	}
 
 	// The public key for checking Panda cookies for Auth. verification.
 	toolLambda.addToRolePolicy(
