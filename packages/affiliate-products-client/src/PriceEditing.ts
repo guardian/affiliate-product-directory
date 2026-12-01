@@ -9,6 +9,12 @@ export interface PriceEditing {
 	 * the directory doesn't have yet adds it to the directory.
 	 */
 	draftRegion?: Region;
+	/**
+	 * In Composer's embed, whose iframe is as tall as its contents rather than the screen:
+	 * told where the open price modal ends, or undefined once it closes, so the iframe can
+	 * grow to fit it.
+	 */
+	onModalBottom?: (bottom: number | undefined) => void;
 }
 
 export const PriceEditingContext = createContext<PriceEditing>({
