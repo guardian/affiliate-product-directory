@@ -42,7 +42,7 @@ export const Embed = () => {
 	// Fetches the prices for the latest article again, once one has been sent.
 	const reloadRef = useRef<() => void>(() => undefined);
 	// Where the open price modal ends, which the iframe must be tall enough to show.
-	const modalBottomRef = useRef<number>();
+	const modalBottomRef = useRef<number>(undefined);
 	// Tells Composer the height again, once the embed is listening.
 	const sendHeightRef = useRef<() => void>(() => undefined);
 
