@@ -125,6 +125,111 @@ const productElement: BlockElement = {
 };
 
 describe('extractAllProductsFromArticle', () => {
+	const retailerUrl =
+		'https://www.lookfantastic.com/p/laneige-water-bank-blue-hyaluronic-acid-cream-moisturiser-50ml/14979949/';
+	const skimlinksUrl = `https://go.skimresources.com?id=114047X1781228&xs=1&url=${retailerUrl}&sref=https://www.theguardian.com/thefilter/2026/nov/14/best-christmas-gifts-ideas-filter-uk-2026`;
+
+	const extractUrls = (urls: string[], source: string) => {
+		const productTypeData = productElement.productTypeData;
+		if (!productTypeData) {
+			throw new Error('Expected product fixture to contain product data');
+		}
+		const buttons: BlockElement[] = urls.map((url) => ({
+			type: ElementType.LINK,
+			assets: [],
+			linkTypeData: { url, linkType: LinkType.PRODUCT_BUTTON },
+		}));
+		return extractAllProductsFromArticle({
+			...content,
+			blocks: {
+				body: [
+					{
+						...block,
+						elements:
+							source === 'standalone buttons'
+								? buttons
+								: [
+										{
+											...productElement,
+											productTypeData: {
+												...productTypeData,
+												productCtas:
+													source === 'product CTAs'
+														? urls.map((url) => ({ url }))
+														: [],
+												content: source === 'nested buttons' ? buttons : [],
+											},
+										},
+									],
+					},
+				],
+			},
+		});
+	};
+
+	it.each(['product CTAs', 'standalone buttons', 'nested buttons'])(
+		'extracts the retailer URL from Skimlinks in %s for both tables',
+		(source) => {
+			const result = extractUrls([skimlinksUrl], source);
+
+			expect(result).toHaveLength(1);
+			expect(result[0]?.pricing.productMerchantUrl).toBe(retailerUrl);
+			expect(result[0]?.article.productMerchantUrl).toBe(retailerUrl);
+		},
+	);
+
+	it('decodes an encoded destination without losing retailer query parameters', () => {
+		const destination = `${retailerUrl}?colour=blue&size=50%20ml`;
+		const result = extractUrls(
+			[
+				`https://go.skimresources.com/?url=${encodeURIComponent(destination)}&sref=article`,
+			],
+			'product CTAs',
+		);
+
+		expect(result[0]?.pricing.productMerchantUrl).toBe(destination);
+	});
+
+	it('deduplicates direct and wrapped URLs after extracting the retailer URL', () => {
+		expect(
+			extractUrls([retailerUrl, skimlinksUrl], 'product CTAs'),
+		).toHaveLength(1);
+	});
+
+	it.each([
+		`https://skimresources.com/?url=${encodeURIComponent(retailerUrl)}`,
+		`https://GO.SKIMRESOURCES.COM/?url=${encodeURIComponent(retailerUrl)}`,
+		`https://go.skimresources.com/?url=${encodeURIComponent(skimlinksUrl)}`,
+	])('unwraps Skimresources domains and nested wrappers: %s', (url) => {
+		const result = extractUrls([url], 'product CTAs');
+
+		expect(result[0]?.pricing.productMerchantUrl).toBe(retailerUrl);
+		expect(result[0]?.article.productMerchantUrl).toBe(retailerUrl);
+	});
+
+	it.each([
+		'https://go.skimresources.com/?id=123',
+		'https://go.skimresources.com/?url=',
+		'https://go.skimresources.com/?url=not-a-url',
+		'https://go.skimresources.com/?url=javascript:alert(1)',
+		'https://go.skimresources.com/?url=https%3A%2F%2Fgo.skimresources.com%2F',
+	])(
+		'skips a Skimlinks URL without a valid retailer destination: %s',
+		(url) => {
+			expect(extractUrls([url], 'product CTAs')).toEqual([]);
+		},
+	);
+
+	it.each([
+		`${retailerUrl}?url=https://example.com/&sref=retailer`,
+		'https://skimresources.com.example.com/?url=https://example.com/',
+		'https://not-skimresources.com/?url=https://example.com/',
+	])('preserves non-Skimlinks URLs unchanged: %s', (url) => {
+		expect(
+			extractUrls([url], 'product CTAs')[0]?.pricing.productMerchantUrl,
+		).toBe(url);
+	});
+
 	it('should extract all unique URLs from product CTAs and product links in content', () => {
 		const result = extractAllProductsFromArticle({
 			...content,

@@ -1,4 +1,5 @@
 import type { Product } from '@common/models';
+import { getRetailerUrl } from '@common/retailer-url';
 import type { Article, ArticlesPage } from '@common/tool-models';
 import type { GetProductPrices, ProductPrices } from './types';
 
@@ -12,7 +13,14 @@ export const createProductPrices =
 		getProductsByUrl: (urls: string[]) => Promise<Product[]>,
 	): GetProductPrices =>
 	async (urls) => {
-		const products = await getProductsByUrl(urls);
+		const retailerUrls = [
+			...new Set(
+				urls
+					.map(getRetailerUrl)
+					.filter((url): url is string => url !== undefined),
+			),
+		];
+		const products = await getProductsByUrl(retailerUrls);
 		return new Map(
 			products
 				.filter(
@@ -57,10 +65,13 @@ export const attachProductPrices = (
 		...article,
 		products: article.products.map((product) => ({
 			...product,
-			links: product.links.map((link) => ({
-				...link,
-				...prices.get(link.url),
-			})),
+			links: product.links.map((link) => {
+				const retailerUrl = getRetailerUrl(link.url);
+				return {
+					...link,
+					...(retailerUrl === undefined ? undefined : prices.get(retailerUrl)),
+				};
+			}),
 		})),
 	});
 	return {
