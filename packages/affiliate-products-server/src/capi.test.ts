@@ -409,7 +409,7 @@ describe('live pricing', () => {
 			.mockResolvedValueOnce(scanResponse([]))
 			.mockResolvedValueOnce(Response.json(searchResponse));
 
-		await createListArticles()(2, undefined, true);
+		await createListArticles()(1, undefined, true);
 
 		const [scan1, scan2, page] = searchUrls(fetch);
 		expect(scan1?.searchParams.get('show-fields')).toBe('livePricingEnabled');
@@ -418,7 +418,30 @@ describe('live pricing', () => {
 		expect(scan2?.searchParams.get('page')).toBe('2');
 		expect(page?.searchParams.get('ids')).toBe(flaggedId);
 		expect(page?.searchParams.has('section')).toBe(false);
-		expect(page?.searchParams.get('page')).toBe('2');
+		expect(page?.searchParams.get('page')).toBe('1');
+	});
+
+	it("searches for just the page's flagged articles, and pages through them itself", async () => {
+		const ids = Array.from({ length: 30 }, (_, i) => `thefilter/flagged-${i}`);
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				scanResponse(
+					ids.map((id) => ({
+						...result,
+						id,
+						fields: { livePricingEnabled: 'true' },
+					})),
+				),
+			)
+			.mockResolvedValueOnce(Response.json(searchResponse));
+
+		const articlesPage = await createListArticles()(2, undefined, true);
+
+		const [, page] = searchUrls(fetch);
+		expect(page?.searchParams.get('ids')).toBe(ids.slice(25).join(','));
+		expect(page?.searchParams.get('page')).toBe('1');
+		expect(articlesPage).toMatchObject({ currentPage: 2, pages: 2, total: 30 });
 	});
 
 	it("reads just the section's articles", async () => {
@@ -461,7 +484,7 @@ describe('live pricing', () => {
 
 		await Promise.all([
 			listArticles(1, 'thefilter', true),
-			listArticles(2, 'thefilter', true),
+			listArticles(1, 'thefilter', true),
 		]);
 
 		// One scan, then a page of the articles for each request.
@@ -500,7 +523,7 @@ describe('live pricing', () => {
 			const listArticles = createListArticles();
 
 			await listArticles(1, 'thefilter', true);
-			await listArticles(2, 'thefilter', true);
+			await listArticles(1, 'thefilter', true);
 			// The scan, then a page of the articles each time.
 			expect(fetch).toHaveBeenCalledTimes(3);
 

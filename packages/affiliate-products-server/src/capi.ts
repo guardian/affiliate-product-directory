@@ -1,7 +1,7 @@
 import { getCapiKey } from '@common/capiKey';
 import { extractProducts } from '@common/products';
 import { articlesPageSize, SectionSchema } from '@common/tool-models';
-import type { Article, Section } from '@common/tool-models';
+import type { Article, ArticlesPage, Section } from '@common/tool-models';
 import { bodyLinks, countLinks, linkKind } from './linkCounts';
 import {
 	type CapiResult,
@@ -234,24 +234,22 @@ export function createCapiArticles(options: CapiOptions): ListArticles {
 	const { baseUrl, readSkimlinksDomains } = options;
 	const listLivePricingIds = createLivePricingIds(options);
 
-	return async (page, section, onlyLivePricing = false) => {
-		const ids = onlyLivePricing ? await listLivePricingIds(section) : [];
-		if (onlyLivePricing && ids.length === 0) {
-			return { articles: [], currentPage: 1, pages: 0, total: 0 };
-		}
-		const params = {
-			// Just the articles with live pricing, which are already only from the section.
-			...(onlyLivePricing
-				? { ids: ids.join(',') }
-				: { section: section ?? SectionSchema.options.join('|') }),
-			'order-by': 'newest',
-			'page-size': String(articlesPageSize),
-			page: String(page),
-			...articleQuery,
-		};
+	const searchArticles = async (
+		page: number,
+		params: Record<string, string>,
+	): Promise<ArticlesPage> => {
 		const [{ currentPage, pages, total, results }, skimlinksDomains] =
 			await Promise.all([
-				searchCapi(baseUrl, params, `CAPI search for page ${page}`),
+				searchCapi(
+					baseUrl,
+					{
+						...params,
+						'order-by': 'newest',
+						'page-size': String(articlesPageSize),
+						...articleQuery,
+					},
+					`CAPI search for page ${page}`,
+				),
 				readSkimlinksDomains(),
 			]);
 		return {
@@ -261,6 +259,36 @@ export function createCapiArticles(options: CapiOptions): ListArticles {
 			currentPage,
 			pages,
 			total,
+		};
+	};
+
+	return async (page, section, onlyLivePricing = false) => {
+		if (!onlyLivePricing) {
+			return searchArticles(page, {
+				section: section ?? SectionSchema.options.join('|'),
+				page: String(page),
+			});
+		}
+
+		const ids = await listLivePricingIds(section);
+		// CAPI rejects a search for all of them when there are many, so it's sent just this
+		// page's. The scan found them newest first.
+		const pageIds = ids.slice(
+			(page - 1) * articlesPageSize,
+			page * articlesPageSize,
+		);
+		if (pageIds.length === 0) {
+			return { articles: [], currentPage: 1, pages: 0, total: 0 };
+		}
+		const { articles } = await searchArticles(page, {
+			ids: pageIds.join(','),
+			page: '1',
+		});
+		return {
+			articles,
+			currentPage: page,
+			pages: Math.ceil(ids.length / articlesPageSize),
+			total: ids.length,
 		};
 	};
 }
