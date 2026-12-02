@@ -6,8 +6,8 @@ import type { Auth } from './types';
 // PORT lets a second copy run alongside one already on 3040.
 const port = Number(process.env.PORT ?? 3040);
 
-// The CAPI and Composer stage to use locally.
-const stage = 'CODE';
+// The CAPI, Composer and tables' stage to use locally: CODE, unless STAGE says otherwise.
+const stage = process.env.STAGE ?? 'CODE';
 
 // The price providers read their credentials from this stack's parameters, as the Lambda does.
 process.env.STACK ??= 'frontend';
