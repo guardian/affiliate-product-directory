@@ -126,7 +126,7 @@ export function createPriceReportLambda(
 	{ appName, stage, snsTopic, alarmActionsEnabled }: CreateLambdasProps,
 ): GuLambdaFunction {
 	const role = new Role(scope, 'price-report-lambda', {
-		roleName: `price-report-lambda-role-${stage}`,
+		roleName: `price-report-lambda-${stage}`,
 		assumedBy: new ServicePrincipal('lambda.amazonaws.com'),
 		managedPolicies: [
 			ManagedPolicy.fromAwsManagedPolicyName(

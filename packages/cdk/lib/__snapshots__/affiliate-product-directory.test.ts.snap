@@ -3291,7 +3291,7 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
             ],
           },
         ],
-        "RoleName": "price-report-lambda-role-TEST",
+        "RoleName": "price-report-lambda-TEST",
         "Tags": [
           {
             "Key": "App",
