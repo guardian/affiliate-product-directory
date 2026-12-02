@@ -191,8 +191,6 @@ export function createApp({
 						),
 					);
 			}
-			// API Gateway's authoriser sends most logged-out users to the login page before they get
-			// here, but its check is cached, so a cookie that has expired since still gets through.
 			const returnUrl = `https://${req.get('host')}${req.originalUrl}`;
 			return res.redirect(
 				`${auth.loginUrl}?returnUrl=${encodeURIComponent(returnUrl)}`,
@@ -206,7 +204,7 @@ export function createApp({
 		}
 
 		res.locals.user = user;
-		return next();
+		next();
 	});
 
 	app.get('/api/auth', async (_req, res) => {
