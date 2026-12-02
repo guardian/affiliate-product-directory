@@ -574,21 +574,14 @@ describe('createApp', () => {
 		expect(receivedCookies).toBe('gutoolsAuth-assym=abc');
 	});
 
-	it.each(['/', '/some/deep/link?q=1', '/assets/index-abc123.js'])(
-		'redirects logged-out users to login from %s, returning them afterwards',
-		async (url) => {
-			const response = await request(app(loggedOut))
-				.get(url)
-				.set('Host', 'tool.example.com');
-
-			expect(response.status).toBe(302);
-			expect(response.headers.location).toBe(
-				`https://login.example.com/login?returnUrl=${encodeURIComponent(`https://tool.example.com${url}`)}`,
-			);
-		},
-	);
-
-	it.each(['/api/auth', '/api/articles', '/api/unknown'])(
+	it.each([
+		'/',
+		'/some/deep/link?q=1',
+		'/assets/index-abc123.js',
+		'/api/auth',
+		'/api/articles',
+		'/api/unknown',
+	])(
 		'returns 401 rather than redirecting for %s when logged out',
 		async (url) => {
 			const response = await request(app(loggedOut)).get(url);

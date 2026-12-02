@@ -1,9 +1,15 @@
 import { GuCertificate } from '@guardian/cdk/lib/constructs/acm';
 import type { GuStack } from '@guardian/cdk/lib/constructs/core';
 import { GuCname } from '@guardian/cdk/lib/constructs/dns';
+import { GuLambdaFunction } from '@guardian/cdk/lib/constructs/lambda';
 import { GuApiLambda } from '@guardian/cdk/lib/patterns/api-lambda';
 import { Duration } from 'aws-cdk-lib';
-import { EndpointType, ResponseType } from 'aws-cdk-lib/aws-apigateway';
+import {
+	EndpointType,
+	IdentitySource,
+	RequestAuthorizer,
+	ResponseType,
+} from 'aws-cdk-lib/aws-apigateway';
 import { type Policy, PolicyStatement } from 'aws-cdk-lib/aws-iam';
 import { Architecture, Runtime } from 'aws-cdk-lib/aws-lambda';
 import { StringParameter } from 'aws-cdk-lib/aws-ssm';
@@ -54,26 +60,64 @@ export function createTool(
 				certificate,
 				endpointType: EndpointType.REGIONAL,
 			},
+			// The routes are added below, so that only the pages need a login at the gateway.
+			proxy: false,
 		},
 	});
-	for (const type of [ResponseType.UNAUTHORIZED, ResponseType.ACCESS_DENIED]) {
-		toolLambda.api.addGatewayResponse(`${type.responseType}Redirect`, {
-			type,
-			statusCode: '302',
-			responseHeaders: {
-				// the single quotes inside the string are required: they mark a static value
-				Location: "'https://example.com/login'",
-			},
-		});
-	}
+
+	// Rejects requests for the tool's pages without a valid Panda cookie, so that API Gateway
+	// redirects them to the login page. It's built into the tool's zip.
+	const authorizerLambda = new GuLambdaFunction(
+		scope,
+		'AffiliateProductsToolAuthorizer',
+		{
+			app: `${app}-authorizer`,
+			fileName: `${app}.zip`,
+			handler: 'authorizer.handler',
+			runtime: Runtime.NODEJS_22_X,
+			architecture: Architecture.ARM_64,
+		},
+	);
+	const authorizer = new RequestAuthorizer(
+		scope,
+		'AffiliateProductsToolPandaAuthorizer',
+		{
+			handler: authorizerLambda,
+			identitySources: [IdentitySource.header('Cookie')],
+			// Not cached, so a cookie that has expired since is rejected.
+			resultsCacheTtl: Duration.seconds(0),
+		},
+	);
+
+	const { api } = toolLambda;
+	api.root.addMethod('ANY', undefined, { authorizer });
+	api.root.addProxy({ defaultMethodOptions: { authorizer } });
+	// The client's fetches and Composer's iframe can't follow a redirect to the login page, so
+	// the Lambda answers these with a 401 instead.
+	api.root.addResource('api').addProxy();
+	api.root.addResource('embed').addMethod('ANY');
+
+	// The tool's domain is a subdomain of its stage's Panda domain, as is the login page's.
+	const pandaDomain = domainName.split('.').slice(1).join('.');
+	const loginUrl = `https://login.${pandaDomain}/login?returnUrl=${encodeURIComponent(`https://${domainName}/`)}`;
+	api.addGatewayResponse('UnauthorizedRedirect', {
+		type: ResponseType.UNAUTHORIZED,
+		statusCode: '302',
+		responseHeaders: {
+			// The single quotes mark a static value.
+			Location: `'${loginUrl}'`,
+		},
+	});
 
 	// The public key for checking Panda cookies for Auth. verification.
-	toolLambda.addToRolePolicy(
-		new PolicyStatement({
-			actions: ['s3:GetObject'],
-			resources: ['arn:aws:s3:::pan-domain-auth-settings/*.settings.public'],
-		}),
-	);
+	for (const lambda of [toolLambda, authorizerLambda]) {
+		lambda.addToRolePolicy(
+			new PolicyStatement({
+				actions: ['s3:GetObject'],
+				resources: ['arn:aws:s3:::pan-domain-auth-settings/*.settings.public'],
+			}),
+		);
+	}
 
 	// Users' permissions, as cached by the permissions service.
 	toolLambda.addToRolePolicy(
