@@ -176,6 +176,10 @@ export function createApp({
 
 		const user = await auth.authenticate(req.header('Cookie'));
 		if (!user) {
+			// The client can't follow a redirect to the login page from a fetch, so it's told instead.
+			if (isApiRequest) {
+				return res.status(401).json({ error: 'Not authenticated' });
+			}
 			if (req.path === '/embed') {
 				const returnUrl = `https://${req.get('host')}/`;
 				return res
@@ -187,9 +191,12 @@ export function createApp({
 						),
 					);
 			}
-			// API Gateway's authoriser sends logged-out users to the login page from the tool's
-			// pages, and the client tells them when a fetch is rejected.
-			return res.status(401).json({ error: 'Not authenticated' });
+			// API Gateway's authoriser sends most logged-out users to the login page before they get
+			// here, but its check is cached, so a cookie that has expired since still gets through.
+			const returnUrl = `https://${req.get('host')}${req.originalUrl}`;
+			return res.redirect(
+				`${auth.loginUrl}?returnUrl=${encodeURIComponent(returnUrl)}`,
+			);
 		}
 
 		if (!(await auth.hasAccess({ email: user.email, auth }))) {

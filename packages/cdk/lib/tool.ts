@@ -84,8 +84,10 @@ export function createTool(
 		{
 			handler: authorizerLambda,
 			identitySources: [IdentitySource.header('Cookie')],
-			// Not cached, so a cookie that has expired since is rejected.
-			resultsCacheTtl: Duration.seconds(0),
+			// Cached for the cookie, so a page's files and reloads don't each call the authoriser.
+			// A cookie that expires gets through for at most this long, to the Lambda, which
+			// checks every request itself and redirects it to the login page.
+			resultsCacheTtl: Duration.minutes(5),
 		},
 	);
 

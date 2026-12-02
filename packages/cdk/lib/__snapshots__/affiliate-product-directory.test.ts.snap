@@ -1124,7 +1124,7 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
     },
     "AffiliateProductsToolPandaAuthorizerC98B76A3": {
       "Properties": {
-        "AuthorizerResultTtlInSeconds": 0,
+        "AuthorizerResultTtlInSeconds": 300,
         "AuthorizerUri": {
           "Fn::Join": [
             "",
