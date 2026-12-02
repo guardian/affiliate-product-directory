@@ -60,6 +60,6 @@ window.addEventListener('message', (event: MessageEvent) => {
 		sendContent();
 	}
 	if (message.type === 'height' && message.height) {
-		iframe.style.height = `${Math.min(Math.max(message.height, 120), 900)}px`;
+		iframe.style.height = `${message.height}px`;
 	}
 });

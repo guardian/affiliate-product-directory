@@ -28,6 +28,9 @@ const rootStyles = css`
 
 const weakText = { color: semanticColors.text.weak };
 
+// The space kept below the price modal when the iframe grows to fit it.
+const modalMargin = 16;
+
 /**
  * Composer's panel of the products in the draft it has open, with their prices in the
  * directory. Composer shows this page in an iframe and sends it the article with
@@ -38,6 +41,10 @@ export const Embed = () => {
 	const rootRef = useRef<HTMLDivElement>(null);
 	// Fetches the prices for the latest article again, once one has been sent.
 	const reloadRef = useRef<() => void>(() => undefined);
+	// Where the open price modal ends, which the iframe must be tall enough to show.
+	const modalBottomRef = useRef<number>(undefined);
+	// Tells Composer the height again, once the embed is listening.
+	const sendHeightRef = useRef<() => void>(() => undefined);
 
 	useEffect(() => {
 		const origins = composerOriginsForHost(window.location);
@@ -84,12 +91,19 @@ export const Embed = () => {
 		};
 		window.addEventListener('message', onMessage);
 
-		// Size the iframe to the panel, not the modal. The modal is fixed to the visible
-		// iframe viewport and scrolls there if its contents are taller than the viewport.
+		// Size the iframe to the panel, or while the price modal is open, to whichever of the
+		// two ends lower, so that the whole modal shows.
 		const root = rootRef.current;
 		let lastHeight = 0;
 		const sendHeight = () => {
-			const height = Math.ceil(root?.getBoundingClientRect().height ?? 0);
+			const height = Math.ceil(
+				Math.max(
+					root?.getBoundingClientRect().height ?? 0,
+					modalBottomRef.current === undefined
+						? 0
+						: modalBottomRef.current + modalMargin,
+				),
+			);
 			if (height !== lastHeight) {
 				lastHeight = height;
 				post({
@@ -100,6 +114,7 @@ export const Embed = () => {
 				});
 			}
 		};
+		sendHeightRef.current = sendHeight;
 		const resizeObserver = new ResizeObserver(sendHeight);
 		if (root) {
 			resizeObserver.observe(root);
@@ -127,6 +142,10 @@ export const Embed = () => {
 		() => ({
 			onPriceEdit: () => reloadRef.current(),
 			draftRegion: region,
+			onModalBottom: (bottom) => {
+				modalBottomRef.current = bottom;
+				sendHeightRef.current();
+			},
 		}),
 		[region],
 	);
