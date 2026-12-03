@@ -271,24 +271,26 @@ export function createCapiArticles(options: CapiOptions): ListArticles {
 		}
 
 		const ids = await listLivePricingIds(section);
+		const counts = {
+			currentPage: page,
+			pages: Math.ceil(ids.length / articlesPageSize),
+			total: ids.length,
+		};
 		// CAPI rejects a search for all of them when there are many, so it's sent just this
 		// page's. The scan found them newest first.
 		const pageIds = ids.slice(
 			(page - 1) * articlesPageSize,
 			page * articlesPageSize,
 		);
+		// None are flagged, or the page is past the last one, as from a bookmark: the counts
+		// still say how many there are.
 		if (pageIds.length === 0) {
-			return { articles: [], currentPage: 1, pages: 0, total: 0 };
+			return { articles: [], ...counts };
 		}
 		const { articles } = await searchArticles(page, {
 			ids: pageIds.join(','),
 			page: '1',
 		});
-		return {
-			articles,
-			currentPage: page,
-			pages: Math.ceil(ids.length / articlesPageSize),
-			total: ids.length,
-		};
+		return { articles, ...counts };
 	};
 }

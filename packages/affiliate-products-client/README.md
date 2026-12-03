@@ -79,15 +79,13 @@ npm run affiliate-products-dev
 
 The home page lists articles from CODE CAPI, so the server reads CODE's CAPI key from the `capi-key` SSM parameter when it starts, as the deployed Lambda reads its stage's key.
 
-To use PROD instead, set `STAGE=PROD` on the command line (`STAGE=PROD npm run affiliate-products-dev`), which takes precedence over the `.env` file, or set it in the `.env` file. The server then uses PROD's CAPI, CAPI key, Composer and tables, so prices set or cleared by hand change PROD's directory, and previews record metrics.
-
 This starts the server on port 3040 (set `PORT` to change it) and the client's Vite dev server on port 5173; Ctrl+C stops both. The server restarts itself when its code changes. Go to http://localhost:5173 for hot reloading. Vite proxies `/api` to the server.
 
 Locally, every request is treated as coming from a fake user with a fake permission, because the Panda cookie is only sent to `*.dev-gutools.co.uk` and never to localhost.
 
 The directory's prices need AWS credentials for the Frontend account: get them from Janus and set `AWS_PROFILE` to their profile, on the command line or in `packages/affiliate-products-server/.env`. Without them the server can't read the CAPI key or list the articles. The server loads that `.env` file when it starts.
 
-`STACK`, `STAGE` and `APP` default to `frontend`, `CODE` and `affiliate-products-tool`, so previews, in the embed and from `/api/preview`, read the price providers' switches and credentials from CODE's SSM parameters, as CODE's Lambda does. Metrics aren't recorded outside PROD, so a local run on CODE doesn't add to them.
+`STACK` and `APP` default to `frontend` and `affiliate-products-tool`, and `STAGE` is always `CODE`, whatever the shell or `.env` sets, so previews, in the embed and from `/api/preview`, read the price providers' switches and credentials from CODE's SSM parameters, as CODE's Lambda does. Metrics aren't recorded outside PROD, so a local run doesn't add to them.
 
 To run it the way it's deployed, with the server serving the built app, run `npm -w affiliate-products-client run build`, start the server, and go to http://localhost:3040.
 

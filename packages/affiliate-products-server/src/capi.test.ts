@@ -444,6 +444,28 @@ describe('live pricing', () => {
 		expect(articlesPage).toMatchObject({ currentPage: 2, pages: 2, total: 30 });
 	});
 
+	it('still counts the flagged articles for a page past the last one, without searching for it', async () => {
+		const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			scanResponse(
+				Array.from({ length: 30 }, (_, i) => ({
+					...result,
+					id: `thefilter/flagged-${i}`,
+					fields: { livePricingEnabled: 'true' },
+				})),
+			),
+		);
+
+		const articlesPage = await createListArticles()(3, undefined, true);
+
+		expect(articlesPage).toEqual({
+			articles: [],
+			currentPage: 3,
+			pages: 2,
+			total: 30,
+		});
+		expect(fetch).toHaveBeenCalledTimes(1);
+	});
+
 	it("reads just the section's articles", async () => {
 		const fetch = jest
 			.spyOn(globalThis, 'fetch')
