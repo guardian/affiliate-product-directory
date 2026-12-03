@@ -33,7 +33,6 @@ export async function main(): Promise<void> {
 	);
 	// Write the records to a JSON file in S3, to be read by the tool client
 	// Each run generates a new file
-	// TODO: how do we stop retaining these after a certain time?
 	await new S3FileWriter().writeRecordsToS3File(records);
 }
 

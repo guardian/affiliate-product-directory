@@ -11,6 +11,7 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
       "GuLambdaErrorPercentageAlarm",
       "GuLambdaFunction",
       "GuLambdaErrorPercentageAlarm",
+      "GuS3Bucket",
       "GuLambdaFunction",
       "GuLambdaErrorPercentageAlarm",
       "GuDynamoTable",
@@ -2157,7 +2158,9 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
         "Environment": {
           "Variables": {
             "APP": "price-report-lambda",
-            "BUCKET": "aws-frontend-store",
+            "BUCKET": {
+              "Ref": "affiliatepricereportbucketAffiliateproductdirectory109089A3",
+            },
             "STACK": "frontend",
             "STAGE": "TEST",
           },
@@ -3266,6 +3269,49 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
         ],
       },
       "Type": "AWS::IAM::Policy",
+    },
+    "affiliatepricereportbucketAffiliateproductdirectory109089A3": {
+      "DeletionPolicy": "Retain",
+      "Properties": {
+        "LifecycleConfiguration": {
+          "Rules": [
+            {
+              "ExpirationInDays": 15,
+              "Status": "Enabled",
+            },
+          ],
+        },
+        "PublicAccessBlockConfiguration": {
+          "BlockPublicAcls": true,
+          "BlockPublicPolicy": true,
+          "IgnorePublicAcls": true,
+          "RestrictPublicBuckets": true,
+        },
+        "Tags": [
+          {
+            "Key": "App",
+            "Value": "affiliate-product-directory",
+          },
+          {
+            "Key": "gu:cdk:version",
+            "Value": "TEST",
+          },
+          {
+            "Key": "gu:repo",
+            "Value": "guardian/affiliate-product-directory",
+          },
+          {
+            "Key": "Stack",
+            "Value": "frontend",
+          },
+          {
+            "Key": "Stage",
+            "Value": "TEST",
+          },
+        ],
+      },
+      "Type": "AWS::S3::Bucket",
+      "UpdateReplacePolicy": "Retain",
     },
     "pricereportlambda8520907B": {
       "Properties": {

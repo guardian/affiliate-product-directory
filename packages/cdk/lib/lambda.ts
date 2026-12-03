@@ -1,5 +1,6 @@
 import type { GuStack } from '@guardian/cdk/lib/constructs/core';
 import { GuLambdaFunction } from '@guardian/cdk/lib/constructs/lambda';
+import { GuS3Bucket } from '@guardian/cdk/lib/constructs/s3';
 import { GuScheduledLambda } from '@guardian/cdk/lib/patterns/scheduled-lambda';
 import { Duration } from 'aws-cdk-lib';
 import { Schedule } from 'aws-cdk-lib/aws-events';
@@ -123,13 +124,7 @@ export function createProductDirectoryUpdateLambda(
 
 export function createPriceReportLambda(
 	scope: GuStack,
-	{
-		appName,
-		stage,
-		snsTopic,
-		alarmActionsEnabled,
-		bucketName,
-	}: CreateLambdasProps,
+	{ appName, stage, snsTopic, alarmActionsEnabled }: CreateLambdasProps,
 ): GuLambdaFunction {
 	const role = new Role(scope, 'price-report-lambda', {
 		roleName: `price-report-lambda-${stage}`,
@@ -141,13 +136,18 @@ export function createPriceReportLambda(
 		],
 	});
 
+	const bucket = new GuS3Bucket(scope, 'affiliate-price-report-bucket', {
+		app: appName,
+		lifecycleRules: [{ expiration: Duration.days(15) }],
+	});
+
 	return new GuLambdaFunction(scope, 'ProductPriceReportLambda', {
 		app: 'price-report-lambda',
 		fileName: 'price-report-lambda.zip',
 		handler: 'index.eventHandler',
 		runtime: Runtime.NODEJS_22_X,
 		environment: {
-			BUCKET: bucketName,
+			BUCKET: bucket.bucketName,
 		},
 		architecture: Architecture.ARM_64,
 		errorPercentageMonitoring: {
