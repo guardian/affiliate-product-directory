@@ -14,9 +14,9 @@ import {
 	mockGetProductPrice,
 	mockUpdateProducts,
 } from '@mocks/DatabaseServiceMock';
+import { request } from '@mocks/ExpressRequestMock';
 import { mockShopifyRefreshPrices } from '@mocks/ShopifyPriceProviderMock';
 import { mockSkimlinksRefreshPrices } from '@mocks/SkimlinksPriceProviderMock';
-import request from 'supertest';
 import type * as AppModule from './app';
 import type { Auth, ListDrafts } from './types';
 
