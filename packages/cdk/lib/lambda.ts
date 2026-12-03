@@ -123,7 +123,13 @@ export function createProductDirectoryUpdateLambda(
 
 export function createPriceReportLambda(
 	scope: GuStack,
-	{ appName, stage, snsTopic, alarmActionsEnabled }: CreateLambdasProps,
+	{
+		appName,
+		stage,
+		snsTopic,
+		alarmActionsEnabled,
+		bucketName,
+	}: CreateLambdasProps,
 ): GuLambdaFunction {
 	const role = new Role(scope, 'price-report-lambda', {
 		roleName: `price-report-lambda-${stage}`,
@@ -140,6 +146,9 @@ export function createPriceReportLambda(
 		fileName: 'price-report-lambda.zip',
 		handler: 'index.eventHandler',
 		runtime: Runtime.NODEJS_22_X,
+		environment: {
+			BUCKET: bucketName,
+		},
 		architecture: Architecture.ARM_64,
 		errorPercentageMonitoring: {
 			toleratedErrorPercentage: 1, // alarm on essentially any error

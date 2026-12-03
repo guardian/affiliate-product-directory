@@ -5,6 +5,7 @@ import { getParametersFromParameterStore } from '@common/parameterStore';
 import type { Handler } from 'aws-lambda';
 import { buildAuthClient, runQuery } from './bigquery';
 import { query, QueryRecordSchema } from './query';
+import { S3FileWriter } from './S3FileWriter';
 
 async function getGcpConfig({ stage, stack }: Config): Promise<string> {
 	const name = `/${stage}/${stack}/${appName}/gcp-credentials-config`;
@@ -26,9 +27,14 @@ export async function main(): Promise<void> {
 		`datatech-platform-${stage.toLowerCase()}`,
 		query('GB', stage),
 	);
-	console.log('rows', rows);
 	const records = QueryRecordSchema.array().parse(rows);
-	console.log(records);
+	console.log(
+		`${records.length} price+availability changes in the last 24 hours`,
+	);
+	// Write the records to a JSON file in S3, to be read by the tool client
+	// Each run generates a new file
+	// TODO: how do we stop retaining these after a certain time?
+	await new S3FileWriter().writeRecordsToS3File(records);
 }
 
 export const eventHandler: Handler = async () => {

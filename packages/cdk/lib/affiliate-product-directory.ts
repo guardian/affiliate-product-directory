@@ -112,6 +112,7 @@ export class AffiliateProductDirectory extends GuStack {
 		attachPoliciesToLambda(priceReportLambda, [
 			parameterStoreReadPolicy,
 			metricPutPolicy,
+			s3PutPolicy,
 		]);
 
 		const updatedPriceQueue = new Queue(this, 'ProductPricingUpdateQueue', {
