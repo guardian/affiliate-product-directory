@@ -60,13 +60,13 @@ export function createTool(
 				certificate,
 				endpointType: EndpointType.REGIONAL,
 			},
-			// The routes are added below, so that only the pages need a login at the gateway.
+			// The routes are added below, each with its authoriser.
 			proxy: false,
 		},
 	});
 
-	// Rejects requests for the tool's pages without a valid Panda cookie, so that API Gateway
-	// redirects them to the login page. It's built into the tool's zip.
+	// Checks the Panda cookie of each request before it reaches the tool Lambda. It's built
+	// into the tool's zip.
 	const authorizerLambda = new GuLambdaFunction(
 		scope,
 		'AffiliateProductsToolAuthorizer',
@@ -78,26 +78,79 @@ export function createTool(
 			architecture: Architecture.ARM_64,
 		},
 	);
-	const authorizer = new RequestAuthorizer(
+	// Results are cached for the cookie, so a page's files and reloads don't each call the
+	// authoriser. A cookie that expires gets through for at most this long, to the Lambda,
+	// which checks every request itself. With caching, API Gateway rejects a request without
+	// a Cookie header itself, as UNAUTHORIZED, without calling the authoriser.
+	const authorizerOptions = {
+		handler: authorizerLambda,
+		identitySources: [IdentitySource.header('Cookie')],
+		resultsCacheTtl: Duration.minutes(5),
+	};
+	// For the pages: the authoriser rejects a logged-out request, which API Gateway
+	// redirects to the login page.
+	const pageAuthorizer = new RequestAuthorizer(
 		scope,
 		'AffiliateProductsToolPandaAuthorizer',
-		{
-			handler: authorizerLambda,
-			identitySources: [IdentitySource.header('Cookie')],
-			// Cached for the cookie, so a page's files and reloads don't each call the authoriser.
-			// A cookie that expires gets through for at most this long, to the Lambda, which
-			// checks every request itself and redirects it to the login page.
-			resultsCacheTtl: Duration.minutes(5),
-		},
+		authorizerOptions,
+	);
+	// For the API and the embed: the authoriser denies a logged-out request, which API
+	// Gateway answers with a 401, as the client's fetches can't follow a redirect and
+	// Composer's frame can't show the login page. It has its own cache, so that a Deny cached
+	// for a cookie doesn't answer that cookie's page requests too.
+	const noRedirectAuthorizer = new RequestAuthorizer(
+		scope,
+		'AffiliateProductsToolNoRedirectPandaAuthorizer',
+		authorizerOptions,
 	);
 
+	// Every route of the tool Lambda. Any other path or method is answered by API Gateway with
+	// a 404, without calling the Lambda, so a new route in the server's app.ts needs a line
+	// here too. Local runs have no gateway, so a route missing here only shows once deployed.
+	const routes: Array<{
+		path: string;
+		methods: string[];
+		authorizer: RequestAuthorizer;
+	}> = [
+		{ path: '/', methods: ['GET'], authorizer: pageAuthorizer },
+		{ path: '/assets/{proxy+}', methods: ['GET'], authorizer: pageAuthorizer },
+		{ path: '/favicon.ico', methods: ['GET'], authorizer: pageAuthorizer },
+		{ path: '/favicon.svg', methods: ['GET'], authorizer: pageAuthorizer },
+		{ path: '/embed', methods: ['GET'], authorizer: noRedirectAuthorizer },
+		{ path: '/api/auth', methods: ['GET'], authorizer: noRedirectAuthorizer },
+		{
+			path: '/api/articles',
+			methods: ['GET'],
+			authorizer: noRedirectAuthorizer,
+		},
+		{
+			path: '/api/links.csv',
+			methods: ['GET'],
+			authorizer: noRedirectAuthorizer,
+		},
+		{
+			path: '/api/manualOverride',
+			methods: ['POST', 'DELETE'],
+			authorizer: noRedirectAuthorizer,
+		},
+		{
+			path: '/api/preview',
+			methods: ['POST'],
+			authorizer: noRedirectAuthorizer,
+		},
+		{
+			path: '/api/embed/products',
+			methods: ['POST'],
+			authorizer: noRedirectAuthorizer,
+		},
+	];
 	const { api } = toolLambda;
-	api.root.addMethod('ANY', undefined, { authorizer });
-	api.root.addProxy({ defaultMethodOptions: { authorizer } });
-	// The client's fetches and Composer's iframe can't follow a redirect to the login page, so
-	// the Lambda answers these with a 401 instead.
-	api.root.addResource('api').addProxy();
-	api.root.addResource('embed').addMethod('ANY');
+	for (const { path, methods, authorizer } of routes) {
+		const resource = api.root.resourceForPath(path);
+		for (const method of methods) {
+			resource.addMethod(method, undefined, { authorizer });
+		}
+	}
 
 	// The tool's domain is a subdomain of its stage's Panda domain, as is the login page's.
 	const pandaDomain = domainName.split('.').slice(1).join('.');
@@ -108,6 +161,23 @@ export function createTool(
 		responseHeaders: {
 			// The single quotes mark a static value.
 			Location: `'${loginUrl}'`,
+		},
+	});
+	// The body is the one the Lambda sends, though the client only checks the status.
+	api.addGatewayResponse('AccessDeniedUnauthenticated', {
+		type: ResponseType.ACCESS_DENIED,
+		statusCode: '401',
+		templates: {
+			'application/json': JSON.stringify({ error: 'Not authenticated' }),
+		},
+	});
+	// API Gateway's answer to a path or method with no route, which is otherwise a 403
+	// "Missing Authentication Token".
+	api.addGatewayResponse('MissingRouteNotFound', {
+		type: ResponseType.MISSING_AUTHENTICATION_TOKEN,
+		statusCode: '404',
+		templates: {
+			'application/json': JSON.stringify({ error: 'Not found' }),
 		},
 	});
 
