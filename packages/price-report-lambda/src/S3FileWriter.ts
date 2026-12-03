@@ -32,8 +32,8 @@ export class S3FileWriter {
 	}
 
 	public async writeRecordsToS3File(records: QueryRecord[]) {
-		// format DD/MM/YYYY
-		const date = new Date().toLocaleDateString('en-GB');
+		// format DD-MM-YYYY, dashes to avoid confusing S3 file system
+		const date = new Date().toLocaleDateString('en-GB').replaceAll('/', '-');
 		const fileName = `${stage}/${PRODUCT_PRICES_FILE_KEY}/${date}.json`;
 
 		await this.writeToS3File({
