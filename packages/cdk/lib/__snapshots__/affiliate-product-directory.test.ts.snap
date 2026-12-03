@@ -2157,6 +2157,7 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
         "Environment": {
           "Variables": {
             "APP": "price-report-lambda",
+            "BUCKET": "aws-frontend-store",
             "STACK": "frontend",
             "STAGE": "TEST",
           },
@@ -3258,6 +3259,9 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
         "Roles": [
           {
             "Ref": "ProductPricesCsvLambdaServiceRole1DF7A75D",
+          },
+          {
+            "Ref": "pricereportlambda8520907B",
           },
         ],
       },
