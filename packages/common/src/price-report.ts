@@ -1,4 +1,3 @@
-import { BigQueryTimestamp } from '@google-cloud/bigquery';
 import z from 'zod';
 
 // BigQuery returns BIGNUMERIC as decimal objects; keep their precision as strings.
@@ -13,9 +12,7 @@ export const QueryRecordSchema = z.object({
 	current_price: bigNumericSchema,
 	previous_availability: z.string().nullable(),
 	current_availability: z.string().nullable(),
-	syncDate: z
-		.instanceof(BigQueryTimestamp)
-		.transform((timestamp) => timestamp.value),
+	syncDate: z.string(),
 });
 
 export type QueryRecord = z.infer<typeof QueryRecordSchema>;

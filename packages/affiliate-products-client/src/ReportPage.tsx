@@ -1,16 +1,16 @@
+import type { QueryRecord } from '@common/price-report';
 import { css } from '@emotion/react';
-import { InlineMessage } from '@guardian/stand/InlineMessage';
-import { Button } from '@guardian/stand/Button';
 import {
 	semanticColors,
 	semanticSpacing,
 	semanticTypography,
 } from '@guardian/stand';
+import { Button } from '@guardian/stand/Button';
+import { InlineMessage } from '@guardian/stand/InlineMessage';
 import { convertTypographyToEmotionStringStyle } from '@guardian/stand/utils';
 import { useEffect, useState } from 'react';
-import { fetchReports, fetchReport } from './api/reports';
+import { fetchReport, fetchReports } from './api/reports';
 import type { ReportsState } from './api/reports';
-import type { QueryRecord } from '@common/price-report';
 
 const pageStyles = css`
 	padding: ${semanticSpacing.stackLg} ${semanticSpacing.stackMd};
@@ -114,14 +114,10 @@ type ReportsListProps = {
 
 const ReportsList = ({ reports, onSelectReport }: ReportsListProps) => (
 	<>
-		<p css={descriptionStyles}>
-			Select a report to view its details.
-		</p>
+		<p css={descriptionStyles}>Select a report to view its details.</p>
 		<div css={tableContainerStyles}>
 			<table css={tableStyles}>
-				<caption css={descriptionStyles}>
-					Available price reports
-				</caption>
+				<caption css={descriptionStyles}>Available price reports</caption>
 				<thead>
 					<tr>
 						<th scope="col">Report</th>
@@ -135,9 +131,7 @@ const ReportsList = ({ reports, onSelectReport }: ReportsListProps) => (
 						<tr key={report.key}>
 							<td>{report.key}</td>
 							<td>
-								{report.size
-									? `${(report.size / 1024).toFixed(2)} KB`
-									: 'N/A'}
+								{report.size ? `${(report.size / 1024).toFixed(2)} KB` : 'N/A'}
 							</td>
 							<td>
 								{report.modified
@@ -167,11 +161,7 @@ type ReportDetailsProps = {
 	onBack: () => void;
 };
 
-const ReportDetails = ({
-	reportKey,
-	records,
-	onBack,
-}: ReportDetailsProps) => (
+const ReportDetails = ({ reportKey, records, onBack }: ReportDetailsProps) => (
 	<>
 		<Button
 			css={backButtonStyles}
@@ -233,7 +223,9 @@ export const ReportPage = () => {
 	const [reportsState, setReportsState] = useState<ReportsState>({
 		status: 'loading',
 	});
-	const [selectedReportKey, setSelectedReportKey] = useState<string | undefined>();
+	const [selectedReportKey, setSelectedReportKey] = useState<
+		string | undefined
+	>();
 	const [selectedReportData, setSelectedReportData] = useState<
 		QueryRecord[] | undefined
 	>();
