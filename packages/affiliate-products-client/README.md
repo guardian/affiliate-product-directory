@@ -85,7 +85,7 @@ Locally, every request is treated as coming from a fake user with a fake permiss
 
 The directory's prices need AWS credentials for the Frontend account: get them from Janus and set `AWS_PROFILE` to their profile, on the command line or in `packages/affiliate-products-server/.env`. Without them the server can't read the CAPI key or list the articles. The server loads that `.env` file when it starts.
 
-`STACK`, `STAGE` and `APP` default to `frontend`, `CODE` and `affiliate-products-tool`, so previews, in the embed and from `/api/preview`, read the price providers' switches and credentials from CODE's SSM parameters, as CODE's Lambda does. Metrics aren't recorded outside PROD, so a local run doesn't add to them.
+`STACK` and `APP` default to `frontend` and `affiliate-products-tool`, and `STAGE` is always `CODE`, whatever the shell or `.env` sets, so previews, in the embed and from `/api/preview`, read the price providers' switches and credentials from CODE's SSM parameters, as CODE's Lambda does. Metrics aren't recorded outside PROD, so a local run doesn't add to them.
 
 To run it the way it's deployed, with the server serving the built app, run `npm -w affiliate-products-client run build`, start the server, and go to http://localhost:3040.
 
