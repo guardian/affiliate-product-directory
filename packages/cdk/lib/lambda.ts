@@ -132,6 +132,7 @@ export function createPriceReportLambda(
 		reportBucketName,
 	}: CreateLambdasProps,
 ): GuLambdaFunction {
+	// This is defined for the GCP connection
 	const role = new Role(scope, 'price-report-lambda', {
 		roleName: `price-report-lambda-${stage}`,
 		assumedBy: new ServicePrincipal('lambda.amazonaws.com'),
