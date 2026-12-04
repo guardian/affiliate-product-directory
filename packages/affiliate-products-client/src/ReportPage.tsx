@@ -233,7 +233,7 @@ export const ReportPage = () => {
 
 	useEffect(() => {
 		const controller = new AbortController();
-		fetchReports(controller.signal).then(setReportsState);
+		void fetchReports(controller.signal).then(setReportsState);
 		return () => controller.abort();
 	}, []);
 
@@ -283,7 +283,7 @@ export const ReportPage = () => {
 								onPress={() => {
 									setReportsState({ status: 'loading' });
 									const controller = new AbortController();
-									fetchReports(controller.signal).then(setReportsState);
+									void fetchReports(controller.signal).then(setReportsState);
 								}}
 							>
 								Try again
@@ -302,7 +302,9 @@ export const ReportPage = () => {
 						reportsState.reports.length > 0 && (
 							<ReportsList
 								reports={reportsState.reports}
-								onSelectReport={handleSelectReport}
+								onSelectReport={(key) => {
+									void handleSelectReport(key);
+								}}
 							/>
 						)}
 					{loadingReport && (
