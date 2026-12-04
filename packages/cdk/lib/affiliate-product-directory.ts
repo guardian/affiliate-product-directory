@@ -68,6 +68,7 @@ export class AffiliateProductDirectory extends GuStack {
 			s3PutPolicy,
 			reportS3PutPolicy,
 			reportS3GetPolicy,
+			reportS3ListPolicy,
 		} = createPolicies(this, {
 			stage,
 			appName,
@@ -162,6 +163,7 @@ export class AffiliateProductDirectory extends GuStack {
 				parameterStoreReadPolicy,
 				metricPutPolicy,
 				reportS3GetPolicy,
+				reportS3ListPolicy,
 			],
 		});
 	}

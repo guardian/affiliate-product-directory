@@ -24,6 +24,7 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
       "GuPutS3ObjectsPolicy",
       "GuPutS3ObjectsPolicy",
       "GuGetS3ObjectsPolicy",
+      "GuListBucketPolicy",
       "GuAllowPolicy",
       "GuParameter",
       "GuAlarm",
@@ -1270,6 +1271,46 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
           "Version": "2012-10-17",
         },
         "PolicyName": "GetS3ReportBucketObjectsPolicy3053FB24",
+        "Roles": [
+          {
+            "Ref": "AffiliateProductsToolServiceRole931B917D",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "GuListBucketPolicyAffiliateproductdirectoryD4F32AF3": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": "s3:ListBucket",
+              "Condition": {
+                "StringLike": {
+                  "s3:prefix": "frontend/TEST/affiliate-product-directory/conf/",
+                },
+              },
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition",
+                    },
+                    ":s3:::",
+                    {
+                      "Ref": "DistributionBucketName",
+                    },
+                  ],
+                ],
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "GuListBucketPolicyAffiliateproductdirectoryD4F32AF3",
         "Roles": [
           {
             "Ref": "AffiliateProductsToolServiceRole931B917D",
