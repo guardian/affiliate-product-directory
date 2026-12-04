@@ -164,8 +164,8 @@ const ReportDetails = ({ reportKey, records, onBack }: ReportDetailsProps) => (
 					</TableColumnHeader>
 				</TableHeader>
 				<TableBody>
-					{records.map((item) => (
-						<TableRow key={item.productMerchantUrl}>
+					{records.map((item, index) => (
+						<TableRow key={`${reportKey}-${index}`}>
 							<TableCell>
 								<Link
 									css={productLinkStyles}
