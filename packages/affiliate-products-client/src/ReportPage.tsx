@@ -281,7 +281,8 @@ export const ReportPage = () => {
 							</div>
 						)}
 					{reportsState.status === 'loaded' &&
-						reportsState.reports.length > 0 && (
+						reportsState.reports.length > 0 &&
+						!loadingReport && (
 							<ReportsList
 								reports={reportsState.reports}
 								onSelectReport={(key) => {
