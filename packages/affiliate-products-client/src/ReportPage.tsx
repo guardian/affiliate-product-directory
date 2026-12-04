@@ -27,11 +27,20 @@ const pageStyles = css`
 
 /**
  * Extract date from report key in format "STAGE/price-report-DD-MM-YYYY.json"
- * Returns the date in DD-MM-YYYY format, or the full key if format doesn't match
+ * and format it as a readable date string
  */
 const extractDateFromReportKey = (key: string): string => {
-	const match = key.match(/price-report-(\d{2}-\d{2}-\d{4})\.json/);
-	return match?.[1] ?? key;
+	const match = key.match(/price-report-(\d{2})-(\d{2})-(\d{4})\.json/);
+	if (!match) {
+		return key;
+	}
+	const [, day, month, year] = match;
+	const date = new Date(`${year}-${month}-${day}`);
+	return date.toLocaleDateString('en-GB', {
+		year: 'numeric',
+		month: 'long',
+		day: 'numeric',
+	});
 };
 
 const titleStyles = css`
@@ -95,20 +104,20 @@ const ReportsList = ({ reports, onSelectReport }: ReportsListProps) => (
 			<Table
 				aria-label="Reports"
 				columns={{
-					sm: '1fr',
-					md: '1fr ',
-					lg: '1fr',
+					sm: '1fr auto',
 				}}
 			>
 				<TableHeader>
 					<TableColumnHeader isRowHeader>Date</TableColumnHeader>
+					<TableColumnHeader />
 				</TableHeader>
 				<TableBody>
 					{reports.map((report) => (
 						<TableRow id={report.key} key={report.key}>
+							<TableCell>{extractDateFromReportKey(report.key)}</TableCell>
 							<TableCell>
 								<Button onPress={() => onSelectReport(report.key)}>
-									{extractDateFromReportKey(report.key)}
+									View report
 								</Button>
 							</TableCell>
 						</TableRow>
