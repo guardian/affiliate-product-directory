@@ -1,5 +1,6 @@
 import type { GuStackProps } from '@guardian/cdk/lib/constructs/core';
 import { GuStack } from '@guardian/cdk/lib/constructs/core';
+import { GuS3Bucket } from '@guardian/cdk/lib/constructs/s3';
 import { type App, Duration } from 'aws-cdk-lib';
 import { StartingPosition } from 'aws-cdk-lib/aws-lambda';
 import { DynamoEventSource } from 'aws-cdk-lib/aws-lambda-event-sources';
@@ -32,15 +33,25 @@ export class AffiliateProductDirectory extends GuStack {
 		});
 
 		const bucketName = 'aws-frontend-store';
+		const reportBucketName = new GuS3Bucket(this, 'price-report-bucket', {
+			app: appName,
+			bucketName: 'affiliate-price-report-bucket',
+			lifecycleRules: [{ expiration: Duration.days(15) }],
+		}).bucketName;
 
-		const { priceUpdateLambda, pricesCsvLambda, directoryUpdateLambda } =
-			createLambdas(this, {
-				appName,
-				stage,
-				snsTopic,
-				alarmActionsEnabled,
-				bucketName,
-			});
+		const {
+			priceUpdateLambda,
+			pricesCsvLambda,
+			directoryUpdateLambda,
+			priceReportLambda,
+		} = createLambdas(this, {
+			appName,
+			stage,
+			snsTopic,
+			alarmActionsEnabled,
+			bucketName,
+			reportBucketName,
+		});
 
 		const { productPricingTable, productArticleTable } = createDynamoTables(
 			this,
@@ -55,6 +66,8 @@ export class AffiliateProductDirectory extends GuStack {
 			parameterStoreReadPolicy,
 			metricPutPolicy,
 			s3PutPolicy,
+			reportS3PutPolicy,
+			reportS3GetPolicy,
 		} = createPolicies(this, {
 			stage,
 			appName,
@@ -63,6 +76,7 @@ export class AffiliateProductDirectory extends GuStack {
 			region: this.region,
 			account: this.account,
 			bucketName,
+			reportBucketName,
 		});
 
 		// Attach policies
@@ -105,6 +119,12 @@ export class AffiliateProductDirectory extends GuStack {
 			metricPutPolicy,
 		]);
 
+		attachPoliciesToLambda(priceReportLambda, [
+			parameterStoreReadPolicy,
+			metricPutPolicy,
+			reportS3PutPolicy,
+		]);
+
 		const updatedPriceQueue = new Queue(this, 'ProductPricingUpdateQueue', {
 			queueName: `${appName}-pricing-update-${this.stage}`,
 			// TODO: determine what other params we need
@@ -141,6 +161,7 @@ export class AffiliateProductDirectory extends GuStack {
 				productPricingDynamoDBWritePolicy,
 				parameterStoreReadPolicy,
 				metricPutPolicy,
+				reportS3GetPolicy,
 			],
 		});
 	}
