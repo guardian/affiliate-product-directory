@@ -747,6 +747,21 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
               "Effect": "Allow",
               "Resource": "arn:aws:s3:::gu-skimlinks-store/skimlinks/skimlinks-domains.csv",
             },
+            {
+              "Action": "s3:ListBucket",
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:aws:s3:::",
+                    {
+                      "Ref": "pricereportbucketAffiliateproductdirectoryF6C13843",
+                    },
+                  ],
+                ],
+              },
+            },
           ],
           "Version": "2012-10-17",
         },

@@ -25,6 +25,8 @@ Each link has its URL, its label, its retailer (from a product card, or the end 
 
 Each product link also carries the directory's latest price for its URL: `currency`, `price`, `updatedAt` and `updatedBy` (the price provider that set it). They are missing if the directory doesn't have the URL as an active product, or has it but hasn't priced it yet. On every request the server looks up the page's product URLs in the stage's pricing table, with strongly consistent reads, so the tool always shows the table as it is, including a change made just before. Nothing is cached between requests. If the table can't be read, `/api/articles` fails.
 
+The tool also has a Report view, linked from the sidebar. Its product price, availability and sync-date rows are illustrative stub data until a reporting data source is connected.
+
 ## Link counts
 
 Expanding a row also shows how many links the article has, counted as the Affiliate Link Counter bookmarklet (December 2024) counts them, so the numbers can be compared with ones it gave. `/api/link-counts?url=<the article's web URL>` fetches the article as it's rendered on the site, as Skimlinks only wraps links then, and counts every link on the page, repeats included:

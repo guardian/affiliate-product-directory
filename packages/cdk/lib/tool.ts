@@ -20,8 +20,10 @@ export function createTool(
 	{
 		domainName,
 		policies,
+		reportBucketName,
 	}: {
 		domainName: string;
+		reportBucketName: string;
 		/** Policies attached to the tool Lambda's role. */
 		policies: Policy[];
 	},
@@ -81,6 +83,13 @@ export function createTool(
 			resources: [
 				'arn:aws:s3:::gu-skimlinks-store/skimlinks/skimlinks-domains.csv',
 			],
+		}),
+	);
+
+	toolLambda.addToRolePolicy(
+		new PolicyStatement({
+			actions: ['s3:ListBucket'],
+			resources: [`arn:aws:s3:::${reportBucketName}`],
 		}),
 	);
 

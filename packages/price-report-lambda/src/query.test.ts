@@ -1,5 +1,5 @@
+import { QueryRecordSchema } from '@common/price-report';
 import { BigQuery } from '@google-cloud/bigquery';
-import { QueryRecordSchema } from './query';
 
 describe('QueryRecordSchema', () => {
 	it('parses BigQuery decimal and timestamp values without losing precision', () => {
@@ -55,5 +55,25 @@ describe('QueryRecordSchema', () => {
 			...record,
 			syncDate: '2026-11-26T12:00:00.000Z',
 		});
+	});
+
+	it('accepts serialized timestamps and rejects malformed timestamps', () => {
+		const record = {
+			productMerchantUrl: 'https://example.com/product',
+			previous_price: null,
+			current_price: null,
+			previous_availability: null,
+			current_availability: null,
+			syncDate: '2026-11-26T12:00:00.000Z',
+		};
+
+		expect(QueryRecordSchema.parse(record)).toEqual(record);
+		expect(
+			QueryRecordSchema.safeParse({ ...record, syncDate: {} }).success,
+		).toBe(false);
+		expect(
+			QueryRecordSchema.safeParse({ ...record, syncDate: { value: 123 } })
+				.success,
+		).toBe(false);
 	});
 });

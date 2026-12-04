@@ -2,9 +2,10 @@ import type { Config } from '@common/config';
 import { getConfig } from '@common/config';
 import { appName } from '@common/constants';
 import { getParametersFromParameterStore } from '@common/parameterStore';
+import { QueryRecordSchema } from '@common/price-report';
 import type { Handler } from 'aws-lambda';
 import { buildAuthClient, runQuery } from './bigquery';
-import { query, QueryRecordSchema } from './query';
+import { query } from './query';
 import { S3FileWriter } from './S3FileWriter';
 
 async function getGcpConfig({ stage, stack }: Config): Promise<string> {

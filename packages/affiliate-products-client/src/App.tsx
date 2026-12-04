@@ -28,6 +28,7 @@ import { useStarredArticles } from './hooks/useStarredArticles';
 import { Pagination } from './Pagination';
 import { PriceEditingContext } from './PriceEditing';
 import { stage } from './ProdData';
+import { ReportPage } from './ReportPage';
 import { Sidebar } from './Sidebar';
 import { StarredContext } from './Starred';
 import { stageBannerTheme } from './style';
@@ -135,12 +136,14 @@ const publishedGroup = (
 export const App = () => {
 	const [userData, setUserData] = useState<User>();
 	const {
+		view,
 		page,
 		section,
 		status,
 		livePricing,
 		path,
 		setPage,
+		setView,
 		setSection,
 		setStatus,
 		setLivePricing,
@@ -343,11 +346,19 @@ export const App = () => {
 					<TopToolbar
 						userData={userData}
 						search={
-							<ArticleSearch key={path ?? ''} path={path} onSearch={setPath} />
+							view === 'articles' ? (
+								<ArticleSearch
+									key={path ?? ''}
+									path={path}
+									onSearch={setPath}
+								/>
+							) : undefined
 						}
 					/>
 				</Layout.TopBar>
 				<Sidebar
+					view={view}
+					onViewChange={setView}
 					section={section}
 					onSectionChange={setSection}
 					status={status}
@@ -356,11 +367,15 @@ export const App = () => {
 					onLivePricingChange={setLivePricing}
 				/>
 				<Layout.Main paddingTop={false} cssOverrides={mainStyles}>
-					<PriceEditingContext.Provider value={priceEditing}>
-						<StarredContext.Provider value={starredContext}>
-							{renderArticles()}
-						</StarredContext.Provider>
-					</PriceEditingContext.Provider>
+					{view === 'report' ? (
+						<ReportPage />
+					) : (
+						<PriceEditingContext.Provider value={priceEditing}>
+							<StarredContext.Provider value={starredContext}>
+								{renderArticles()}
+							</StarredContext.Provider>
+						</PriceEditingContext.Provider>
+					)}
 				</Layout.Main>
 			</Layout>
 		</>
