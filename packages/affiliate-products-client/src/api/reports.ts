@@ -27,7 +27,7 @@ export const fetchReports = async (
 			return { status: 'error' };
 		}
 
-		const reports = await response.json();
+		const reports = (await response.json()) as PriceReportFile[];
 		return { status: 'loaded', reports };
 	} catch (error) {
 		if (error instanceof DOMException && error.name === 'AbortError') {
@@ -46,15 +46,18 @@ export const fetchReport = async (
 	signal: AbortSignal,
 ): Promise<PriceReport | undefined> => {
 	try {
-		const response = await fetch(`/api/price-reports/${encodeURIComponent(key)}`, {
-			signal,
-		});
+		const response = await fetch(
+			`/api/price-reports/${encodeURIComponent(key)}`,
+			{
+				signal,
+			},
+		);
 
 		if (!response.ok) {
 			return undefined;
 		}
 
-		return await response.json();
+		return (await response.json()) as PriceReport;
 	} catch (error) {
 		if (error instanceof DOMException && error.name === 'AbortError') {
 			return undefined;
