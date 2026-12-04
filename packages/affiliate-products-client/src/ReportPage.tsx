@@ -1,29 +1,16 @@
 import { css } from '@emotion/react';
+import { InlineMessage } from '@guardian/stand/InlineMessage';
+import { Button } from '@guardian/stand/Button';
 import {
 	semanticColors,
 	semanticSpacing,
 	semanticTypography,
 } from '@guardian/stand';
 import { convertTypographyToEmotionStringStyle } from '@guardian/stand/utils';
-
-const report = [
-	{
-		productMerchantUrl: 'https://www.amazon.co.uk/dp/B0CFXZG8WD',
-		previous_price: '29.99',
-		current_price: '43.95',
-		previous_availability: 'in-stock',
-		current_availability: 'in-stock',
-		syncDate: '2026-11-24 12:08:39.633000 UTC',
-	},
-	{
-		productMerchantUrl: 'https://www.amazon.co.uk/gp/product/B0G52CKKMT',
-		previous_price: '8.35',
-		current_price: '8.35',
-		previous_availability: 'out-of-stock',
-		current_availability: 'in-stock',
-		syncDate: '2026-11-24 12:08:39.633000 UTC',
-	},
-];
+import { useEffect, useState } from 'react';
+import { fetchReports, fetchReport } from './api/reports';
+import type { ReportsState } from './api/reports';
+import type { QueryRecord } from '@common/price-report';
 
 const pageStyles = css`
 	padding: ${semanticSpacing.stackLg} ${semanticSpacing.stackMd};
@@ -40,11 +27,52 @@ const descriptionStyles = css`
 	color: ${semanticColors.text.weak};
 `;
 
+const messageStyles = css`
+	display: grid;
+	justify-items: start;
+	gap: ${semanticSpacing.stackMd};
+	max-width: 40rem;
+	padding: ${semanticSpacing.stackMd} 0;
+`;
+
 const tableContainerStyles = css`
 	overflow-x: auto;
+	margin-bottom: ${semanticSpacing.stackLg};
 `;
 
 const tableStyles = css`
+	width: 100%;
+	border-collapse: collapse;
+
+	th,
+	td {
+		padding: ${semanticSpacing.stackSm};
+		border-bottom: 1px solid ${semanticColors.border.weak};
+		text-align: left;
+	}
+
+	th {
+		${convertTypographyToEmotionStringStyle(semanticTypography.headingXs)};
+		background-color: ${semanticColors.bg.raisedLevel2};
+		color: ${semanticColors.text.weak};
+	}
+
+	td {
+		${convertTypographyToEmotionStringStyle(semanticTypography.bodySm)};
+	}
+`;
+
+const reportLinkStyles = css`
+	color: ${semanticColors.text.link};
+	text-decoration: none;
+	cursor: pointer;
+
+	&:hover {
+		text-decoration: underline;
+	}
+`;
+
+const recordTableStyles = css`
 	width: 100%;
 	min-width: 56rem;
 	border-collapse: collapse;
@@ -75,17 +103,89 @@ const productLinkStyles = css`
 	overflow-wrap: anywhere;
 `;
 
-/** A report view populated with illustrative data until a reporting source is connected. */
-export const ReportPage = () => (
-	<section css={pageStyles} aria-labelledby="report-title">
-		<h1 id="report-title" css={titleStyles}>
-			Product price report
-		</h1>
+const backButtonStyles = css`
+	margin-bottom: ${semanticSpacing.stackMd};
+`;
+
+type ReportsListProps = {
+	reports: Array<{ key: string; size?: number; modified?: Date }>;
+	onSelectReport: (key: string) => void;
+};
+
+const ReportsList = ({ reports, onSelectReport }: ReportsListProps) => (
+	<>
 		<p css={descriptionStyles}>
-			Sample data only; reporting is not connected yet.
+			Select a report to view its details.
 		</p>
 		<div css={tableContainerStyles}>
 			<table css={tableStyles}>
+				<caption css={descriptionStyles}>
+					Available price reports
+				</caption>
+				<thead>
+					<tr>
+						<th scope="col">Report</th>
+						<th scope="col">Size</th>
+						<th scope="col">Last Modified</th>
+						<th scope="col">Action</th>
+					</tr>
+				</thead>
+				<tbody>
+					{reports.map((report) => (
+						<tr key={report.key}>
+							<td>{report.key}</td>
+							<td>
+								{report.size
+									? `${(report.size / 1024).toFixed(2)} KB`
+									: 'N/A'}
+							</td>
+							<td>
+								{report.modified
+									? new Date(report.modified).toLocaleString()
+									: 'N/A'}
+							</td>
+							<td>
+								<button
+									css={reportLinkStyles}
+									onClick={() => onSelectReport(report.key)}
+									style={{ background: 'none', border: 'none', padding: 0 }}
+								>
+									View details
+								</button>
+							</td>
+						</tr>
+					))}
+				</tbody>
+			</table>
+		</div>
+	</>
+);
+
+type ReportDetailsProps = {
+	reportKey: string;
+	records: QueryRecord[];
+	onBack: () => void;
+};
+
+const ReportDetails = ({
+	reportKey,
+	records,
+	onBack,
+}: ReportDetailsProps) => (
+	<>
+		<Button
+			css={backButtonStyles}
+			variant="secondary"
+			size="sm"
+			onPress={onBack}
+		>
+			← Back to reports
+		</Button>
+		<p css={descriptionStyles}>
+			Report: <strong>{reportKey}</strong> ({records.length} records)
+		</p>
+		<div css={tableContainerStyles}>
+			<table css={recordTableStyles}>
 				<caption css={descriptionStyles}>
 					Product price and availability changes
 				</caption>
@@ -100,7 +200,7 @@ export const ReportPage = () => (
 					</tr>
 				</thead>
 				<tbody>
-					{report.map((item) => (
+					{records.map((item) => (
 						<tr key={item.productMerchantUrl}>
 							<td>
 								<a
@@ -116,11 +216,112 @@ export const ReportPage = () => (
 							<td>{item.current_price}</td>
 							<td>{item.previous_availability}</td>
 							<td>{item.current_availability}</td>
-							<td>{item.syncDate}</td>
+							<td>
+								{typeof item.syncDate === 'string'
+									? new Date(item.syncDate).toLocaleString()
+									: new Date(item.syncDate).toLocaleString()}
+							</td>
 						</tr>
 					))}
 				</tbody>
 			</table>
 		</div>
-	</section>
+	</>
 );
+
+export const ReportPage = () => {
+	const [reportsState, setReportsState] = useState<ReportsState>({
+		status: 'loading',
+	});
+	const [selectedReportKey, setSelectedReportKey] = useState<string | undefined>();
+	const [selectedReportData, setSelectedReportData] = useState<
+		QueryRecord[] | undefined
+	>();
+	const [loadingReport, setLoadingReport] = useState(false);
+
+	useEffect(() => {
+		const controller = new AbortController();
+		fetchReports(controller.signal).then(setReportsState);
+		return () => controller.abort();
+	}, []);
+
+	const handleSelectReport = async (key: string) => {
+		setLoadingReport(true);
+		setSelectedReportKey(key);
+		const report = await fetchReport(key, new AbortController().signal);
+		if (report) {
+			setSelectedReportData(report.records);
+		}
+		setLoadingReport(false);
+	};
+
+	const handleBackToList = () => {
+		setSelectedReportKey(undefined);
+		setSelectedReportData(undefined);
+	};
+
+	return (
+		<section css={pageStyles} aria-labelledby="report-title">
+			<h1 id="report-title" css={titleStyles}>
+				Product price reports
+			</h1>
+
+			{selectedReportKey && selectedReportData ? (
+				<ReportDetails
+					reportKey={selectedReportKey}
+					records={selectedReportData}
+					onBack={handleBackToList}
+				/>
+			) : (
+				<>
+					{reportsState.status === 'loading' && (
+						<div css={messageStyles}>
+							<InlineMessage level="information">
+								Loading reports…
+							</InlineMessage>
+						</div>
+					)}
+					{reportsState.status === 'error' && (
+						<div css={messageStyles}>
+							<InlineMessage level="error">
+								Failed to load reports. Please try again later.
+							</InlineMessage>
+							<Button
+								size="sm"
+								onPress={() => {
+									setReportsState({ status: 'loading' });
+									const controller = new AbortController();
+									fetchReports(controller.signal).then(setReportsState);
+								}}
+							>
+								Try again
+							</Button>
+						</div>
+					)}
+					{reportsState.status === 'loaded' &&
+						reportsState.reports.length === 0 && (
+							<div css={messageStyles}>
+								<InlineMessage level="information">
+									No reports available yet.
+								</InlineMessage>
+							</div>
+						)}
+					{reportsState.status === 'loaded' &&
+						reportsState.reports.length > 0 && (
+							<ReportsList
+								reports={reportsState.reports}
+								onSelectReport={handleSelectReport}
+							/>
+						)}
+					{loadingReport && (
+						<div css={messageStyles}>
+							<InlineMessage level="information">
+								Loading report details…
+							</InlineMessage>
+						</div>
+					)}
+				</>
+			)}
+		</section>
+	);
+};
