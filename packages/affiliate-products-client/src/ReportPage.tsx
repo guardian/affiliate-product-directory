@@ -7,6 +7,15 @@ import {
 } from '@guardian/stand';
 import { Button } from '@guardian/stand/Button';
 import { InlineMessage } from '@guardian/stand/InlineMessage';
+import { Link } from '@guardian/stand/Link';
+import {
+	Table,
+	TableBody,
+	TableCell,
+	TableColumnHeader,
+	TableHeader,
+	TableRow,
+} from '@guardian/stand/Table';
 import { convertTypographyToEmotionStringStyle } from '@guardian/stand/utils';
 import { useEffect, useState } from 'react';
 import { fetchReport, fetchReports } from './api/reports';
@@ -15,6 +24,15 @@ import type { ReportsState } from './api/reports';
 const pageStyles = css`
 	padding: ${semanticSpacing.stackLg} ${semanticSpacing.stackMd};
 `;
+
+/**
+ * Extract date from report key in format "STAGE/price-report-DD-MM-YYYY.json"
+ * Returns the date in DD-MM-YYYY format, or the full key if format doesn't match
+ */
+const extractDateFromReportKey = (key: string): string => {
+	const match = key.match(/price-report-(\d{2}-\d{2}-\d{4})\.json/);
+	return match?.[1] ?? key;
+};
 
 const titleStyles = css`
 	${convertTypographyToEmotionStringStyle(semanticTypography.headingCompactMd)};
@@ -40,67 +58,25 @@ const tableContainerStyles = css`
 	margin-bottom: ${semanticSpacing.stackLg};
 `;
 
-const tableStyles = css`
-	width: 100%;
-	border-collapse: collapse;
-
-	th,
-	td {
-		padding: ${semanticSpacing.stackSm};
-		border-bottom: 1px solid ${semanticColors.border.weak};
-		text-align: left;
-	}
-
-	th {
-		${convertTypographyToEmotionStringStyle(semanticTypography.headingXs)};
-		background-color: ${semanticColors.bg.raisedLevel2};
-		color: ${semanticColors.text.weak};
-	}
-
-	td {
-		${convertTypographyToEmotionStringStyle(semanticTypography.bodySm)};
-	}
-`;
-
-const reportLinkStyles = css`
-	color: ${semanticColors.text.link};
-	text-decoration: none;
-	cursor: pointer;
-
-	&:hover {
-		text-decoration: underline;
-	}
-`;
-
 const recordTableStyles = css`
 	width: 100%;
 	min-width: 56rem;
-	border-collapse: collapse;
+`;
 
-	th,
-	td {
-		padding: ${semanticSpacing.stackSm};
-		border-bottom: 1px solid ${semanticColors.border.weak};
-		text-align: left;
-	}
-
-	th {
-		${convertTypographyToEmotionStringStyle(semanticTypography.headingXs)};
-		background-color: ${semanticColors.bg.raisedLevel2};
-		color: ${semanticColors.text.weak};
-	}
-
-	td {
-		${convertTypographyToEmotionStringStyle(semanticTypography.bodySm)};
-	}
-
-	td:not(:first-of-type) {
-		white-space: nowrap;
-	}
+const numberColumnStyles = css`
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
 `;
 
 const productLinkStyles = css`
 	overflow-wrap: anywhere;
+	color: ${semanticColors.text.link};
+	text-decoration: none;
+
+	&:hover {
+		text-decoration: underline;
+	}
 `;
 
 const backButtonStyles = css`
@@ -116,41 +92,29 @@ const ReportsList = ({ reports, onSelectReport }: ReportsListProps) => (
 	<>
 		<p css={descriptionStyles}>Select a report to view its details.</p>
 		<div css={tableContainerStyles}>
-			<table css={tableStyles}>
-				<caption css={descriptionStyles}>Available price reports</caption>
-				<thead>
-					<tr>
-						<th scope="col">Report</th>
-						<th scope="col">Size</th>
-						<th scope="col">Last Modified</th>
-						<th scope="col">Action</th>
-					</tr>
-				</thead>
-				<tbody>
+			<Table
+				aria-label="Reports"
+				columns={{
+					sm: '1fr',
+					md: '1fr ',
+					lg: '1fr',
+				}}
+			>
+				<TableHeader>
+					<TableColumnHeader isRowHeader>Date</TableColumnHeader>
+				</TableHeader>
+				<TableBody>
 					{reports.map((report) => (
-						<tr key={report.key}>
-							<td>{report.key}</td>
-							<td>
-								{report.size ? `${(report.size / 1024).toFixed(2)} KB` : 'N/A'}
-							</td>
-							<td>
-								{report.modified
-									? new Date(report.modified).toLocaleString()
-									: 'N/A'}
-							</td>
-							<td>
-								<button
-									css={reportLinkStyles}
-									onClick={() => onSelectReport(report.key)}
-									style={{ background: 'none', border: 'none', padding: 0 }}
-								>
-									View details
-								</button>
-							</td>
-						</tr>
+						<TableRow id={report.key} key={report.key}>
+							<TableCell>
+								<Button onPress={() => onSelectReport(report.key)}>
+									{extractDateFromReportKey(report.key)}
+								</Button>
+							</TableCell>
+						</TableRow>
 					))}
-				</tbody>
-			</table>
+				</TableBody>
+			</Table>
 		</div>
 	</>
 );
@@ -172,49 +136,67 @@ const ReportDetails = ({ reportKey, records, onBack }: ReportDetailsProps) => (
 			← Back to reports
 		</Button>
 		<p css={descriptionStyles}>
-			Report: <strong>{reportKey}</strong> ({records.length} records)
+			Report: <strong>{extractDateFromReportKey(reportKey)}</strong> (
+			{records.length} records)
 		</p>
 		<div css={tableContainerStyles}>
-			<table css={recordTableStyles}>
-				<caption css={descriptionStyles}>
-					Product price and availability changes
-				</caption>
-				<thead>
-					<tr>
-						<th scope="col">Product</th>
-						<th scope="col">Previous price</th>
-						<th scope="col">Current price</th>
-						<th scope="col">Previous availability</th>
-						<th scope="col">Current availability</th>
-						<th scope="col">Sync date</th>
-					</tr>
-				</thead>
-				<tbody>
+			<Table
+				aria-label="Product price and availability changes"
+				css={recordTableStyles}
+				columns={{ sm: '1fr repeat(5, minmax(auto, 10rem))' }}
+			>
+				<TableHeader>
+					<TableColumnHeader isRowHeader>Product</TableColumnHeader>
+					<TableColumnHeader cssOverrides={numberColumnStyles}>
+						Previous price
+					</TableColumnHeader>
+					<TableColumnHeader cssOverrides={numberColumnStyles}>
+						Current price
+					</TableColumnHeader>
+					<TableColumnHeader cssOverrides={numberColumnStyles}>
+						Previous availability
+					</TableColumnHeader>
+					<TableColumnHeader cssOverrides={numberColumnStyles}>
+						Current availability
+					</TableColumnHeader>
+					<TableColumnHeader cssOverrides={numberColumnStyles}>
+						Sync date
+					</TableColumnHeader>
+				</TableHeader>
+				<TableBody>
 					{records.map((item) => (
-						<tr key={item.productMerchantUrl}>
-							<td>
-								<a
+						<TableRow key={item.productMerchantUrl}>
+							<TableCell>
+								<Link
 									css={productLinkStyles}
 									href={item.productMerchantUrl}
 									target="_blank"
 									rel="noreferrer"
 								>
 									{item.productMerchantUrl}
-								</a>
-							</td>
-							<td>{item.previous_price}</td>
-							<td>{item.current_price}</td>
-							<td>{item.previous_availability}</td>
-							<td>{item.current_availability}</td>
-							<td>
+								</Link>
+							</TableCell>
+							<TableCell cssOverrides={numberColumnStyles}>
+								{item.previous_price}
+							</TableCell>
+							<TableCell cssOverrides={numberColumnStyles}>
+								{item.current_price}
+							</TableCell>
+							<TableCell cssOverrides={numberColumnStyles}>
+								{item.previous_availability}
+							</TableCell>
+							<TableCell cssOverrides={numberColumnStyles}>
+								{item.current_availability}
+							</TableCell>
+							<TableCell cssOverrides={numberColumnStyles}>
 								{typeof item.syncDate === 'string'
 									? new Date(item.syncDate).toLocaleString()
 									: new Date(item.syncDate).toLocaleString()}
-							</td>
-						</tr>
+							</TableCell>
+						</TableRow>
 					))}
-				</tbody>
-			</table>
+				</TableBody>
+			</Table>
 		</div>
 	</>
 );
