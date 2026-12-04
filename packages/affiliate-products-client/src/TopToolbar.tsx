@@ -33,7 +33,7 @@ export const TopToolbar = ({
 }: {
 	userData?: User;
 	/** The search for an article, beside the tool's name. */
-	search: ReactNode;
+	search?: ReactNode;
 }) => (
 	// The search stays in the bar at every width, rather than folding into a menu.
 	<TopBar theme={topBarTheme} collapseBelow={{ containerLeft: 'sm' }}>
@@ -41,9 +41,11 @@ export const TopToolbar = ({
 			name="The Filter"
 			favicon={{ letter: 'F', theme: faviconTheme }}
 		/>
-		<TopBarContainerLeft>
-			<TopBarItem theme={{ border: 'none' }}>{search}</TopBarItem>
-		</TopBarContainerLeft>
+		{search && (
+			<TopBarContainerLeft>
+				<TopBarItem theme={{ border: 'none' }}>{search}</TopBarItem>
+			</TopBarContainerLeft>
+		)}
 		{userData && (
 			<Avatar
 				src={userData.avatarUrl}
