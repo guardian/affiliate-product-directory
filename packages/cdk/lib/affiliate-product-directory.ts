@@ -33,14 +33,11 @@ export class AffiliateProductDirectory extends GuStack {
 		});
 
 		const bucketName = 'aws-frontend-store';
-		const reportBucketName = new GuS3Bucket(
-			this,
-			'affiliate-price-report-bucket',
-			{
-				app: appName,
-				lifecycleRules: [{ expiration: Duration.days(15) }],
-			},
-		).bucketName;
+		const reportBucketName = new GuS3Bucket(this, 'price-report-bucket', {
+			app: appName,
+			bucketName: 'affiliate-price-report-bucket',
+			lifecycleRules: [{ expiration: Duration.days(15) }],
+		}).bucketName;
 
 		const {
 			priceUpdateLambda,
