@@ -5,7 +5,6 @@ import {
 	GuDynamoDBReadPolicy,
 	GuDynamoDBWritePolicy,
 	GuGetS3ObjectsPolicy,
-	GuListBucketPolicy,
 	GuPutS3ObjectsPolicy,
 } from '@guardian/cdk/lib/constructs/iam';
 
@@ -94,10 +93,6 @@ export function createPolicies(
 		},
 	);
 
-	const reportS3ListPolicy = new GuListBucketPolicy(scope, {
-		app: appName,
-	});
-
 	const metricPutPolicy = new GuAllowPolicy(scope, 'putMetric', {
 		resources: ['*'],
 		actions: ['cloudwatch:PutMetricData'],
@@ -112,7 +107,6 @@ export function createPolicies(
 		s3PutPolicy,
 		reportS3PutPolicy,
 		reportS3GetPolicy,
-		reportS3ListPolicy,
 		metricPutPolicy,
 	};
 }
