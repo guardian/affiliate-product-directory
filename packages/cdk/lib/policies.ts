@@ -4,6 +4,7 @@ import {
 	GuAllowPolicy,
 	GuDynamoDBReadPolicy,
 	GuDynamoDBWritePolicy,
+	GuGetS3ObjectsPolicy,
 	GuPutS3ObjectsPolicy,
 } from '@guardian/cdk/lib/constructs/iam';
 
@@ -15,6 +16,7 @@ export function createPolicies(
 		productPricingTable,
 		productArticleTable,
 		bucketName,
+		reportBucketName,
 		region,
 		account,
 	}: {
@@ -23,6 +25,7 @@ export function createPolicies(
 		productPricingTable: GuDynamoTable;
 		productArticleTable: GuDynamoTable;
 		bucketName: string;
+		reportBucketName: string;
 		region: string;
 		account: string;
 	},
@@ -74,6 +77,22 @@ export function createPolicies(
 		},
 	);
 
+	const reportS3PutPolicy = new GuPutS3ObjectsPolicy(
+		scope,
+		'PutS3ReportBucketObjectsPolicy',
+		{
+			bucketName: reportBucketName,
+		},
+	);
+
+	const reportS3GetPolicy = new GuGetS3ObjectsPolicy(
+		scope,
+		'GetS3ReportBucketObjectsPolicy',
+		{
+			bucketName: reportBucketName,
+		},
+	);
+
 	const metricPutPolicy = new GuAllowPolicy(scope, 'putMetric', {
 		resources: ['*'],
 		actions: ['cloudwatch:PutMetricData'],
@@ -86,6 +105,8 @@ export function createPolicies(
 		productArticleDynamoDBWritePolicy,
 		parameterStoreReadPolicy,
 		s3PutPolicy,
+		reportS3PutPolicy,
+		reportS3GetPolicy,
 		metricPutPolicy,
 	};
 }
