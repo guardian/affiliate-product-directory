@@ -4,6 +4,7 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
 {
   "Metadata": {
     "gu:cdk:constructs": [
+      "GuS3Bucket",
       "GuDistributionBucketParameter",
       "GuScheduledLambda",
       "GuLambdaErrorPercentageAlarm",
@@ -11,7 +12,6 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
       "GuLambdaErrorPercentageAlarm",
       "GuLambdaFunction",
       "GuLambdaErrorPercentageAlarm",
-      "GuS3Bucket",
       "GuLambdaFunction",
       "GuLambdaErrorPercentageAlarm",
       "GuDynamoTable",
@@ -22,6 +22,8 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
       "GuDynamoDBWritePolicy",
       "GuAllowPolicy",
       "GuPutS3ObjectsPolicy",
+      "GuPutS3ObjectsPolicy",
+      "GuGetS3ObjectsPolicy",
       "GuAllowPolicy",
       "GuParameter",
       "GuAlarm",
@@ -1243,6 +1245,38 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
         },
       },
       "Type": "AWS::SSM::Parameter",
+    },
+    "GetS3ReportBucketObjectsPolicy3053FB24": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": "s3:GetObject",
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:aws:s3:::",
+                    {
+                      "Ref": "affiliatepricereportbucketAffiliateproductdirectory109089A3",
+                    },
+                    "/*",
+                  ],
+                ],
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "GetS3ReportBucketObjectsPolicy3053FB24",
+        "Roles": [
+          {
+            "Ref": "AffiliateProductsToolServiceRole931B917D",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
     },
     "NoAmazonProductsFetchedAlarm68425A5F": {
       "Properties": {
@@ -3263,6 +3297,35 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
           {
             "Ref": "ProductPricesCsvLambdaServiceRole1DF7A75D",
           },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "PutS3ReportBucketObjectsPolicy114047A6": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": "s3:PutObject",
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:aws:s3:::",
+                    {
+                      "Ref": "affiliatepricereportbucketAffiliateproductdirectory109089A3",
+                    },
+                    "/*",
+                  ],
+                ],
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "PutS3ReportBucketObjectsPolicy114047A6",
+        "Roles": [
           {
             "Ref": "pricereportlambda8520907B",
           },
