@@ -1,6 +1,6 @@
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getBucketName, getConfig } from '@common/config';
-import type { QueryRecord } from './query';
+import type { QueryRecord } from '@common/price-report';
 
 const { stage } = getConfig();
 const pathToBucket = getBucketName();

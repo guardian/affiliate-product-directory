@@ -12,7 +12,13 @@ export const QueryRecordSchema = z.object({
 	current_price: bigNumericSchema,
 	previous_availability: z.string().nullable(),
 	current_availability: z.string().nullable(),
-	syncDate: z.string(),
+	syncDate: z.preprocess(
+		(value) =>
+			typeof value === 'object' && value !== null && 'value' in value
+				? value.value
+				: value,
+		z.string(),
+	),
 });
 
 export type QueryRecord = z.infer<typeof QueryRecordSchema>;
