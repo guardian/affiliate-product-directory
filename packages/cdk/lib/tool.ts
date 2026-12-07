@@ -73,7 +73,7 @@ export function createTool(
 			app: `${app}-authorizer`,
 			fileName: `${app}.zip`,
 			handler: 'authorizer.handler',
-			runtime: Runtime.NODEJS_22_X,
+			runtime: Runtime.NODEJS_26_X,
 			architecture: Architecture.ARM_64,
 		},
 	);

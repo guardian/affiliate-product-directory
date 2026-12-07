@@ -1908,7 +1908,7 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
             "Arn",
           ],
         },
-        "Runtime": "nodejs22.x",
+        "Runtime": "nodejs26.x",
         "Tags": [
           {
             "Key": "App",
