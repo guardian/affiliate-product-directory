@@ -9,6 +9,29 @@ const authWithPermissions = (permissions: string[]) => {
 };
 
 describe('hasAccessPermission', () => {
+	let log: jest.Spied<typeof console.log>;
+	beforeEach(() => {
+		// Each check is logged, which would otherwise fill the test output.
+		log = jest.spyOn(console, 'log').mockImplementation(() => undefined);
+	});
+	afterEach(() => {
+		log.mockRestore();
+	});
+
+	it("logs the user's email, their permissions and whether they have access", async () => {
+		const { auth } = authWithPermissions(['some_permission']);
+
+		await hasAccessPermission({ email: 'someone@guardian.co.uk', auth });
+
+		expect(log).toHaveBeenCalledWith(
+			JSON.stringify({
+				user: 'someone@guardian.co.uk',
+				permissions: ['some_permission'],
+				hasAccess: false,
+			}),
+		);
+	});
+
 	it('allows an email address with the access permission', async () => {
 		const { auth, listPermissions } = authWithPermissions([
 			'affiliate_products_access',
