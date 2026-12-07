@@ -143,7 +143,7 @@ export function createPriceReportLambda(
 		],
 	});
 
-	return new GuLambdaFunction(scope, 'ProductPriceReportLambda', {
+	return new GuScheduledLambda(scope, 'ProductPriceReportLambda', {
 		app: 'price-report-lambda',
 		fileName: 'price-report-lambda.zip',
 		handler: 'index.eventHandler',
@@ -152,7 +152,7 @@ export function createPriceReportLambda(
 			BUCKET: reportBucketName,
 		},
 		architecture: Architecture.ARM_64,
-		errorPercentageMonitoring: {
+		monitoringConfiguration: {
 			toleratedErrorPercentage: 1, // alarm on essentially any error
 			alarmName: `${appName}-price-report-lambda-${stage}-alarm`,
 			alarmDescription: `Something went wrong in the ${appName} price-report-lambda ${stage}. Check the logs`,
@@ -160,5 +160,14 @@ export function createPriceReportLambda(
 			actionsEnabled: alarmActionsEnabled,
 		},
 		role: role,
+		// Used for defining cron job execution
+		rules: [
+			{
+				// 	// UTC time, one hour after price update cron
+				schedule: Schedule.cron({ hour: '13', minute: '0' }),
+				description: `${appName} price report lambda cron`,
+				input: undefined,
+			},
+		],
 	});
 }

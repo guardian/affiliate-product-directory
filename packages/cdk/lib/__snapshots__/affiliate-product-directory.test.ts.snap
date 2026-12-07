@@ -12,7 +12,7 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
       "GuLambdaErrorPercentageAlarm",
       "GuLambdaFunction",
       "GuLambdaErrorPercentageAlarm",
-      "GuLambdaFunction",
+      "GuScheduledLambda",
       "GuLambdaErrorPercentageAlarm",
       "GuDynamoTable",
       "GuDynamoTable",
@@ -2363,6 +2363,66 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
         "TreatMissingData": "notBreaching",
       },
       "Type": "AWS::CloudWatch::Alarm",
+    },
+    "ProductPriceReportLambdaProductPriceReportLambdacron0130998201FC": {
+      "Properties": {
+        "Description": "affiliate-product-directory price report lambda cron",
+        "ScheduleExpression": "cron(0 13 * * ? *)",
+        "State": "ENABLED",
+        "Tags": [
+          {
+            "Key": "App",
+            "Value": "price-report-lambda",
+          },
+          {
+            "Key": "gu:cdk:version",
+            "Value": "TEST",
+          },
+          {
+            "Key": "gu:repo",
+            "Value": "guardian/affiliate-product-directory",
+          },
+          {
+            "Key": "Stack",
+            "Value": "frontend",
+          },
+          {
+            "Key": "Stage",
+            "Value": "TEST",
+          },
+        ],
+        "Targets": [
+          {
+            "Arn": {
+              "Fn::GetAtt": [
+                "ProductPriceReportLambda71F762DD",
+                "Arn",
+              ],
+            },
+            "Id": "Target0",
+          },
+        ],
+      },
+      "Type": "AWS::Events::Rule",
+    },
+    "ProductPriceReportLambdaProductPriceReportLambdacron0130AllowEventRuleAffiliateProductDirectoryLambdaProductPriceReportLambdaCC8D48FEC0AB19E1": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "ProductPriceReportLambda71F762DD",
+            "Arn",
+          ],
+        },
+        "Principal": "events.amazonaws.com",
+        "SourceArn": {
+          "Fn::GetAtt": [
+            "ProductPriceReportLambdaProductPriceReportLambdacron0130998201FC",
+            "Arn",
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
     },
     "ProductPriceUpdateLambda911BBAB1": {
       "DependsOn": [
