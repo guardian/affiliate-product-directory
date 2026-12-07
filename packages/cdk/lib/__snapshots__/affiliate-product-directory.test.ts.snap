@@ -243,7 +243,7 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
       },
       "Type": "AWS::ApiGateway::BasePathMapping",
     },
-    "AffiliateProductsToolAffiliateProductsToolApiDeploymentBDABE07A2b6543a4a35c526d3eedcb859d4f579e": {
+    "AffiliateProductsToolAffiliateProductsToolApiDeploymentBDABE07A2b4afcb9fd206b28756a7711c5912fdf": {
       "DependsOn": [
         "AffiliateProductsToolAffiliateProductsToolApiAccessDeniedUnauthenticatedC5C001E6",
         "AffiliateProductsToolAffiliateProductsToolApiapiarticlesGET214242AF",
@@ -261,8 +261,8 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
         "AffiliateProductsToolAffiliateProductsToolApiapipreviewPOST3A1FA59D",
         "AffiliateProductsToolAffiliateProductsToolApiapipreview74E74A58",
         "AffiliateProductsToolAffiliateProductsToolApiapi3DD40048",
-        "AffiliateProductsToolAffiliateProductsToolApiassetsproxyGETAFF3FF87",
-        "AffiliateProductsToolAffiliateProductsToolApiassetsproxy4A77853D",
+        "AffiliateProductsToolAffiliateProductsToolApiassetsfileGET87C1D791",
+        "AffiliateProductsToolAffiliateProductsToolApiassetsfile33194BFE",
         "AffiliateProductsToolAffiliateProductsToolApiassetsABF1A77A",
         "AffiliateProductsToolAffiliateProductsToolApiembedGET25CABC4E",
         "AffiliateProductsToolAffiliateProductsToolApiembed6A2C42AD",
@@ -291,7 +291,7 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
       ],
       "Properties": {
         "DeploymentId": {
-          "Ref": "AffiliateProductsToolAffiliateProductsToolApiDeploymentBDABE07A2b6543a4a35c526d3eedcb859d4f579e",
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApiDeploymentBDABE07A2b4afcb9fd206b28756a7711c5912fdf",
         },
         "MethodSettings": [
           {
@@ -1346,19 +1346,19 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
       },
       "Type": "AWS::ApiGateway::Resource",
     },
-    "AffiliateProductsToolAffiliateProductsToolApiassetsproxy4A77853D": {
+    "AffiliateProductsToolAffiliateProductsToolApiassetsfile33194BFE": {
       "Properties": {
         "ParentId": {
           "Ref": "AffiliateProductsToolAffiliateProductsToolApiassetsABF1A77A",
         },
-        "PathPart": "{proxy+}",
+        "PathPart": "{file+}",
         "RestApiId": {
           "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
         },
       },
       "Type": "AWS::ApiGateway::Resource",
     },
-    "AffiliateProductsToolAffiliateProductsToolApiassetsproxyGETAFF3FF87": {
+    "AffiliateProductsToolAffiliateProductsToolApiassetsfileGET87C1D791": {
       "Properties": {
         "AuthorizationType": "CUSTOM",
         "AuthorizerId": {
@@ -1389,7 +1389,7 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
           },
         },
         "ResourceId": {
-          "Ref": "AffiliateProductsToolAffiliateProductsToolApiassetsproxy4A77853D",
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApiassetsfile33194BFE",
         },
         "RestApiId": {
           "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
@@ -1397,7 +1397,7 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
       },
       "Type": "AWS::ApiGateway::Method",
     },
-    "AffiliateProductsToolAffiliateProductsToolApiassetsproxyGETApiPermissionAffiliateProductDirectoryLambdaAffiliateProductsToolAffiliateProductsToolApi7A84643BGETassetsproxy5C827F3C": {
+    "AffiliateProductsToolAffiliateProductsToolApiassetsfileGETApiPermissionAffiliateProductDirectoryLambdaAffiliateProductsToolAffiliateProductsToolApi7A84643BGETassetsfileCAAF9C5C": {
       "Properties": {
         "Action": "lambda:InvokeFunction",
         "FunctionName": {
@@ -1434,7 +1434,7 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
       },
       "Type": "AWS::Lambda::Permission",
     },
-    "AffiliateProductsToolAffiliateProductsToolApiassetsproxyGETApiPermissionTestAffiliateProductDirectoryLambdaAffiliateProductsToolAffiliateProductsToolApi7A84643BGETassetsproxyB2550330": {
+    "AffiliateProductsToolAffiliateProductsToolApiassetsfileGETApiPermissionTestAffiliateProductDirectoryLambdaAffiliateProductsToolAffiliateProductsToolApi7A84643BGETassetsfile49CFC672": {
       "Properties": {
         "Action": "lambda:InvokeFunction",
         "FunctionName": {

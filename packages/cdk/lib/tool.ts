@@ -99,7 +99,9 @@ export function createTool(
 	// missing here only shows once deployed.
 	const routes: Array<{ path: string; methods: string[] }> = [
 		{ path: '/', methods: ['GET'] },
-		{ path: '/assets/{proxy+}', methods: ['GET'] },
+		// Not {proxy+}: serverless-express takes a proxy parameter as the whole path, which
+		// would drop the /assets/ prefix and serve index.html instead of the file.
+		{ path: '/assets/{file+}', methods: ['GET'] },
 		{ path: '/favicon.ico', methods: ['GET'] },
 		{ path: '/favicon.svg', methods: ['GET'] },
 		{ path: '/embed', methods: ['GET'] },
