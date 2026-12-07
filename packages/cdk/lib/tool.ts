@@ -39,7 +39,7 @@ export function createTool(
 		app,
 		fileName: `${app}.zip`,
 		handler: 'index.handler',
-		runtime: Runtime.NODEJS_22_X,
+		runtime: Runtime.NODEJS_26_X,
 		architecture: Architecture.ARM_64,
 		monitoringConfiguration: { noMonitoring: true },
 		api: {
