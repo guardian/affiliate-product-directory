@@ -12,9 +12,9 @@
 		"postbuild": "cp -r ../affiliate-products-client/build dist/client && cd dist && zip -r affiliate-products-tool.zip ."
 	},
 	"dependencies": {
-		"@aws-sdk/client-dynamodb": "^3.1179.0",
-		"@aws-sdk/client-s3": "^3.1179.0",
-		"@aws-sdk/lib-dynamodb": "^3.1179.0",
+		"@aws-sdk/client-dynamodb": "^3.1184.0",
+		"@aws-sdk/client-s3": "^3.1184.0",
+		"@aws-sdk/lib-dynamodb": "^3.1184.0",
 		"@codegenie/serverless-express": "5.0.0",
 		"@guardian/pan-domain-node": "3.0.0",
 		"@guardian/permissions-client": "0.0.4",
