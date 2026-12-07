@@ -46,7 +46,7 @@ export function createPriceUpdateLambda(
 		fileName: 'product-price-update-lambda.zip',
 		handler: 'index.eventHandler',
 		timeout: Duration.seconds(900),
-		runtime: Runtime.NODEJS_22_X,
+		runtime: Runtime.NODEJS_26_X,
 		architecture: Architecture.ARM_64,
 		// Used for defining cron job execution
 		rules: [
@@ -90,7 +90,7 @@ export function createPricesCsvLambda(
 		// finish after a newer one and overwrite it. csv-publisher.ts also relies on this
 		// to skip batches an earlier rewrite already covered.
 		reservedConcurrentExecutions: 1,
-		runtime: Runtime.NODEJS_22_X,
+		runtime: Runtime.NODEJS_26_X,
 		architecture: Architecture.ARM_64,
 		errorPercentageMonitoring: {
 			toleratedErrorPercentage: 1, // alarm on essentially any error
@@ -110,7 +110,7 @@ export function createProductDirectoryUpdateLambda(
 		app: 'product-directory-update-lambda',
 		fileName: 'product-directory-update-lambda.zip',
 		handler: 'index.eventHandler',
-		runtime: Runtime.NODEJS_22_X,
+		runtime: Runtime.NODEJS_26_X,
 		architecture: Architecture.ARM_64,
 		errorPercentageMonitoring: {
 			toleratedErrorPercentage: 1, // alarm on essentially any error
@@ -147,7 +147,7 @@ export function createPriceReportLambda(
 		app: 'price-report-lambda',
 		fileName: 'price-report-lambda.zip',
 		handler: 'index.eventHandler',
-		runtime: Runtime.NODEJS_22_X,
+		runtime: Runtime.NODEJS_26_X,
 		environment: {
 			BUCKET: reportBucketName,
 		},
