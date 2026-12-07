@@ -11,6 +11,7 @@ const event = (path: string, headers: Record<string, string> = {}) =>
 	({
 		type: 'REQUEST',
 		methodArn: methodArn(path),
+		httpMethod: 'GET',
 		path,
 		headers,
 	}) as APIGatewayRequestAuthorizerEvent;
@@ -34,6 +35,44 @@ const requestPolicy = (
 });
 
 describe('createAuthorizer', () => {
+	let log: jest.Spied<typeof console.log>;
+	beforeEach(() => {
+		// Each decision is logged, which would otherwise fill the test output.
+		log = jest.spyOn(console, 'log').mockImplementation(() => undefined);
+	});
+	afterEach(() => {
+		log.mockRestore();
+	});
+
+	it.each([
+		[
+			'a logged-in user',
+			mockUser,
+			'/api/articles',
+			{
+				outcome: 'allow',
+				user: mockUser.email,
+				method: 'GET',
+				path: '/api/articles',
+			},
+		],
+		[
+			'a logged-out page request',
+			undefined,
+			'/',
+			{ outcome: 'redirect', method: 'GET', path: '/' },
+		],
+	])(
+		'logs who asked for what, and the outcome, for %s',
+		async (_, user, path, line) => {
+			await createAuthorizer(() => Promise.resolve(user))(event(path)).catch(
+				() => undefined,
+			);
+
+			expect(log).toHaveBeenCalledWith(JSON.stringify(line));
+		},
+	);
+
 	it("allows a logged-in user's request", async () => {
 		const authorize = createAuthorizer(() => Promise.resolve(mockUser));
 

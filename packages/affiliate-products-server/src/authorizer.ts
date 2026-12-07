@@ -35,12 +35,26 @@ export const createAuthorizer =
 		const user = await authenticate(
 			event.headers?.Cookie ?? event.headers?.cookie,
 		);
+		// For debugging: who asked for what, and what the gateway does with it. As JSON, so
+		// that CloudWatch Logs Insights can filter on it, for example `filter outcome != "allow"`.
+		const log = (outcome: 'allow' | 'deny' | 'redirect') =>
+			console.log(
+				JSON.stringify({
+					outcome,
+					user: user?.email,
+					method: event.httpMethod,
+					path: event.path,
+				}),
+			);
 		if (user) {
+			log('allow');
 			return policy(event.methodArn, 'Allow', user.email);
 		}
 		if (event.path === '/embed' || event.path.startsWith('/api/')) {
+			log('deny');
 			return policy(event.methodArn, 'Deny', 'unauthenticated');
 		}
+		log('redirect');
 		// This exact message makes API Gateway send its UNAUTHORIZED gateway response.
 		throw new Error('Unauthorized');
 	};
