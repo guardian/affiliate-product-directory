@@ -34,6 +34,7 @@ export interface CreateLambdasProps {
 	snsTopic: Topic;
 	alarmActionsEnabled: boolean;
 	bucketName: string;
+	reportBucketName: string;
 }
 
 export function createPriceUpdateLambda(
@@ -123,10 +124,17 @@ export function createProductDirectoryUpdateLambda(
 
 export function createPriceReportLambda(
 	scope: GuStack,
-	{ appName, stage, snsTopic, alarmActionsEnabled }: CreateLambdasProps,
+	{
+		appName,
+		stage,
+		snsTopic,
+		alarmActionsEnabled,
+		reportBucketName,
+	}: CreateLambdasProps,
 ): GuLambdaFunction {
+	// This is defined for the GCP connection
 	const role = new Role(scope, 'price-report-lambda', {
-		roleName: `price-report-lambda-role-${stage}`,
+		roleName: `price-report-lambda-${stage}`,
 		assumedBy: new ServicePrincipal('lambda.amazonaws.com'),
 		managedPolicies: [
 			ManagedPolicy.fromAwsManagedPolicyName(
@@ -140,6 +148,9 @@ export function createPriceReportLambda(
 		fileName: 'price-report-lambda.zip',
 		handler: 'index.eventHandler',
 		runtime: Runtime.NODEJS_22_X,
+		environment: {
+			BUCKET: reportBucketName,
+		},
 		architecture: Architecture.ARM_64,
 		errorPercentageMonitoring: {
 			toleratedErrorPercentage: 1, // alarm on essentially any error

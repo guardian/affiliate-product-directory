@@ -4,14 +4,13 @@
 	"type": "module",
 	"scripts": {
 		"test": "NODE_OPTIONS=\"$NODE_OPTIONS --experimental-vm-modules\" npx jest --detectOpenHandles --config ../../jest.config.js --selectProjects common",
-		"type-check": "tsc --noEmit -p tsconfig.json",
-		"start": "tsx --env-file=.env src/run-locally.ts"
+		"type-check": "tsc --noEmit -p tsconfig.json"
 	},
 	"devDependencies": {
-		"@aws-sdk/client-cloudwatch": "^3.1178.0",
-		"@aws-sdk/client-dynamodb": "^3.1178.0",
-		"@aws-sdk/client-ssm": "^3.1178.0",
-		"@aws-sdk/lib-dynamodb": "^3.1178.0",
+		"@aws-sdk/client-cloudwatch": "^3.1179.0",
+		"@aws-sdk/client-dynamodb": "^3.1179.0",
+		"@aws-sdk/client-ssm": "^3.1179.0",
+		"@aws-sdk/lib-dynamodb": "^3.1179.0",
 		"esbuild": "0.28.2",
 		"zod": "^4.6.6"
 	}
