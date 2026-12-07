@@ -1,9 +1,14 @@
 import { GuCertificate } from '@guardian/cdk/lib/constructs/acm';
 import type { GuStack } from '@guardian/cdk/lib/constructs/core';
 import { GuCname } from '@guardian/cdk/lib/constructs/dns';
+import { GuLambdaFunction } from '@guardian/cdk/lib/constructs/lambda';
 import { GuApiLambda } from '@guardian/cdk/lib/patterns/api-lambda';
 import { Duration } from 'aws-cdk-lib';
-import { EndpointType } from 'aws-cdk-lib/aws-apigateway';
+import {
+	EndpointType,
+	RequestAuthorizer,
+	ResponseType,
+} from 'aws-cdk-lib/aws-apigateway';
 import { type Policy, PolicyStatement } from 'aws-cdk-lib/aws-iam';
 import { Architecture, Runtime } from 'aws-cdk-lib/aws-lambda';
 import { StringParameter } from 'aws-cdk-lib/aws-ssm';
@@ -54,16 +59,105 @@ export function createTool(
 				certificate,
 				endpointType: EndpointType.REGIONAL,
 			},
+			// The routes are added below, each with its authoriser.
+			proxy: false,
+		},
+	});
+
+	// Checks the Panda cookie of each request before it reaches the tool Lambda. It's built
+	// into the tool's zip.
+	const authorizerLambda = new GuLambdaFunction(
+		scope,
+		'AffiliateProductsToolAuthorizer',
+		{
+			app: `${app}-authorizer`,
+			fileName: `${app}.zip`,
+			handler: 'authorizer.handler',
+			runtime: Runtime.NODEJS_26_X,
+			architecture: Architecture.ARM_64,
+		},
+	);
+	// The authoriser answers a logged-out request by its path: a page's is rejected, which
+	// API Gateway redirects to the login page, and the API's and the embed's are denied,
+	// which API Gateway answers with a 401, as the client's fetches can't follow a redirect
+	// and Composer's frame can't show the login page. Its results aren't cached, as the cache
+	// is keyed on the cookie alone and would give one path's answer to the others. With no
+	// identity sources, it's called even for a request without a Cookie header.
+	const authorizer = new RequestAuthorizer(
+		scope,
+		'AffiliateProductsToolPandaAuthorizer',
+		{
+			handler: authorizerLambda,
+			identitySources: [],
+			resultsCacheTtl: Duration.seconds(0),
+		},
+	);
+
+	// Every route of the tool Lambda: the pages, then the embed and the API. Any other path or
+	// method is answered by API Gateway with a 404, without calling the Lambda, so a new route
+	// in the server's app.ts needs a line here too. Local runs have no gateway, so a route
+	// missing here only shows once deployed.
+	const routes: Array<{ path: string; methods: string[] }> = [
+		{ path: '/', methods: ['GET'] },
+		// Not {proxy+}: serverless-express takes a proxy parameter as the whole path, which
+		// would drop the /assets/ prefix and serve index.html instead of the file.
+		{ path: '/assets/{file+}', methods: ['GET'] },
+		{ path: '/favicon.ico', methods: ['GET'] },
+		{ path: '/favicon.svg', methods: ['GET'] },
+		{ path: '/embed', methods: ['GET'] },
+		{ path: '/api/auth', methods: ['GET'] },
+		{ path: '/api/articles', methods: ['GET'] },
+		{ path: '/api/links.csv', methods: ['GET'] },
+		{ path: '/api/manualOverride', methods: ['POST', 'DELETE'] },
+		{ path: '/api/preview', methods: ['POST'] },
+		{ path: '/api/embed/products', methods: ['POST'] },
+	];
+	const { api } = toolLambda;
+	for (const { path, methods } of routes) {
+		const resource = api.root.resourceForPath(path);
+		for (const method of methods) {
+			resource.addMethod(method, undefined, { authorizer });
+		}
+	}
+
+	// The tool's domain is a subdomain of its stage's Panda domain, as is the login page's.
+	const pandaDomain = domainName.split('.').slice(1).join('.');
+	const loginUrl = `https://login.${pandaDomain}/login?returnUrl=${encodeURIComponent(`https://${domainName}/`)}`;
+	api.addGatewayResponse('UnauthorizedRedirect', {
+		type: ResponseType.UNAUTHORIZED,
+		statusCode: '302',
+		responseHeaders: {
+			// The single quotes mark a static value.
+			Location: `'${loginUrl}'`,
+		},
+	});
+	// The body is the one the Lambda sends, though the client only checks the status.
+	api.addGatewayResponse('AccessDeniedUnauthenticated', {
+		type: ResponseType.ACCESS_DENIED,
+		statusCode: '401',
+		templates: {
+			'application/json': JSON.stringify({ error: 'Not authenticated' }),
+		},
+	});
+	// API Gateway's answer to a path or method with no route, which is otherwise a 403
+	// "Missing Authentication Token".
+	api.addGatewayResponse('MissingRouteNotFound', {
+		type: ResponseType.MISSING_AUTHENTICATION_TOKEN,
+		statusCode: '404',
+		templates: {
+			'application/json': JSON.stringify({ error: 'Not found' }),
 		},
 	});
 
 	// The public key for checking Panda cookies for Auth. verification.
-	toolLambda.addToRolePolicy(
-		new PolicyStatement({
-			actions: ['s3:GetObject'],
-			resources: ['arn:aws:s3:::pan-domain-auth-settings/*.settings.public'],
-		}),
-	);
+	for (const lambda of [toolLambda, authorizerLambda]) {
+		lambda.addToRolePolicy(
+			new PolicyStatement({
+				actions: ['s3:GetObject'],
+				resources: ['arn:aws:s3:::pan-domain-auth-settings/*.settings.public'],
+			}),
+		);
+	}
 
 	// Users' permissions, as cached by the permissions service.
 	toolLambda.addToRolePolicy(
