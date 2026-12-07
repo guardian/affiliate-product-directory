@@ -6,7 +6,6 @@ import { GuApiLambda } from '@guardian/cdk/lib/patterns/api-lambda';
 import { Duration } from 'aws-cdk-lib';
 import {
 	EndpointType,
-	IdentitySource,
 	RequestAuthorizer,
 	ResponseType,
 } from 'aws-cdk-lib/aws-apigateway';
@@ -78,74 +77,41 @@ export function createTool(
 			architecture: Architecture.ARM_64,
 		},
 	);
-	// Results are cached for the cookie, so a page's files and reloads don't each call the
-	// authoriser. A cookie that expires gets through for at most this long, to the Lambda,
-	// which checks every request itself. With caching, API Gateway rejects a request without
-	// a Cookie header itself, as UNAUTHORIZED, without calling the authoriser.
-	const authorizerOptions = {
-		handler: authorizerLambda,
-		identitySources: [IdentitySource.header('Cookie')],
-		resultsCacheTtl: Duration.minutes(5),
-	};
-	// For the pages: the authoriser rejects a logged-out request, which API Gateway
-	// redirects to the login page.
-	const pageAuthorizer = new RequestAuthorizer(
+	// The authoriser answers a logged-out request by its path: a page's is rejected, which
+	// API Gateway redirects to the login page, and the API's and the embed's are denied,
+	// which API Gateway answers with a 401, as the client's fetches can't follow a redirect
+	// and Composer's frame can't show the login page. Its results aren't cached, as the cache
+	// is keyed on the cookie alone and would give one path's answer to the others. With no
+	// identity sources, it's called even for a request without a Cookie header.
+	const authorizer = new RequestAuthorizer(
 		scope,
 		'AffiliateProductsToolPandaAuthorizer',
-		authorizerOptions,
-	);
-	// For the API and the embed: the authoriser denies a logged-out request, which API
-	// Gateway answers with a 401, as the client's fetches can't follow a redirect and
-	// Composer's frame can't show the login page. It has its own cache, so that a Deny cached
-	// for a cookie doesn't answer that cookie's page requests too.
-	const noRedirectAuthorizer = new RequestAuthorizer(
-		scope,
-		'AffiliateProductsToolNoRedirectPandaAuthorizer',
-		authorizerOptions,
+		{
+			handler: authorizerLambda,
+			identitySources: [],
+			resultsCacheTtl: Duration.seconds(0),
+		},
 	);
 
-	// Every route of the tool Lambda. Any other path or method is answered by API Gateway with
-	// a 404, without calling the Lambda, so a new route in the server's app.ts needs a line
-	// here too. Local runs have no gateway, so a route missing here only shows once deployed.
-	const routes: Array<{
-		path: string;
-		methods: string[];
-		authorizer: RequestAuthorizer;
-	}> = [
-		{ path: '/', methods: ['GET'], authorizer: pageAuthorizer },
-		{ path: '/assets/{proxy+}', methods: ['GET'], authorizer: pageAuthorizer },
-		{ path: '/favicon.ico', methods: ['GET'], authorizer: pageAuthorizer },
-		{ path: '/favicon.svg', methods: ['GET'], authorizer: pageAuthorizer },
-		{ path: '/embed', methods: ['GET'], authorizer: noRedirectAuthorizer },
-		{ path: '/api/auth', methods: ['GET'], authorizer: noRedirectAuthorizer },
-		{
-			path: '/api/articles',
-			methods: ['GET'],
-			authorizer: noRedirectAuthorizer,
-		},
-		{
-			path: '/api/links.csv',
-			methods: ['GET'],
-			authorizer: noRedirectAuthorizer,
-		},
-		{
-			path: '/api/manualOverride',
-			methods: ['POST', 'DELETE'],
-			authorizer: noRedirectAuthorizer,
-		},
-		{
-			path: '/api/preview',
-			methods: ['POST'],
-			authorizer: noRedirectAuthorizer,
-		},
-		{
-			path: '/api/embed/products',
-			methods: ['POST'],
-			authorizer: noRedirectAuthorizer,
-		},
+	// Every route of the tool Lambda: the pages, then the embed and the API. Any other path or
+	// method is answered by API Gateway with a 404, without calling the Lambda, so a new route
+	// in the server's app.ts needs a line here too. Local runs have no gateway, so a route
+	// missing here only shows once deployed.
+	const routes: Array<{ path: string; methods: string[] }> = [
+		{ path: '/', methods: ['GET'] },
+		{ path: '/assets/{proxy+}', methods: ['GET'] },
+		{ path: '/favicon.ico', methods: ['GET'] },
+		{ path: '/favicon.svg', methods: ['GET'] },
+		{ path: '/embed', methods: ['GET'] },
+		{ path: '/api/auth', methods: ['GET'] },
+		{ path: '/api/articles', methods: ['GET'] },
+		{ path: '/api/links.csv', methods: ['GET'] },
+		{ path: '/api/manualOverride', methods: ['POST', 'DELETE'] },
+		{ path: '/api/preview', methods: ['POST'] },
+		{ path: '/api/embed/products', methods: ['POST'] },
 	];
 	const { api } = toolLambda;
-	for (const { path, methods, authorizer } of routes) {
+	for (const { path, methods } of routes) {
 		const resource = api.root.resourceForPath(path);
 		for (const method of methods) {
 			resource.addMethod(method, undefined, { authorizer });

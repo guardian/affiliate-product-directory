@@ -4,15 +4,22 @@ import type { APIGatewayRequestAuthorizerEvent } from 'aws-lambda';
 import { createAuthorizer } from './authorizer';
 import type { Authenticate } from './types';
 
+const methodArn = (path: string) =>
+	`arn:aws:execute-api:eu-west-1:123456789012:abc123/prod/GET${path}`;
+
 const event = (path: string, headers: Record<string, string> = {}) =>
 	({
 		type: 'REQUEST',
-		methodArn: `arn:aws:execute-api:eu-west-1:123456789012:abc123/prod/GET${path}`,
+		methodArn: methodArn(path),
 		path,
 		headers,
 	}) as APIGatewayRequestAuthorizerEvent;
 
-const wholeStagePolicy = (effect: 'Allow' | 'Deny', principalId: string) => ({
+const requestPolicy = (
+	path: string,
+	effect: 'Allow' | 'Deny',
+	principalId: string,
+) => ({
 	principalId,
 	policyDocument: {
 		Version: '2012-10-17',
@@ -20,21 +27,23 @@ const wholeStagePolicy = (effect: 'Allow' | 'Deny', principalId: string) => ({
 			{
 				Action: 'execute-api:Invoke',
 				Effect: effect,
-				Resource: 'arn:aws:execute-api:eu-west-1:123456789012:abc123/prod/*',
+				Resource: methodArn(path),
 			},
 		],
 	},
 });
 
 describe('createAuthorizer', () => {
-	it("allows a logged-in user to the whole stage, so the result covers the page's other requests", async () => {
+	it("allows a logged-in user's request", async () => {
 		const authorize = createAuthorizer(() => Promise.resolve(mockUser));
 
 		const result = await authorize(
-			event('/some/page', { Cookie: 'gutoolsAuth-assym=abc' }),
+			event('/api/articles', { Cookie: 'gutoolsAuth-assym=abc' }),
 		);
 
-		expect(result).toEqual(wholeStagePolicy('Allow', mockUser.email));
+		expect(result).toEqual(
+			requestPolicy('/api/articles', 'Allow', mockUser.email),
+		);
 	});
 
 	it.each(['Cookie', 'cookie'])(
@@ -69,7 +78,17 @@ describe('createAuthorizer', () => {
 				event(path, { Cookie: 'gutoolsAuth-assym=expired' }),
 			);
 
-			expect(result).toEqual(wholeStagePolicy('Deny', 'unauthenticated'));
+			expect(result).toEqual(requestPolicy(path, 'Deny', 'unauthenticated'));
 		},
 	);
+
+	it('denies an API request with no cookies at all, rather than redirecting it', async () => {
+		const authorize = createAuthorizer(() => Promise.resolve(undefined));
+
+		const result = await authorize(event('/api/articles'));
+
+		expect(result).toEqual(
+			requestPolicy('/api/articles', 'Deny', 'unauthenticated'),
+		);
+	});
 });

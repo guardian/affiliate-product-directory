@@ -6,31 +6,20 @@ import type {
 import { createPandaAuthenticate } from './auth';
 import type { Authenticate } from './types';
 
-/**
- * A policy for the whole stage, not just this request's method and path, as API Gateway
- * caches the result for the cookie and uses it for the page's other requests too.
- * methodArn is arn:aws:execute-api:region:account:apiId/stage/METHOD/path.
- */
+/** A policy for just this request, as API Gateway doesn't cache the authoriser's results. */
 const policy = (
 	methodArn: string,
 	effect: 'Allow' | 'Deny',
 	principalId: string,
-): APIGatewayAuthorizerResult => {
-	const [api, stage] = methodArn.split('/');
-	return {
-		principalId,
-		policyDocument: {
-			Version: '2012-10-17',
-			Statement: [
-				{
-					Action: 'execute-api:Invoke',
-					Effect: effect,
-					Resource: `${api}/${stage}/*`,
-				},
-			],
-		},
-	};
-};
+): APIGatewayAuthorizerResult => ({
+	principalId,
+	policyDocument: {
+		Version: '2012-10-17',
+		Statement: [
+			{ Action: 'execute-api:Invoke', Effect: effect, Resource: methodArn },
+		],
+	},
+});
 
 /**
  * API Gateway's authoriser for the tool. It rejects a request for a page without a valid
