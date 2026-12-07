@@ -32,6 +32,7 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
       "GuAlarm",
       "GuCertificate",
       "GuApiLambda",
+      "GuLambdaFunction",
       "GuCname",
     ],
     "gu:cdk:version": "TEST",
@@ -108,114 +109,18 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
       },
       "Type": "AWS::ApiGateway::RestApi",
     },
-    "AffiliateProductsToolAffiliateProductsToolApiANY631C6A84": {
+    "AffiliateProductsToolAffiliateProductsToolApiAccessDeniedUnauthenticatedC5C001E6": {
       "Properties": {
-        "AuthorizationType": "NONE",
-        "HttpMethod": "ANY",
-        "Integration": {
-          "IntegrationHttpMethod": "POST",
-          "Type": "AWS_PROXY",
-          "Uri": {
-            "Fn::Join": [
-              "",
-              [
-                "arn:",
-                {
-                  "Ref": "AWS::Partition",
-                },
-                ":apigateway:eu-west-1:lambda:path/2015-03-31/functions/",
-                {
-                  "Fn::GetAtt": [
-                    "AffiliateProductsToolF751CC93",
-                    "Arn",
-                  ],
-                },
-                "/invocations",
-              ],
-            ],
-          },
+        "ResponseTemplates": {
+          "application/json": "{"error":"Not authenticated"}",
         },
-        "ResourceId": {
-          "Fn::GetAtt": [
-            "AffiliateProductsToolAffiliateProductsToolApi641AB241",
-            "RootResourceId",
-          ],
-        },
+        "ResponseType": "ACCESS_DENIED",
         "RestApiId": {
           "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
         },
+        "StatusCode": "401",
       },
-      "Type": "AWS::ApiGateway::Method",
-    },
-    "AffiliateProductsToolAffiliateProductsToolApiANYApiPermissionAffiliateProductDirectoryLambdaAffiliateProductsToolAffiliateProductsToolApi7A84643BANY72DE9768": {
-      "Properties": {
-        "Action": "lambda:InvokeFunction",
-        "FunctionName": {
-          "Fn::GetAtt": [
-            "AffiliateProductsToolF751CC93",
-            "Arn",
-          ],
-        },
-        "Principal": "apigateway.amazonaws.com",
-        "SourceArn": {
-          "Fn::Join": [
-            "",
-            [
-              "arn:",
-              {
-                "Ref": "AWS::Partition",
-              },
-              ":execute-api:eu-west-1:",
-              {
-                "Ref": "AWS::AccountId",
-              },
-              ":",
-              {
-                "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
-              },
-              "/",
-              {
-                "Ref": "AffiliateProductsToolAffiliateProductsToolApiDeploymentStageprodFDECAD93",
-              },
-              "/*/",
-            ],
-          ],
-        },
-      },
-      "Type": "AWS::Lambda::Permission",
-    },
-    "AffiliateProductsToolAffiliateProductsToolApiANYApiPermissionTestAffiliateProductDirectoryLambdaAffiliateProductsToolAffiliateProductsToolApi7A84643BANY36FAB482": {
-      "Properties": {
-        "Action": "lambda:InvokeFunction",
-        "FunctionName": {
-          "Fn::GetAtt": [
-            "AffiliateProductsToolF751CC93",
-            "Arn",
-          ],
-        },
-        "Principal": "apigateway.amazonaws.com",
-        "SourceArn": {
-          "Fn::Join": [
-            "",
-            [
-              "arn:",
-              {
-                "Ref": "AWS::Partition",
-              },
-              ":execute-api:eu-west-1:",
-              {
-                "Ref": "AWS::AccountId",
-              },
-              ":",
-              {
-                "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
-              },
-              "/test-invoke-stage/*/",
-            ],
-          ],
-        },
-      },
-      "Type": "AWS::Lambda::Permission",
+      "Type": "AWS::ApiGateway::GatewayResponse",
     },
     "AffiliateProductsToolAffiliateProductsToolApiAccountF1F00413": {
       "DeletionPolicy": "Retain",
@@ -338,11 +243,36 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
       },
       "Type": "AWS::ApiGateway::BasePathMapping",
     },
-    "AffiliateProductsToolAffiliateProductsToolApiDeploymentBDABE07A3aaf24e78f2a916491a200533aa6aed2": {
+    "AffiliateProductsToolAffiliateProductsToolApiDeploymentBDABE07A2b4afcb9fd206b28756a7711c5912fdf": {
       "DependsOn": [
-        "AffiliateProductsToolAffiliateProductsToolApiproxyANY6E14D4CB",
-        "AffiliateProductsToolAffiliateProductsToolApiproxy72B7A77B",
-        "AffiliateProductsToolAffiliateProductsToolApiANY631C6A84",
+        "AffiliateProductsToolAffiliateProductsToolApiAccessDeniedUnauthenticatedC5C001E6",
+        "AffiliateProductsToolAffiliateProductsToolApiapiarticlesGET214242AF",
+        "AffiliateProductsToolAffiliateProductsToolApiapiarticlesE57F769B",
+        "AffiliateProductsToolAffiliateProductsToolApiapiauthGETD0D376EE",
+        "AffiliateProductsToolAffiliateProductsToolApiapiauth07934AF9",
+        "AffiliateProductsToolAffiliateProductsToolApiapiembedproductsPOST9CE5346C",
+        "AffiliateProductsToolAffiliateProductsToolApiapiembedproducts9D915C6F",
+        "AffiliateProductsToolAffiliateProductsToolApiapiembed2A7A9179",
+        "AffiliateProductsToolAffiliateProductsToolApiapilinkscsvGET715EBF4F",
+        "AffiliateProductsToolAffiliateProductsToolApiapilinkscsv4FE533BD",
+        "AffiliateProductsToolAffiliateProductsToolApiapimanualOverrideDELETE40806ED1",
+        "AffiliateProductsToolAffiliateProductsToolApiapimanualOverridePOSTBD1BA8CD",
+        "AffiliateProductsToolAffiliateProductsToolApiapimanualOverrideBE28F071",
+        "AffiliateProductsToolAffiliateProductsToolApiapipreviewPOST3A1FA59D",
+        "AffiliateProductsToolAffiliateProductsToolApiapipreview74E74A58",
+        "AffiliateProductsToolAffiliateProductsToolApiapi3DD40048",
+        "AffiliateProductsToolAffiliateProductsToolApiassetsfileGET87C1D791",
+        "AffiliateProductsToolAffiliateProductsToolApiassetsfile33194BFE",
+        "AffiliateProductsToolAffiliateProductsToolApiassetsABF1A77A",
+        "AffiliateProductsToolAffiliateProductsToolApiembedGET25CABC4E",
+        "AffiliateProductsToolAffiliateProductsToolApiembed6A2C42AD",
+        "AffiliateProductsToolAffiliateProductsToolApifaviconicoGET29D13069",
+        "AffiliateProductsToolAffiliateProductsToolApifaviconicoFA85A6F8",
+        "AffiliateProductsToolAffiliateProductsToolApifaviconsvgGET8594AF4A",
+        "AffiliateProductsToolAffiliateProductsToolApifaviconsvgEF8E461B",
+        "AffiliateProductsToolAffiliateProductsToolApiGETB083C7FE",
+        "AffiliateProductsToolAffiliateProductsToolApiMissingRouteNotFoundC86D2415",
+        "AffiliateProductsToolAffiliateProductsToolApiUnauthorizedRedirect640C6FB4",
       ],
       "Metadata": {
         "aws:cdk:do-not-refactor": true,
@@ -361,7 +291,7 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
       ],
       "Properties": {
         "DeploymentId": {
-          "Ref": "AffiliateProductsToolAffiliateProductsToolApiDeploymentBDABE07A3aaf24e78f2a916491a200533aa6aed2",
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApiDeploymentBDABE07A2b4afcb9fd206b28756a7711c5912fdf",
         },
         "MethodSettings": [
           {
@@ -401,58 +331,7 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
       },
       "Type": "AWS::ApiGateway::Stage",
     },
-    "AffiliateProductsToolAffiliateProductsToolApiproxy72B7A77B": {
-      "Properties": {
-        "ParentId": {
-          "Fn::GetAtt": [
-            "AffiliateProductsToolAffiliateProductsToolApi641AB241",
-            "RootResourceId",
-          ],
-        },
-        "PathPart": "{proxy+}",
-        "RestApiId": {
-          "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
-        },
-      },
-      "Type": "AWS::ApiGateway::Resource",
-    },
-    "AffiliateProductsToolAffiliateProductsToolApiproxyANY6E14D4CB": {
-      "Properties": {
-        "AuthorizationType": "NONE",
-        "HttpMethod": "ANY",
-        "Integration": {
-          "IntegrationHttpMethod": "POST",
-          "Type": "AWS_PROXY",
-          "Uri": {
-            "Fn::Join": [
-              "",
-              [
-                "arn:",
-                {
-                  "Ref": "AWS::Partition",
-                },
-                ":apigateway:eu-west-1:lambda:path/2015-03-31/functions/",
-                {
-                  "Fn::GetAtt": [
-                    "AffiliateProductsToolF751CC93",
-                    "Arn",
-                  ],
-                },
-                "/invocations",
-              ],
-            ],
-          },
-        },
-        "ResourceId": {
-          "Ref": "AffiliateProductsToolAffiliateProductsToolApiproxy72B7A77B",
-        },
-        "RestApiId": {
-          "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
-        },
-      },
-      "Type": "AWS::ApiGateway::Method",
-    },
-    "AffiliateProductsToolAffiliateProductsToolApiproxyANYApiPermissionAffiliateProductDirectoryLambdaAffiliateProductsToolAffiliateProductsToolApi7A84643BANYproxy659BC33D": {
+    "AffiliateProductsToolAffiliateProductsToolApiGETApiPermissionAffiliateProductDirectoryLambdaAffiliateProductsToolAffiliateProductsToolApi7A84643BGET615555B6": {
       "Properties": {
         "Action": "lambda:InvokeFunction",
         "FunctionName": {
@@ -482,14 +361,14 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
               {
                 "Ref": "AffiliateProductsToolAffiliateProductsToolApiDeploymentStageprodFDECAD93",
               },
-              "/*/*",
+              "/GET/",
             ],
           ],
         },
       },
       "Type": "AWS::Lambda::Permission",
     },
-    "AffiliateProductsToolAffiliateProductsToolApiproxyANYApiPermissionTestAffiliateProductDirectoryLambdaAffiliateProductsToolAffiliateProductsToolApi7A84643BANYproxyA61C90D3": {
+    "AffiliateProductsToolAffiliateProductsToolApiGETApiPermissionTestAffiliateProductDirectoryLambdaAffiliateProductsToolAffiliateProductsToolApi7A84643BGETFE120A8F": {
       "Properties": {
         "Action": "lambda:InvokeFunction",
         "FunctionName": {
@@ -515,12 +394,1696 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
               {
                 "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
               },
-              "/test-invoke-stage/*/*",
+              "/test-invoke-stage/GET/",
             ],
           ],
         },
       },
       "Type": "AWS::Lambda::Permission",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiGETB083C7FE": {
+      "Properties": {
+        "AuthorizationType": "CUSTOM",
+        "AuthorizerId": {
+          "Ref": "AffiliateProductsToolPandaAuthorizerC98B76A3",
+        },
+        "HttpMethod": "GET",
+        "Integration": {
+          "IntegrationHttpMethod": "POST",
+          "Type": "AWS_PROXY",
+          "Uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":apigateway:eu-west-1:lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": [
+                    "AffiliateProductsToolF751CC93",
+                    "Arn",
+                  ],
+                },
+                "/invocations",
+              ],
+            ],
+          },
+        },
+        "ResourceId": {
+          "Fn::GetAtt": [
+            "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+            "RootResourceId",
+          ],
+        },
+        "RestApiId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+        },
+      },
+      "Type": "AWS::ApiGateway::Method",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiMissingRouteNotFoundC86D2415": {
+      "Properties": {
+        "ResponseTemplates": {
+          "application/json": "{"error":"Not found"}",
+        },
+        "ResponseType": "MISSING_AUTHENTICATION_TOKEN",
+        "RestApiId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+        },
+        "StatusCode": "404",
+      },
+      "Type": "AWS::ApiGateway::GatewayResponse",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiUnauthorizedRedirect640C6FB4": {
+      "Properties": {
+        "ResponseParameters": {
+          "gatewayresponse.header.Location": "'https://login.test.dev-gutools.co.uk/login?returnUrl=https%3A%2F%2Faffiliate-products.test.dev-gutools.co.uk%2F'",
+        },
+        "ResponseType": "UNAUTHORIZED",
+        "RestApiId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+        },
+        "StatusCode": "302",
+      },
+      "Type": "AWS::ApiGateway::GatewayResponse",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapi3DD40048": {
+      "Properties": {
+        "ParentId": {
+          "Fn::GetAtt": [
+            "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+            "RootResourceId",
+          ],
+        },
+        "PathPart": "api",
+        "RestApiId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+        },
+      },
+      "Type": "AWS::ApiGateway::Resource",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapiarticlesE57F769B": {
+      "Properties": {
+        "ParentId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApiapi3DD40048",
+        },
+        "PathPart": "articles",
+        "RestApiId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+        },
+      },
+      "Type": "AWS::ApiGateway::Resource",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapiarticlesGET214242AF": {
+      "Properties": {
+        "AuthorizationType": "CUSTOM",
+        "AuthorizerId": {
+          "Ref": "AffiliateProductsToolPandaAuthorizerC98B76A3",
+        },
+        "HttpMethod": "GET",
+        "Integration": {
+          "IntegrationHttpMethod": "POST",
+          "Type": "AWS_PROXY",
+          "Uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":apigateway:eu-west-1:lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": [
+                    "AffiliateProductsToolF751CC93",
+                    "Arn",
+                  ],
+                },
+                "/invocations",
+              ],
+            ],
+          },
+        },
+        "ResourceId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApiapiarticlesE57F769B",
+        },
+        "RestApiId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+        },
+      },
+      "Type": "AWS::ApiGateway::Method",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapiarticlesGETApiPermissionAffiliateProductDirectoryLambdaAffiliateProductsToolAffiliateProductsToolApi7A84643BGETapiarticles1EA87AC4": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "AffiliateProductsToolF751CC93",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:eu-west-1:",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+              },
+              "/",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApiDeploymentStageprodFDECAD93",
+              },
+              "/GET/api/articles",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapiarticlesGETApiPermissionTestAffiliateProductDirectoryLambdaAffiliateProductsToolAffiliateProductsToolApi7A84643BGETapiarticles4850A83B": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "AffiliateProductsToolF751CC93",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:eu-west-1:",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+              },
+              "/test-invoke-stage/GET/api/articles",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapiauth07934AF9": {
+      "Properties": {
+        "ParentId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApiapi3DD40048",
+        },
+        "PathPart": "auth",
+        "RestApiId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+        },
+      },
+      "Type": "AWS::ApiGateway::Resource",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapiauthGETApiPermissionAffiliateProductDirectoryLambdaAffiliateProductsToolAffiliateProductsToolApi7A84643BGETapiauthFD191D0A": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "AffiliateProductsToolF751CC93",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:eu-west-1:",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+              },
+              "/",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApiDeploymentStageprodFDECAD93",
+              },
+              "/GET/api/auth",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapiauthGETApiPermissionTestAffiliateProductDirectoryLambdaAffiliateProductsToolAffiliateProductsToolApi7A84643BGETapiauthAB852253": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "AffiliateProductsToolF751CC93",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:eu-west-1:",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+              },
+              "/test-invoke-stage/GET/api/auth",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapiauthGETD0D376EE": {
+      "Properties": {
+        "AuthorizationType": "CUSTOM",
+        "AuthorizerId": {
+          "Ref": "AffiliateProductsToolPandaAuthorizerC98B76A3",
+        },
+        "HttpMethod": "GET",
+        "Integration": {
+          "IntegrationHttpMethod": "POST",
+          "Type": "AWS_PROXY",
+          "Uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":apigateway:eu-west-1:lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": [
+                    "AffiliateProductsToolF751CC93",
+                    "Arn",
+                  ],
+                },
+                "/invocations",
+              ],
+            ],
+          },
+        },
+        "ResourceId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApiapiauth07934AF9",
+        },
+        "RestApiId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+        },
+      },
+      "Type": "AWS::ApiGateway::Method",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapiembed2A7A9179": {
+      "Properties": {
+        "ParentId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApiapi3DD40048",
+        },
+        "PathPart": "embed",
+        "RestApiId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+        },
+      },
+      "Type": "AWS::ApiGateway::Resource",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapiembedproducts9D915C6F": {
+      "Properties": {
+        "ParentId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApiapiembed2A7A9179",
+        },
+        "PathPart": "products",
+        "RestApiId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+        },
+      },
+      "Type": "AWS::ApiGateway::Resource",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapiembedproductsPOST9CE5346C": {
+      "Properties": {
+        "AuthorizationType": "CUSTOM",
+        "AuthorizerId": {
+          "Ref": "AffiliateProductsToolPandaAuthorizerC98B76A3",
+        },
+        "HttpMethod": "POST",
+        "Integration": {
+          "IntegrationHttpMethod": "POST",
+          "Type": "AWS_PROXY",
+          "Uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":apigateway:eu-west-1:lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": [
+                    "AffiliateProductsToolF751CC93",
+                    "Arn",
+                  ],
+                },
+                "/invocations",
+              ],
+            ],
+          },
+        },
+        "ResourceId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApiapiembedproducts9D915C6F",
+        },
+        "RestApiId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+        },
+      },
+      "Type": "AWS::ApiGateway::Method",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapiembedproductsPOSTApiPermissionAffiliateProductDirectoryLambdaAffiliateProductsToolAffiliateProductsToolApi7A84643BPOSTapiembedproductsBD58FB35": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "AffiliateProductsToolF751CC93",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:eu-west-1:",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+              },
+              "/",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApiDeploymentStageprodFDECAD93",
+              },
+              "/POST/api/embed/products",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapiembedproductsPOSTApiPermissionTestAffiliateProductDirectoryLambdaAffiliateProductsToolAffiliateProductsToolApi7A84643BPOSTapiembedproducts1123BF41": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "AffiliateProductsToolF751CC93",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:eu-west-1:",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+              },
+              "/test-invoke-stage/POST/api/embed/products",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapilinkscsv4FE533BD": {
+      "Properties": {
+        "ParentId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApiapi3DD40048",
+        },
+        "PathPart": "links.csv",
+        "RestApiId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+        },
+      },
+      "Type": "AWS::ApiGateway::Resource",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapilinkscsvGET715EBF4F": {
+      "Properties": {
+        "AuthorizationType": "CUSTOM",
+        "AuthorizerId": {
+          "Ref": "AffiliateProductsToolPandaAuthorizerC98B76A3",
+        },
+        "HttpMethod": "GET",
+        "Integration": {
+          "IntegrationHttpMethod": "POST",
+          "Type": "AWS_PROXY",
+          "Uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":apigateway:eu-west-1:lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": [
+                    "AffiliateProductsToolF751CC93",
+                    "Arn",
+                  ],
+                },
+                "/invocations",
+              ],
+            ],
+          },
+        },
+        "ResourceId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApiapilinkscsv4FE533BD",
+        },
+        "RestApiId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+        },
+      },
+      "Type": "AWS::ApiGateway::Method",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapilinkscsvGETApiPermissionAffiliateProductDirectoryLambdaAffiliateProductsToolAffiliateProductsToolApi7A84643BGETapilinkscsv1A1774B5": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "AffiliateProductsToolF751CC93",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:eu-west-1:",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+              },
+              "/",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApiDeploymentStageprodFDECAD93",
+              },
+              "/GET/api/links.csv",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapilinkscsvGETApiPermissionTestAffiliateProductDirectoryLambdaAffiliateProductsToolAffiliateProductsToolApi7A84643BGETapilinkscsv6A8D9280": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "AffiliateProductsToolF751CC93",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:eu-west-1:",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+              },
+              "/test-invoke-stage/GET/api/links.csv",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapimanualOverrideBE28F071": {
+      "Properties": {
+        "ParentId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApiapi3DD40048",
+        },
+        "PathPart": "manualOverride",
+        "RestApiId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+        },
+      },
+      "Type": "AWS::ApiGateway::Resource",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapimanualOverrideDELETE40806ED1": {
+      "Properties": {
+        "AuthorizationType": "CUSTOM",
+        "AuthorizerId": {
+          "Ref": "AffiliateProductsToolPandaAuthorizerC98B76A3",
+        },
+        "HttpMethod": "DELETE",
+        "Integration": {
+          "IntegrationHttpMethod": "POST",
+          "Type": "AWS_PROXY",
+          "Uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":apigateway:eu-west-1:lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": [
+                    "AffiliateProductsToolF751CC93",
+                    "Arn",
+                  ],
+                },
+                "/invocations",
+              ],
+            ],
+          },
+        },
+        "ResourceId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApiapimanualOverrideBE28F071",
+        },
+        "RestApiId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+        },
+      },
+      "Type": "AWS::ApiGateway::Method",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapimanualOverrideDELETEApiPermissionAffiliateProductDirectoryLambdaAffiliateProductsToolAffiliateProductsToolApi7A84643BDELETEapimanualOverride02432999": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "AffiliateProductsToolF751CC93",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:eu-west-1:",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+              },
+              "/",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApiDeploymentStageprodFDECAD93",
+              },
+              "/DELETE/api/manualOverride",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapimanualOverrideDELETEApiPermissionTestAffiliateProductDirectoryLambdaAffiliateProductsToolAffiliateProductsToolApi7A84643BDELETEapimanualOverride1E87B37A": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "AffiliateProductsToolF751CC93",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:eu-west-1:",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+              },
+              "/test-invoke-stage/DELETE/api/manualOverride",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapimanualOverridePOSTApiPermissionAffiliateProductDirectoryLambdaAffiliateProductsToolAffiliateProductsToolApi7A84643BPOSTapimanualOverrideEC836E64": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "AffiliateProductsToolF751CC93",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:eu-west-1:",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+              },
+              "/",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApiDeploymentStageprodFDECAD93",
+              },
+              "/POST/api/manualOverride",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapimanualOverridePOSTApiPermissionTestAffiliateProductDirectoryLambdaAffiliateProductsToolAffiliateProductsToolApi7A84643BPOSTapimanualOverride0A437EF0": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "AffiliateProductsToolF751CC93",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:eu-west-1:",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+              },
+              "/test-invoke-stage/POST/api/manualOverride",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapimanualOverridePOSTBD1BA8CD": {
+      "Properties": {
+        "AuthorizationType": "CUSTOM",
+        "AuthorizerId": {
+          "Ref": "AffiliateProductsToolPandaAuthorizerC98B76A3",
+        },
+        "HttpMethod": "POST",
+        "Integration": {
+          "IntegrationHttpMethod": "POST",
+          "Type": "AWS_PROXY",
+          "Uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":apigateway:eu-west-1:lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": [
+                    "AffiliateProductsToolF751CC93",
+                    "Arn",
+                  ],
+                },
+                "/invocations",
+              ],
+            ],
+          },
+        },
+        "ResourceId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApiapimanualOverrideBE28F071",
+        },
+        "RestApiId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+        },
+      },
+      "Type": "AWS::ApiGateway::Method",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapipreview74E74A58": {
+      "Properties": {
+        "ParentId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApiapi3DD40048",
+        },
+        "PathPart": "preview",
+        "RestApiId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+        },
+      },
+      "Type": "AWS::ApiGateway::Resource",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapipreviewPOST3A1FA59D": {
+      "Properties": {
+        "AuthorizationType": "CUSTOM",
+        "AuthorizerId": {
+          "Ref": "AffiliateProductsToolPandaAuthorizerC98B76A3",
+        },
+        "HttpMethod": "POST",
+        "Integration": {
+          "IntegrationHttpMethod": "POST",
+          "Type": "AWS_PROXY",
+          "Uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":apigateway:eu-west-1:lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": [
+                    "AffiliateProductsToolF751CC93",
+                    "Arn",
+                  ],
+                },
+                "/invocations",
+              ],
+            ],
+          },
+        },
+        "ResourceId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApiapipreview74E74A58",
+        },
+        "RestApiId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+        },
+      },
+      "Type": "AWS::ApiGateway::Method",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapipreviewPOSTApiPermissionAffiliateProductDirectoryLambdaAffiliateProductsToolAffiliateProductsToolApi7A84643BPOSTapipreviewBA7D09DD": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "AffiliateProductsToolF751CC93",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:eu-west-1:",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+              },
+              "/",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApiDeploymentStageprodFDECAD93",
+              },
+              "/POST/api/preview",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapipreviewPOSTApiPermissionTestAffiliateProductDirectoryLambdaAffiliateProductsToolAffiliateProductsToolApi7A84643BPOSTapipreview799763E3": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "AffiliateProductsToolF751CC93",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:eu-west-1:",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+              },
+              "/test-invoke-stage/POST/api/preview",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiassetsABF1A77A": {
+      "Properties": {
+        "ParentId": {
+          "Fn::GetAtt": [
+            "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+            "RootResourceId",
+          ],
+        },
+        "PathPart": "assets",
+        "RestApiId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+        },
+      },
+      "Type": "AWS::ApiGateway::Resource",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiassetsfile33194BFE": {
+      "Properties": {
+        "ParentId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApiassetsABF1A77A",
+        },
+        "PathPart": "{file+}",
+        "RestApiId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+        },
+      },
+      "Type": "AWS::ApiGateway::Resource",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiassetsfileGET87C1D791": {
+      "Properties": {
+        "AuthorizationType": "CUSTOM",
+        "AuthorizerId": {
+          "Ref": "AffiliateProductsToolPandaAuthorizerC98B76A3",
+        },
+        "HttpMethod": "GET",
+        "Integration": {
+          "IntegrationHttpMethod": "POST",
+          "Type": "AWS_PROXY",
+          "Uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":apigateway:eu-west-1:lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": [
+                    "AffiliateProductsToolF751CC93",
+                    "Arn",
+                  ],
+                },
+                "/invocations",
+              ],
+            ],
+          },
+        },
+        "ResourceId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApiassetsfile33194BFE",
+        },
+        "RestApiId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+        },
+      },
+      "Type": "AWS::ApiGateway::Method",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiassetsfileGETApiPermissionAffiliateProductDirectoryLambdaAffiliateProductsToolAffiliateProductsToolApi7A84643BGETassetsfileCAAF9C5C": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "AffiliateProductsToolF751CC93",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:eu-west-1:",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+              },
+              "/",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApiDeploymentStageprodFDECAD93",
+              },
+              "/GET/assets/*",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiassetsfileGETApiPermissionTestAffiliateProductDirectoryLambdaAffiliateProductsToolAffiliateProductsToolApi7A84643BGETassetsfile49CFC672": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "AffiliateProductsToolF751CC93",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:eu-west-1:",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+              },
+              "/test-invoke-stage/GET/assets/*",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiembed6A2C42AD": {
+      "Properties": {
+        "ParentId": {
+          "Fn::GetAtt": [
+            "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+            "RootResourceId",
+          ],
+        },
+        "PathPart": "embed",
+        "RestApiId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+        },
+      },
+      "Type": "AWS::ApiGateway::Resource",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiembedGET25CABC4E": {
+      "Properties": {
+        "AuthorizationType": "CUSTOM",
+        "AuthorizerId": {
+          "Ref": "AffiliateProductsToolPandaAuthorizerC98B76A3",
+        },
+        "HttpMethod": "GET",
+        "Integration": {
+          "IntegrationHttpMethod": "POST",
+          "Type": "AWS_PROXY",
+          "Uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":apigateway:eu-west-1:lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": [
+                    "AffiliateProductsToolF751CC93",
+                    "Arn",
+                  ],
+                },
+                "/invocations",
+              ],
+            ],
+          },
+        },
+        "ResourceId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApiembed6A2C42AD",
+        },
+        "RestApiId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+        },
+      },
+      "Type": "AWS::ApiGateway::Method",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiembedGETApiPermissionAffiliateProductDirectoryLambdaAffiliateProductsToolAffiliateProductsToolApi7A84643BGETembed2B2F8A26": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "AffiliateProductsToolF751CC93",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:eu-west-1:",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+              },
+              "/",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApiDeploymentStageprodFDECAD93",
+              },
+              "/GET/embed",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiembedGETApiPermissionTestAffiliateProductDirectoryLambdaAffiliateProductsToolAffiliateProductsToolApi7A84643BGETembedDFDB6BC2": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "AffiliateProductsToolF751CC93",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:eu-west-1:",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+              },
+              "/test-invoke-stage/GET/embed",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApifaviconicoFA85A6F8": {
+      "Properties": {
+        "ParentId": {
+          "Fn::GetAtt": [
+            "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+            "RootResourceId",
+          ],
+        },
+        "PathPart": "favicon.ico",
+        "RestApiId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+        },
+      },
+      "Type": "AWS::ApiGateway::Resource",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApifaviconicoGET29D13069": {
+      "Properties": {
+        "AuthorizationType": "CUSTOM",
+        "AuthorizerId": {
+          "Ref": "AffiliateProductsToolPandaAuthorizerC98B76A3",
+        },
+        "HttpMethod": "GET",
+        "Integration": {
+          "IntegrationHttpMethod": "POST",
+          "Type": "AWS_PROXY",
+          "Uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":apigateway:eu-west-1:lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": [
+                    "AffiliateProductsToolF751CC93",
+                    "Arn",
+                  ],
+                },
+                "/invocations",
+              ],
+            ],
+          },
+        },
+        "ResourceId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApifaviconicoFA85A6F8",
+        },
+        "RestApiId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+        },
+      },
+      "Type": "AWS::ApiGateway::Method",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApifaviconicoGETApiPermissionAffiliateProductDirectoryLambdaAffiliateProductsToolAffiliateProductsToolApi7A84643BGETfaviconicoC922255C": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "AffiliateProductsToolF751CC93",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:eu-west-1:",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+              },
+              "/",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApiDeploymentStageprodFDECAD93",
+              },
+              "/GET/favicon.ico",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApifaviconicoGETApiPermissionTestAffiliateProductDirectoryLambdaAffiliateProductsToolAffiliateProductsToolApi7A84643BGETfaviconicoA358FE1B": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "AffiliateProductsToolF751CC93",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:eu-west-1:",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+              },
+              "/test-invoke-stage/GET/favicon.ico",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApifaviconsvgEF8E461B": {
+      "Properties": {
+        "ParentId": {
+          "Fn::GetAtt": [
+            "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+            "RootResourceId",
+          ],
+        },
+        "PathPart": "favicon.svg",
+        "RestApiId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+        },
+      },
+      "Type": "AWS::ApiGateway::Resource",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApifaviconsvgGET8594AF4A": {
+      "Properties": {
+        "AuthorizationType": "CUSTOM",
+        "AuthorizerId": {
+          "Ref": "AffiliateProductsToolPandaAuthorizerC98B76A3",
+        },
+        "HttpMethod": "GET",
+        "Integration": {
+          "IntegrationHttpMethod": "POST",
+          "Type": "AWS_PROXY",
+          "Uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":apigateway:eu-west-1:lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": [
+                    "AffiliateProductsToolF751CC93",
+                    "Arn",
+                  ],
+                },
+                "/invocations",
+              ],
+            ],
+          },
+        },
+        "ResourceId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApifaviconsvgEF8E461B",
+        },
+        "RestApiId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+        },
+      },
+      "Type": "AWS::ApiGateway::Method",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApifaviconsvgGETApiPermissionAffiliateProductDirectoryLambdaAffiliateProductsToolAffiliateProductsToolApi7A84643BGETfaviconsvg6D17E557": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "AffiliateProductsToolF751CC93",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:eu-west-1:",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+              },
+              "/",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApiDeploymentStageprodFDECAD93",
+              },
+              "/GET/favicon.svg",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApifaviconsvgGETApiPermissionTestAffiliateProductDirectoryLambdaAffiliateProductsToolAffiliateProductsToolApi7A84643BGETfaviconsvg34DE4E56": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "AffiliateProductsToolF751CC93",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:eu-west-1:",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+              },
+              "/test-invoke-stage/GET/favicon.svg",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "AffiliateProductsToolAuthorizerAffiliateProductDirectoryLambdaAffiliateProductsToolPandaAuthorizer29CE87C2Permissions73D4A79A": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "AffiliateProductsToolAuthorizerD11B1B1C",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:eu-west-1:",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+              },
+              "/authorizers/",
+              {
+                "Ref": "AffiliateProductsToolPandaAuthorizerC98B76A3",
+              },
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "AffiliateProductsToolAuthorizerD11B1B1C": {
+      "DependsOn": [
+        "AffiliateProductsToolAuthorizerServiceRoleDefaultPolicy85F246E5",
+        "AffiliateProductsToolAuthorizerServiceRole7A878151",
+      ],
+      "Properties": {
+        "Architectures": [
+          "arm64",
+        ],
+        "Code": {
+          "S3Bucket": {
+            "Ref": "DistributionBucketName",
+          },
+          "S3Key": "frontend/TEST/affiliate-products-tool-authorizer/affiliate-products-tool.zip",
+        },
+        "Environment": {
+          "Variables": {
+            "APP": "affiliate-products-tool-authorizer",
+            "STACK": "frontend",
+            "STAGE": "TEST",
+          },
+        },
+        "Handler": "authorizer.handler",
+        "LoggingConfig": {
+          "LogFormat": "JSON",
+        },
+        "MemorySize": 512,
+        "Role": {
+          "Fn::GetAtt": [
+            "AffiliateProductsToolAuthorizerServiceRole7A878151",
+            "Arn",
+          ],
+        },
+        "Runtime": "nodejs26.x",
+        "Tags": [
+          {
+            "Key": "App",
+            "Value": "affiliate-products-tool-authorizer",
+          },
+          {
+            "Key": "gu:cdk:version",
+            "Value": "TEST",
+          },
+          {
+            "Key": "gu:repo",
+            "Value": "guardian/affiliate-product-directory",
+          },
+          {
+            "Key": "Stack",
+            "Value": "frontend",
+          },
+          {
+            "Key": "Stage",
+            "Value": "TEST",
+          },
+        ],
+        "Timeout": 30,
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "AffiliateProductsToolAuthorizerServiceRole7A878151": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+              ],
+            ],
+          },
+        ],
+        "Tags": [
+          {
+            "Key": "App",
+            "Value": "affiliate-products-tool-authorizer",
+          },
+          {
+            "Key": "gu:cdk:version",
+            "Value": "TEST",
+          },
+          {
+            "Key": "gu:repo",
+            "Value": "guardian/affiliate-product-directory",
+          },
+          {
+            "Key": "Stack",
+            "Value": "frontend",
+          },
+          {
+            "Key": "Stage",
+            "Value": "TEST",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "AffiliateProductsToolAuthorizerServiceRoleDefaultPolicy85F246E5": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "s3:GetObject*",
+                "s3:GetBucket*",
+                "s3:List*",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition",
+                      },
+                      ":s3:::",
+                      {
+                        "Ref": "DistributionBucketName",
+                      },
+                    ],
+                  ],
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition",
+                      },
+                      ":s3:::",
+                      {
+                        "Ref": "DistributionBucketName",
+                      },
+                      "/frontend/TEST/affiliate-products-tool-authorizer/affiliate-products-tool.zip",
+                    ],
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": "ssm:GetParametersByPath",
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:aws:ssm:eu-west-1:",
+                    {
+                      "Ref": "AWS::AccountId",
+                    },
+                    ":parameter/TEST/frontend/affiliate-products-tool-authorizer",
+                  ],
+                ],
+              },
+            },
+            {
+              "Action": [
+                "ssm:GetParameters",
+                "ssm:GetParameter",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:aws:ssm:eu-west-1:",
+                    {
+                      "Ref": "AWS::AccountId",
+                    },
+                    ":parameter/TEST/frontend/affiliate-products-tool-authorizer/*",
+                  ],
+                ],
+              },
+            },
+            {
+              "Action": "s3:GetObject",
+              "Effect": "Allow",
+              "Resource": "arn:aws:s3:::pan-domain-auth-settings/*.settings.public",
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "AffiliateProductsToolAuthorizerServiceRoleDefaultPolicy85F246E5",
+        "Roles": [
+          {
+            "Ref": "AffiliateProductsToolAuthorizerServiceRole7A878151",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
     },
     "AffiliateProductsToolCname": {
       "Properties": {
@@ -598,6 +2161,67 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
         "Timeout": 30,
       },
       "Type": "AWS::Lambda::Function",
+    },
+    "AffiliateProductsToolPandaAuthorizerC98B76A3": {
+      "Properties": {
+        "AuthorizerResultTtlInSeconds": 0,
+        "AuthorizerUri": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Fn::Select": [
+                  1,
+                  {
+                    "Fn::Split": [
+                      ":",
+                      {
+                        "Fn::GetAtt": [
+                          "AffiliateProductsToolAuthorizerD11B1B1C",
+                          "Arn",
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+              ":apigateway:",
+              {
+                "Fn::Select": [
+                  3,
+                  {
+                    "Fn::Split": [
+                      ":",
+                      {
+                        "Fn::GetAtt": [
+                          "AffiliateProductsToolAuthorizerD11B1B1C",
+                          "Arn",
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+              ":lambda:path/2015-03-31/functions/",
+              {
+                "Fn::GetAtt": [
+                  "AffiliateProductsToolAuthorizerD11B1B1C",
+                  "Arn",
+                ],
+              },
+              "/invocations",
+            ],
+          ],
+        },
+        "IdentitySource": "",
+        "Name": "AffiliateProductDirectoryLambdaAffiliateProductsToolPandaAuthorizer29CE87C2",
+        "RestApiId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+        },
+        "Type": "REQUEST",
+      },
+      "Type": "AWS::ApiGateway::Authorizer",
     },
     "AffiliateProductsToolServiceRole931B917D": {
       "Properties": {
