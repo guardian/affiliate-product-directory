@@ -1,6 +1,5 @@
 import type { GuStackProps } from '@guardian/cdk/lib/constructs/core';
 import { GuStack } from '@guardian/cdk/lib/constructs/core';
-import { GuS3Bucket } from '@guardian/cdk/lib/constructs/s3';
 import { type App, Duration } from 'aws-cdk-lib';
 import { StartingPosition } from 'aws-cdk-lib/aws-lambda';
 import { DynamoEventSource } from 'aws-cdk-lib/aws-lambda-event-sources';
@@ -33,11 +32,10 @@ export class AffiliateProductDirectory extends GuStack {
 		});
 
 		const bucketName = 'aws-frontend-store';
-		const reportBucketName = new GuS3Bucket(this, 'price-report-bucket', {
-			app: appName,
-			bucketName: 'affiliate-price-report-bucket',
-			lifecycleRules: [{ expiration: Duration.days(15) }],
-		}).bucketName;
+		// The price reports, shared by CODE and PROD, each writing under its stage's folder. No
+		// stack manages the bucket, so its rule deleting files after 15 days is set on the
+		// bucket itself, not here.
+		const reportBucketName = 'affiliate-price-report-bucket';
 
 		const {
 			priceUpdateLambda,
