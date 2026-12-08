@@ -140,13 +140,12 @@ export function createTool(
 		},
 	});
 	// API Gateway's answer to a path or method with no route, which is otherwise a 403
-	// "Missing Authentication Token".
+	// "Missing Authentication Token". It keeps that default body: with a template of its own,
+	// API Gateway answered every missing route with a 500 instead, seemingly because
+	// binaryMediaTypes is */*.
 	api.addGatewayResponse('MissingRouteNotFound', {
 		type: ResponseType.MISSING_AUTHENTICATION_TOKEN,
 		statusCode: '404',
-		templates: {
-			'application/json': JSON.stringify({ error: 'Not found' }),
-		},
 	});
 
 	// The public key for checking Panda cookies for Auth. verification.

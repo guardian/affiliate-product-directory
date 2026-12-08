@@ -242,7 +242,7 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
       },
       "Type": "AWS::ApiGateway::BasePathMapping",
     },
-    "AffiliateProductsToolAffiliateProductsToolApiDeploymentBDABE07A2b4afcb9fd206b28756a7711c5912fdf": {
+    "AffiliateProductsToolAffiliateProductsToolApiDeploymentBDABE07A9975158f097f32640f2811dadfbac939": {
       "DependsOn": [
         "AffiliateProductsToolAffiliateProductsToolApiAccessDeniedUnauthenticatedC5C001E6",
         "AffiliateProductsToolAffiliateProductsToolApiapiarticlesGET214242AF",
@@ -290,7 +290,7 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
       ],
       "Properties": {
         "DeploymentId": {
-          "Ref": "AffiliateProductsToolAffiliateProductsToolApiDeploymentBDABE07A2b4afcb9fd206b28756a7711c5912fdf",
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApiDeploymentBDABE07A9975158f097f32640f2811dadfbac939",
         },
         "MethodSettings": [
           {
@@ -444,9 +444,6 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
     },
     "AffiliateProductsToolAffiliateProductsToolApiMissingRouteNotFoundC86D2415": {
       "Properties": {
-        "ResponseTemplates": {
-          "application/json": "{"error":"Not found"}",
-        },
         "ResponseType": "MISSING_AUTHENTICATION_TOKEN",
         "RestApiId": {
           "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
