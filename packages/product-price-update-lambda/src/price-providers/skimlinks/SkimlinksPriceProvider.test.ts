@@ -78,7 +78,7 @@ function provider() {
 /** Refreshes prices, advancing past the rate limit wait after each request without waiting in real time. */
 async function refreshPrices(products: Product[], requests = 1) {
 	const pending = provider().refreshPrices(products);
-	await jest.advanceTimersByTimeAsync(3000 * requests);
+	await jest.advanceTimersByTimeAsync(4000 * requests);
 	return pending;
 }
 
@@ -375,7 +375,7 @@ describe('request construction', () => {
 });
 
 describe('rate limiting', () => {
-	it('waits 3 seconds after each request to stay within 20 requests per minute', async () => {
+	it('waits 4 seconds after each request to stay within 20 requests per minute', async () => {
 		const products = Array.from({ length: 150 }, (_, i) =>
 			buildProduct({
 				productMerchantUrl: `https://johnlewis.com/p/${i}`,
@@ -386,13 +386,13 @@ describe('rate limiting', () => {
 
 		const pending = provider().refreshPrices(products);
 
-		await jest.advanceTimersByTimeAsync(2999);
+		await jest.advanceTimersByTimeAsync(3999);
 		expect(mockFetch).toHaveBeenCalledTimes(1);
 
 		await jest.advanceTimersByTimeAsync(1);
 		expect(mockFetch).toHaveBeenCalledTimes(2);
 
-		await jest.advanceTimersByTimeAsync(3000);
+		await jest.advanceTimersByTimeAsync(4000);
 		await pending;
 	});
 });
