@@ -242,7 +242,7 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
       },
       "Type": "AWS::ApiGateway::BasePathMapping",
     },
-    "AffiliateProductsToolAffiliateProductsToolApiDeploymentBDABE07A2e41c565778501905d69e0cdb9f8424d": {
+    "AffiliateProductsToolAffiliateProductsToolApiDeploymentBDABE07A3faece04067527eed4a708e374d93661": {
       "DependsOn": [
         "AffiliateProductsToolAffiliateProductsToolApiAccessDeniedUnauthenticatedC5C001E6",
         "AffiliateProductsToolAffiliateProductsToolApiapiarticlesGET214242AF",
@@ -294,7 +294,7 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
       ],
       "Properties": {
         "DeploymentId": {
-          "Ref": "AffiliateProductsToolAffiliateProductsToolApiDeploymentBDABE07A2e41c565778501905d69e0cdb9f8424d",
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApiDeploymentBDABE07A3faece04067527eed4a708e374d93661",
         },
         "MethodSettings": [
           {
