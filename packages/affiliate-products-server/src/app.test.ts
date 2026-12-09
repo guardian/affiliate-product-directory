@@ -72,6 +72,10 @@ describe('createApp', () => {
 
 	// The Skimlinks merchants' domains, which include the shop the article links to.
 	const readSkimlinksDomains = () => Promise.resolve(new Set(['shop.example']));
+	const reportServices = {
+		getReport: () => Promise.resolve(undefined),
+		listReports: () => Promise.resolve(undefined),
+	};
 
 	// CAPI's answer to a search, with one article that has one product button.
 	const searchResponse = (page: number) => ({
@@ -207,6 +211,7 @@ describe('createApp', () => {
 			stage: 'CODE',
 			dynamoService,
 			readSkimlinksDomains,
+			...reportServices,
 		});
 
 	it.each([
@@ -330,6 +335,7 @@ describe('createApp', () => {
 				listDrafts,
 				dynamoService: pricingTable([pricedProduct]),
 				readSkimlinksDomains,
+				...reportServices,
 			});
 
 		it('lists the drafts before the first page of live articles', async () => {
@@ -535,6 +541,7 @@ describe('createApp', () => {
 					stage: 'CODE',
 					dynamoService: pricingTable(),
 					readSkimlinksDomains: () => Promise.resolve(undefined),
+					...reportServices,
 				}),
 			)
 				.get('/api/links.csv')
@@ -659,6 +666,7 @@ describe('createApp', () => {
 				stage: 'CODE',
 				dynamoService: pricingTable(),
 				readSkimlinksDomains,
+				...reportServices,
 			}),
 		).get('/some/deep/link');
 

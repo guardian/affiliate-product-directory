@@ -2,7 +2,7 @@ import { ArticleStatusSchema, SectionSchema } from '@common/tool-models';
 import type { ArticleStatus, Section } from '@common/tool-models';
 import { useEffect, useState } from 'react';
 import { z } from 'zod';
-import type { ListParams } from '../types';
+import type { ListParams, ToolView } from '../types';
 
 // Anything missing or invalid falls back to its default, so a mistyped link still opens the list.
 const ListParamsSchema = z.object({
@@ -38,15 +38,18 @@ export const parseListParams = (search: string): ListParams => {
 	return { page, section, status, livePricing, path };
 };
 
+const parseView = (search: string): ToolView =>
+	new URLSearchParams(search).get('view') === 'report' ? 'report' : 'articles';
+
 /** The query string for the list's params. Defaults are left out, so the first page of every section of the stage's own data is ''. */
-export const formatListParams = ({
-	page,
-	section,
-	status,
-	livePricing,
-	path,
-}: ListParams): string => {
+export const formatListParams = (
+	{ page, section, status, livePricing, path }: ListParams,
+	view: ToolView = 'articles',
+): string => {
 	const params = new URLSearchParams();
+	if (view === 'report') {
+		params.set('view', view);
+	}
 	if (page > 1) {
 		params.set('page', String(page));
 	}
@@ -74,16 +77,23 @@ export const useListParams = () => {
 	const [params, setParams] = useState(() =>
 		parseListParams(window.location.search),
 	);
+	const [view, setViewState] = useState(() =>
+		parseView(window.location.search),
+	);
 
 	useEffect(() => {
 		// Back and Forward change the URL without going through navigate.
-		const onPopState = () => setParams(parseListParams(window.location.search));
+		const onPopState = () => {
+			setParams(parseListParams(window.location.search));
+			setViewState(parseView(window.location.search));
+		};
 		window.addEventListener('popstate', onPopState);
 		return () => window.removeEventListener('popstate', onPopState);
 	}, []);
 
-	const navigate = (next: ListParams) => {
+	const navigate = (next: ListParams, nextView = view) => {
 		if (
+			nextView === view &&
 			next.page === params.page &&
 			next.section === params.section &&
 			next.status === params.status &&
@@ -96,13 +106,16 @@ export const useListParams = () => {
 		window.history.pushState(
 			null,
 			'',
-			`${window.location.pathname}${formatListParams(next)}`,
+			`${window.location.pathname}${formatListParams(next, nextView)}`,
 		);
 		setParams(next);
+		setViewState(nextView);
 	};
 
 	return {
 		...params,
+		view,
+		setView: (view: ToolView) => navigate(params, view),
 		setPage: (page: number) => navigate({ ...params, page }),
 		// Another section is a different list, so it starts from its first page, and leaves
 		// a search for one article.

@@ -1,5 +1,6 @@
 import { DynamoService } from '@common/database-service';
 import { createApp } from './app';
+import { getPriceReport, listPriceReports } from './price-reports';
 import { createSkimlinksDomains } from './skimlinksDomains';
 import type { Auth } from './types';
 
@@ -36,6 +37,8 @@ createApp({
 	stage,
 	dynamoService: new DynamoService(stage),
 	readSkimlinksDomains: createSkimlinksDomains(),
+	getReport: getPriceReport(),
+	listReports: listPriceReports(),
 }).listen(port, () => {
 	console.log(`Listening on http://localhost:${port}`);
 });

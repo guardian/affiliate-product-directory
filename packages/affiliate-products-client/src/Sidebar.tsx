@@ -11,6 +11,7 @@ import {
 } from '@guardian/stand/utils';
 import { useId, useState } from 'react';
 import { sections } from './sections';
+import type { ToolView } from './types';
 
 // Below md the sidebar sits above the list, rather than beside it.
 const sidebarStyles = css`
@@ -42,6 +43,17 @@ const headerStyles = css`
 	&:hover {
 		background-color: ${semanticColors.bg.raisedLevel3};
 	}
+`;
+
+const navigationStyles = css`
+	padding: 8px 0;
+	border-bottom: 1px solid ${semanticColors.border.weaker};
+`;
+
+const navigationItemStyles = (selected: boolean) => css`
+	${filterStyles(selected)};
+	padding: 8px 12px;
+	border-left-width: 3px;
 `;
 
 const headingStyles = css`
@@ -206,8 +218,10 @@ const statusOptions: Array<{ value: ArticleStatus; name: string }> = [
 // Only the articles with live pricing can be picked out, as CAPI can't search for those without.
 const livePricingOptions = [{ value: 'on', name: 'Enabled' }];
 
-/** The list's filters, in the layout's sidebar. */
+/** Tool navigation and the article list's filters, in the layout's sidebar. */
 export const Sidebar = ({
+	view,
+	onViewChange,
 	section,
 	onSectionChange,
 	status,
@@ -215,6 +229,8 @@ export const Sidebar = ({
 	livePricing,
 	onLivePricingChange,
 }: {
+	view: ToolView;
+	onViewChange: (view: ToolView) => void;
 	section?: Section;
 	onSectionChange: (section?: Section) => void;
 	status?: ArticleStatus;
@@ -224,27 +240,44 @@ export const Sidebar = ({
 }) => (
 	<Layout.Sidebar
 		as="nav"
-		aria-label="Filters"
+		aria-label="Tool navigation and filters"
 		layoutSmBreakpoint="above-grid"
 		cssOverrides={sidebarStyles}
 	>
-		<OptionFilter
-			name="Section"
-			options={sectionOptions}
-			selected={section}
-			onChange={onSectionChange}
-		/>
-		<OptionFilter
-			name="Status"
-			options={statusOptions}
-			selected={status}
-			onChange={onStatusChange}
-		/>
-		<OptionFilter
-			name="Live pricing"
-			options={livePricingOptions}
-			selected={livePricing ? 'on' : undefined}
-			onChange={(value) => onLivePricingChange(value === 'on')}
-		/>
+		<div css={navigationStyles}>
+			{(['articles', 'report'] as const).map((destination) => (
+				<button
+					key={destination}
+					type="button"
+					css={navigationItemStyles(view === destination)}
+					aria-current={view === destination ? 'page' : undefined}
+					onClick={() => onViewChange(destination)}
+				>
+					{destination === 'articles' ? 'Articles' : 'Report'}
+				</button>
+			))}
+		</div>
+		{view === 'articles' && (
+			<>
+				<OptionFilter
+					name="Section"
+					options={sectionOptions}
+					selected={section}
+					onChange={onSectionChange}
+				/>
+				<OptionFilter
+					name="Status"
+					options={statusOptions}
+					selected={status}
+					onChange={onStatusChange}
+				/>
+				<OptionFilter
+					name="Live pricing"
+					options={livePricingOptions}
+					selected={livePricing ? 'on' : undefined}
+					onChange={(value) => onLivePricingChange(value === 'on')}
+				/>
+			</>
+		)}
 	</Layout.Sidebar>
 );

@@ -10,6 +10,8 @@ export type ArticlesState =
 	| { status: 'forbidden' }
 	| { status: 'error' };
 
+export type ToolView = 'articles' | 'report';
+
 /** Which part of the article list is being viewed, as held in the page's URL. */
 export interface ListParams {
 	page: number;

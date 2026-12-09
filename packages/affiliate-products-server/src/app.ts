@@ -22,6 +22,7 @@ import {
 	handleOverrideRequest,
 } from './manual-override/manualOverrideHandlers';
 import { handlePreviewRequest } from './preview/previewRequestHandler';
+import type { GetPriceReport, ListPriceReports } from './price-reports';
 import {
 	attachProductPrices,
 	createProductPrices,
@@ -139,6 +140,8 @@ export function createApp({
 	listDrafts,
 	dynamoService,
 	readSkimlinksDomains,
+	getReport,
+	listReports,
 }: {
 	clientDir: string;
 	auth: Auth;
@@ -147,7 +150,9 @@ export function createApp({
 	listDrafts?: ListDrafts;
 	dynamoService: DynamoService;
 	/** The Skimlinks merchants' domains, for sorting the links in articles. */
-	readSkimlinksDomains: ReadSkimlinksDomains;
+	readSkimlinksDomains: ReadSkimlinksDomains; /** Function to get a price report by key */
+	getReport: GetPriceReport;
+	listReports: ListPriceReports;
 }) {
 	const productsUpdater = new ProductsUpdater(dynamoService);
 
@@ -155,6 +160,7 @@ export function createApp({
 	// The body must be parsed before any async middleware. In Lambda, serverless-express's
 	// request looks finished after a tick, so express.json would skip it, leaving req.body
 	// as the raw Buffer.
+
 	app.use(express.json());
 
 	// Only Composer may show the embed in a frame.
@@ -336,6 +342,34 @@ export function createApp({
 			return res.status(400).json({ error: result.error });
 		}
 		return res.json(result.body);
+	});
+
+	// List all price reports for the current stage
+	app.get('/api/price-reports', async (_req, res) => {
+		try {
+			const reports = await listReports(stage);
+			if (!reports) {
+				return res.status(500).json({ error: 'Failed to list price reports' });
+			}
+			return res.json(Array.from(reports));
+		} catch (error) {
+			console.error('Error listing price reports:', error);
+			return res.status(500).json({ error: 'Failed to list price reports' });
+		}
+	});
+
+	// Get a specific price report by key
+	app.get('/api/price-reports/:key', async (req, res) => {
+		try {
+			const report = await getReport(req.params.key);
+			if (!report) {
+				return res.status(404).json({ error: 'Price report not found' });
+			}
+			return res.json(report);
+		} catch (error) {
+			console.error('Error getting price report:', error);
+			return res.status(500).json({ error: 'Failed to get price report' });
+		}
 	});
 
 	// Unknown API paths shouldn't fall through to the SPA's index.html.
