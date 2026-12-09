@@ -7,12 +7,11 @@ import type { Auth } from './types';
 // PORT lets a second copy run alongside one already on 3040.
 const port = Number(process.env.PORT ?? 3040);
 
-// The CAPI and Composer stage to use locally.
 const stage = 'CODE';
 
 // The price providers read their credentials from this stack's parameters, as the Lambda does.
 process.env.STACK ??= 'frontend';
-process.env.STAGE ??= stage;
+process.env.STAGE = stage;
 process.env.APP ??= 'affiliate-products-tool';
 
 // The Panda cookie is only sent to *.dev-gutools.co.uk, never to localhost, so every

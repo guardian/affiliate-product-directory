@@ -23,7 +23,8 @@ import {
 export class SkimlinksPriceProvider extends PriceProvider {
 	private readonly batchSize = 100;
 	// Skimlinks allows 20 requests per minute.
-	private readonly minMsBetweenRequests = 60_000 / 20;
+	// Pessimistically allow more time
+	private readonly minMsBetweenRequests = 60_000 / 15;
 
 	constructor() {
 		super('skimlinks');

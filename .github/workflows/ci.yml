@@ -35,7 +35,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
-          node-version-file: '.nvmrc'
+          node-version-file: '.tool-versions'
           cache: 'npm'
 
       - name: Install dependencies
@@ -74,6 +74,8 @@ jobs:
             product-directory-update-lambda:
               - packages/product-directory-update-lambda/dist/product-directory-update-lambda.zip
             affiliate-products-tool:
+              - packages/affiliate-products-server/dist/affiliate-products-tool.zip
+            affiliate-products-tool-authorizer:
               - packages/affiliate-products-server/dist/affiliate-products-tool.zip
             price-report-lambda:
               - packages/price-report-lambda/dist/price-report-lambda.zip
