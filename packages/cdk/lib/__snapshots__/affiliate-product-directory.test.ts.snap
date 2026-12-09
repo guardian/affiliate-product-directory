@@ -2373,17 +2373,7 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
             {
               "Action": "s3:ListBucket",
               "Effect": "Allow",
-              "Resource": {
-                "Fn::Join": [
-                  "",
-                  [
-                    "arn:aws:s3:::",
-                    {
-                      "Ref": "pricereportbucketAffiliateproductdirectoryF6C13843",
-                    },
-                  ],
-                ],
-              },
+              "Resource": "arn:aws:s3:::affiliate-price-report-bucket",
             },
           ],
           "Version": "2012-10-17",
