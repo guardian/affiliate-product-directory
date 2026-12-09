@@ -25,8 +25,10 @@ export function createTool(
 	{
 		domainName,
 		policies,
+		reportBucketName,
 	}: {
 		domainName: string;
+		reportBucketName: string;
 		/** Policies attached to the tool Lambda's role. */
 		policies: Policy[];
 	},
@@ -111,6 +113,8 @@ export function createTool(
 		{ path: '/api/manualOverride', methods: ['POST', 'DELETE'] },
 		{ path: '/api/preview', methods: ['POST'] },
 		{ path: '/api/embed/products', methods: ['POST'] },
+		{ path: '/api/price-reports', methods: ['GET'] },
+		{ path: '/api/price-reports/{key}', methods: ['GET'] },
 	];
 	const { api } = toolLambda;
 	for (const { path, methods } of routes) {
@@ -175,6 +179,13 @@ export function createTool(
 			resources: [
 				'arn:aws:s3:::gu-skimlinks-store/skimlinks/skimlinks-domains.csv',
 			],
+		}),
+	);
+
+	toolLambda.addToRolePolicy(
+		new PolicyStatement({
+			actions: ['s3:ListBucket'],
+			resources: [`arn:aws:s3:::${reportBucketName}`],
 		}),
 	);
 

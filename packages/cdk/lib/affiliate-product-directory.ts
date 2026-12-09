@@ -150,6 +150,7 @@ export class AffiliateProductDirectory extends GuStack {
 
 		createTool(this, {
 			domainName: props.toolDomainName,
+			reportBucketName,
 			// The products' prices, read from the pricing table on every request, and written
 			// to it. The CAPI key is read from Parameter Store. Previews also fetch live prices
 			// from the price providers, which read their switches and credentials from there too

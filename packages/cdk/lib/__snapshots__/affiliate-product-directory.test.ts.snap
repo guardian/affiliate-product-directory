@@ -11,7 +11,7 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
       "GuLambdaErrorPercentageAlarm",
       "GuLambdaFunction",
       "GuLambdaErrorPercentageAlarm",
-      "GuLambdaFunction",
+      "GuScheduledLambda",
       "GuLambdaErrorPercentageAlarm",
       "GuDynamoTable",
       "GuDynamoTable",
@@ -242,7 +242,7 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
       },
       "Type": "AWS::ApiGateway::BasePathMapping",
     },
-    "AffiliateProductsToolAffiliateProductsToolApiDeploymentBDABE07A2b4afcb9fd206b28756a7711c5912fdf": {
+    "AffiliateProductsToolAffiliateProductsToolApiDeploymentBDABE07A2e41c565778501905d69e0cdb9f8424d": {
       "DependsOn": [
         "AffiliateProductsToolAffiliateProductsToolApiAccessDeniedUnauthenticatedC5C001E6",
         "AffiliateProductsToolAffiliateProductsToolApiapiarticlesGET214242AF",
@@ -259,6 +259,10 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
         "AffiliateProductsToolAffiliateProductsToolApiapimanualOverrideBE28F071",
         "AffiliateProductsToolAffiliateProductsToolApiapipreviewPOST3A1FA59D",
         "AffiliateProductsToolAffiliateProductsToolApiapipreview74E74A58",
+        "AffiliateProductsToolAffiliateProductsToolApiapipricereportskeyGET91A04EE2",
+        "AffiliateProductsToolAffiliateProductsToolApiapipricereportskey42177830",
+        "AffiliateProductsToolAffiliateProductsToolApiapipricereportsGET3DED10B4",
+        "AffiliateProductsToolAffiliateProductsToolApiapipricereportsBB103935",
         "AffiliateProductsToolAffiliateProductsToolApiapi3DD40048",
         "AffiliateProductsToolAffiliateProductsToolApiassetsfileGET87C1D791",
         "AffiliateProductsToolAffiliateProductsToolApiassetsfile33194BFE",
@@ -290,7 +294,7 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
       ],
       "Properties": {
         "DeploymentId": {
-          "Ref": "AffiliateProductsToolAffiliateProductsToolApiDeploymentBDABE07A2b4afcb9fd206b28756a7711c5912fdf",
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApiDeploymentBDABE07A2e41c565778501905d69e0cdb9f8424d",
         },
         "MethodSettings": [
           {
@@ -1324,6 +1328,248 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
                 "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
               },
               "/test-invoke-stage/POST/api/preview",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapipricereportsBB103935": {
+      "Properties": {
+        "ParentId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApiapi3DD40048",
+        },
+        "PathPart": "price-reports",
+        "RestApiId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+        },
+      },
+      "Type": "AWS::ApiGateway::Resource",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapipricereportsGET3DED10B4": {
+      "Properties": {
+        "AuthorizationType": "CUSTOM",
+        "AuthorizerId": {
+          "Ref": "AffiliateProductsToolPandaAuthorizerC98B76A3",
+        },
+        "HttpMethod": "GET",
+        "Integration": {
+          "IntegrationHttpMethod": "POST",
+          "Type": "AWS_PROXY",
+          "Uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":apigateway:eu-west-1:lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": [
+                    "AffiliateProductsToolF751CC93",
+                    "Arn",
+                  ],
+                },
+                "/invocations",
+              ],
+            ],
+          },
+        },
+        "ResourceId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApiapipricereportsBB103935",
+        },
+        "RestApiId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+        },
+      },
+      "Type": "AWS::ApiGateway::Method",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapipricereportsGETApiPermissionAffiliateProductDirectoryLambdaAffiliateProductsToolAffiliateProductsToolApi7A84643BGETapipricereportsE737040F": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "AffiliateProductsToolF751CC93",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:eu-west-1:",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+              },
+              "/",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApiDeploymentStageprodFDECAD93",
+              },
+              "/GET/api/price-reports",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapipricereportsGETApiPermissionTestAffiliateProductDirectoryLambdaAffiliateProductsToolAffiliateProductsToolApi7A84643BGETapipricereports93AA3168": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "AffiliateProductsToolF751CC93",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:eu-west-1:",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+              },
+              "/test-invoke-stage/GET/api/price-reports",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapipricereportskey42177830": {
+      "Properties": {
+        "ParentId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApiapipricereportsBB103935",
+        },
+        "PathPart": "{key}",
+        "RestApiId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+        },
+      },
+      "Type": "AWS::ApiGateway::Resource",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapipricereportskeyGET91A04EE2": {
+      "Properties": {
+        "AuthorizationType": "CUSTOM",
+        "AuthorizerId": {
+          "Ref": "AffiliateProductsToolPandaAuthorizerC98B76A3",
+        },
+        "HttpMethod": "GET",
+        "Integration": {
+          "IntegrationHttpMethod": "POST",
+          "Type": "AWS_PROXY",
+          "Uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":apigateway:eu-west-1:lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": [
+                    "AffiliateProductsToolF751CC93",
+                    "Arn",
+                  ],
+                },
+                "/invocations",
+              ],
+            ],
+          },
+        },
+        "ResourceId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApiapipricereportskey42177830",
+        },
+        "RestApiId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+        },
+      },
+      "Type": "AWS::ApiGateway::Method",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapipricereportskeyGETApiPermissionAffiliateProductDirectoryLambdaAffiliateProductsToolAffiliateProductsToolApi7A84643BGETapipricereportskey4D25C5C1": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "AffiliateProductsToolF751CC93",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:eu-west-1:",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+              },
+              "/",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApiDeploymentStageprodFDECAD93",
+              },
+              "/GET/api/price-reports/*",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapipricereportskeyGETApiPermissionTestAffiliateProductDirectoryLambdaAffiliateProductsToolAffiliateProductsToolApi7A84643BGETapipricereportskeyE3C518D9": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "AffiliateProductsToolF751CC93",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:eu-west-1:",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+              },
+              "/test-invoke-stage/GET/api/price-reports/*",
             ],
           ],
         },
@@ -2369,6 +2615,11 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
               "Action": "s3:GetObject",
               "Effect": "Allow",
               "Resource": "arn:aws:s3:::gu-skimlinks-store/skimlinks/skimlinks-domains.csv",
+            },
+            {
+              "Action": "s3:ListBucket",
+              "Effect": "Allow",
+              "Resource": "arn:aws:s3:::affiliate-price-report-bucket",
             },
           ],
           "Version": "2012-10-17",
@@ -3958,6 +4209,66 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
         "TreatMissingData": "notBreaching",
       },
       "Type": "AWS::CloudWatch::Alarm",
+    },
+    "ProductPriceReportLambdaProductPriceReportLambdacron0130998201FC": {
+      "Properties": {
+        "Description": "affiliate-product-directory price report lambda cron",
+        "ScheduleExpression": "cron(0 13 * * ? *)",
+        "State": "ENABLED",
+        "Tags": [
+          {
+            "Key": "App",
+            "Value": "price-report-lambda",
+          },
+          {
+            "Key": "gu:cdk:version",
+            "Value": "TEST",
+          },
+          {
+            "Key": "gu:repo",
+            "Value": "guardian/affiliate-product-directory",
+          },
+          {
+            "Key": "Stack",
+            "Value": "frontend",
+          },
+          {
+            "Key": "Stage",
+            "Value": "TEST",
+          },
+        ],
+        "Targets": [
+          {
+            "Arn": {
+              "Fn::GetAtt": [
+                "ProductPriceReportLambda71F762DD",
+                "Arn",
+              ],
+            },
+            "Id": "Target0",
+          },
+        ],
+      },
+      "Type": "AWS::Events::Rule",
+    },
+    "ProductPriceReportLambdaProductPriceReportLambdacron0130AllowEventRuleAffiliateProductDirectoryLambdaProductPriceReportLambdaCC8D48FEC0AB19E1": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "ProductPriceReportLambda71F762DD",
+            "Arn",
+          ],
+        },
+        "Principal": "events.amazonaws.com",
+        "SourceArn": {
+          "Fn::GetAtt": [
+            "ProductPriceReportLambdaProductPriceReportLambdacron0130998201FC",
+            "Arn",
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
     },
     "ProductPriceUpdateLambda911BBAB1": {
       "DependsOn": [
