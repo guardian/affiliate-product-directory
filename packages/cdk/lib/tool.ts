@@ -113,6 +113,8 @@ export function createTool(
 		{ path: '/api/manualOverride', methods: ['POST', 'DELETE'] },
 		{ path: '/api/preview', methods: ['POST'] },
 		{ path: '/api/embed/products', methods: ['POST'] },
+		{ path: '/api/price-reports', methods: ['GET'] },
+		{ path: '/api/price-reports/{key}', methods: ['GET'] },
 	];
 	const { api } = toolLambda;
 	for (const { path, methods } of routes) {
