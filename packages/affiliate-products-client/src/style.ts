@@ -75,3 +75,18 @@ export const priceGapAccent = {
 
 // A starred article's star, in Stand's yellow.
 export const starColour = baseColors.yellow[500];
+
+// An article's section, as a Badge in front of its path, as the lists have no column for
+// the section. Smaller than Stand's smallest badge, with even padding (its own is 1px above
+// and 3px below), and on the path's baseline.
+export const sectionBadgeStyles = (colour: string) => css`
+	margin-right: ${semanticSpacing.stackXxs};
+	padding: 2px 4px;
+	font-size: 0.625rem;
+	line-height: 1;
+	letter-spacing: 0.02em;
+	vertical-align: baseline;
+	border-radius: 2px;
+	background-color: ${colour};
+	color: ${semanticColors.text.strongerInverse};
+`;

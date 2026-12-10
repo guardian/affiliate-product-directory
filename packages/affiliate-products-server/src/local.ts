@@ -1,6 +1,10 @@
 import { DynamoService } from '@common/database-service';
 import { createApp } from './app';
-import { getPriceReport, listPriceReports } from './price-reports';
+import {
+	articlesForProduct,
+	getPriceReport,
+	listPriceReports,
+} from './price-reports';
 import { createSkimlinksDomains } from './skimlinksDomains';
 import type { Auth } from './types';
 
@@ -31,13 +35,15 @@ const localAuth: Auth = {
 // Run with AWS credentials for the frontend account to read the stage's CAPI key from
 // Parameter Store, the tables and the Skimlinks domains. The prices are from the same stage as the articles, as each
 // stage's directory is built from its CAPI.
+const dynamoService = new DynamoService(stage);
+
 createApp({
 	clientDir: '../affiliate-products-client/build',
 	auth: localAuth,
 	stage,
-	dynamoService: new DynamoService(stage),
+	dynamoService,
 	readSkimlinksDomains: createSkimlinksDomains(),
-	getReport: getPriceReport(),
+	getReport: getPriceReport(articlesForProduct(dynamoService, stage)),
 	listReports: listPriceReports(),
 }).listen(port, () => {
 	console.log(`Listening on http://localhost:${port}`);

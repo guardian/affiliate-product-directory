@@ -32,3 +32,22 @@ export const SkimlinksIcon = () => (
 		<path d="M28.086 15.293c.031 0 .043-.012.043-.04.043-.433.07-.882.07-1.343 0-5.82-3.558-10.8-8.621-12.941 0 0-.012 0-.012-.016-.156-.07-.312-.125-.465-.18-2.562-.898-4.008.305-4.008.305-1.015.605-1.21 2.004-.394 2.844.351.363.886.754 1.699 1.105 2.816 1.242 11.113 4.813 11.648 10.211 0 .043.012.055.04.055Z" />
 	</svg>
 );
+
+// The tool's own favicon, Stand's Favicon with an F, in the colour of the other icons. Like
+// the favicon, it falls back to Georgia where Guardian Headline isn't loaded.
+export const ToolIcon = () => (
+	<svg viewBox="0 0 128 128" fill="currentColor" aria-hidden="true">
+		<rect width="128" height="128" rx="12" />
+		<text
+			x="64"
+			y="94"
+			fill="white"
+			fontFamily="'GH Guardian Headline', Georgia, 'Times New Roman', serif"
+			fontSize="88"
+			fontWeight="700"
+			textAnchor="middle"
+		>
+			F
+		</text>
+	</svg>
+);
