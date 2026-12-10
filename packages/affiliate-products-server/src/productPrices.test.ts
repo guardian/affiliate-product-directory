@@ -18,6 +18,8 @@ const pricedItem: Product = {
 	updatedBy: 'skimlinks',
 };
 
+const wrappedProductUrl = `https://go.skimresources.com/?id=114047X1781228&url=${encodeURIComponent(pricedItem.productMerchantUrl)}&sref=https://www.theguardian.com/thefilter/an-article`;
+
 describe('createProductPrices', () => {
 	const getProductsByUrl = jest.fn<(urls: string[]) => Promise<Product[]>>();
 
@@ -38,6 +40,37 @@ describe('createProductPrices', () => {
 		expect(getProductsByUrl.mock.calls).toEqual([
 			[['https://shop.example/a']],
 			[['https://shop.example/a', 'https://shop.example/b']],
+		]);
+	});
+
+	it('looks up a Skimlinks URL using its retailer URL', async () => {
+		await createProductPrices(getProductsByUrl)([wrappedProductUrl]);
+
+		expect(getProductsByUrl).toHaveBeenCalledWith([
+			pricedItem.productMerchantUrl,
+		]);
+	});
+
+	it('looks up direct and wrapped links to the same retailer URL only once', async () => {
+		await createProductPrices(getProductsByUrl)([
+			wrappedProductUrl,
+			pricedItem.productMerchantUrl,
+		]);
+
+		expect(getProductsByUrl).toHaveBeenCalledWith([
+			pricedItem.productMerchantUrl,
+		]);
+	});
+
+	it('excludes wrappers without a valid retailer destination from lookup', async () => {
+		await createProductPrices(getProductsByUrl)([
+			'https://go.skimresources.com/?id=123',
+			'https://go.skimresources.com/?url=not-a-url',
+			pricedItem.productMerchantUrl,
+		]);
+
+		expect(getProductsByUrl).toHaveBeenCalledWith([
+			pricedItem.productMerchantUrl,
 		]);
 	});
 
@@ -223,6 +256,51 @@ describe('attachProductPrices', () => {
 			},
 			{ links: [{ url: 'https://shop.example/c', label: '$5 at Shop' }] },
 		]);
+	});
+
+	it('looks up and attaches retailer prices to wrapped live and draft links without changing their URLs', async () => {
+		const wrappedPage: ArticlesPage = {
+			...page,
+			articles: page.articles.map((article) => ({
+				...article,
+				products: [
+					{ links: [{ url: wrappedProductUrl, label: 'Buy at Shop' }] },
+				],
+			})),
+		};
+		wrappedPage.drafts = wrappedPage.articles.map((article) => ({
+			...article,
+			status: 'draft',
+		}));
+		const getProductsByUrl = jest
+			.fn<(urls: string[]) => Promise<Product[]>>()
+			.mockImplementation((urls) =>
+				Promise.resolve(
+					[pricedItem].filter((product) =>
+						urls.includes(product.productMerchantUrl),
+					),
+				),
+			);
+		const directoryPrices = await createProductPrices(getProductsByUrl)(
+			productUrls(wrappedPage),
+		);
+
+		const result = attachProductPrices(wrappedPage, directoryPrices);
+
+		const expectedLink = {
+			url: wrappedProductUrl,
+			label: 'Buy at Shop',
+			...prices.get(pricedItem.productMerchantUrl),
+		};
+		expect(getProductsByUrl).toHaveBeenCalledWith([
+			pricedItem.productMerchantUrl,
+		]);
+		expect(result.articles[0]?.products[0]?.links[0]).toEqual(expectedLink);
+		expect(result.drafts?.[0]?.products[0]?.links[0]).toEqual(expectedLink);
+		expect(wrappedPage.articles[0]?.products[0]?.links[0]).toEqual({
+			url: wrappedProductUrl,
+			label: 'Buy at Shop',
+		});
 	});
 
 	it('leaves the rest of the page as it was', () => {
