@@ -1,5 +1,5 @@
 import type { PriceReport, QueryRecord } from './price-report';
-import { affectedArticles, reportKeyDate } from './price-report';
+import { affectedArticles, countProducts, reportKeyDate } from './price-report';
 
 describe('reportKeyDate', () => {
 	it("reads the date in a report's key", () => {
@@ -25,14 +25,26 @@ const record = (productMerchantUrl: string): QueryRecord => ({
 const kettle = record('https://shop.example/kettle');
 const toaster = record('https://shop.example/toaster');
 const blender = record('https://shop.example/blender');
+// The kettle's price changing again, later in the same report.
+const kettleAgain: QueryRecord = {
+	...kettle,
+	previous_price: '15.00',
+	current_price: '12.00',
+};
 
 const report = (
 	records: QueryRecord[],
 	articlesByProduct?: Record<string, string[]>,
 ): PriceReport => ({ date: new Date(0), records, articlesByProduct });
 
+describe('countProducts', () => {
+	it('counts a product that changed more than once as one', () => {
+		expect(countProducts([kettle, kettleAgain, toaster])).toBe(2);
+	});
+});
+
 describe('affectedArticles', () => {
-	it('groups the records by the articles their products are in, with the most records first', () => {
+	it('groups the records by the articles their products are in, with the most changed products first', () => {
 		expect(
 			affectedArticles(
 				report([kettle, toaster], {
@@ -49,7 +61,25 @@ describe('affectedArticles', () => {
 		]);
 	});
 
-	it('orders articles with as many records by their ID', () => {
+	it('orders by changed products rather than records, keeping every record', () => {
+		expect(
+			affectedArticles(
+				report([kettle, kettleAgain, kettle, toaster, blender], {
+					[kettle.productMerchantUrl]: ['thefilter/kettles'],
+					[toaster.productMerchantUrl]: ['thefilter/kitchen'],
+					[blender.productMerchantUrl]: ['thefilter/kitchen'],
+				}),
+			),
+		).toEqual([
+			{ articleUrl: 'thefilter/kitchen', records: [toaster, blender] },
+			{
+				articleUrl: 'thefilter/kettles',
+				records: [kettle, kettleAgain, kettle],
+			},
+		]);
+	});
+
+	it('orders articles with as many changed products by their ID', () => {
 		expect(
 			affectedArticles(
 				report([kettle, toaster], {

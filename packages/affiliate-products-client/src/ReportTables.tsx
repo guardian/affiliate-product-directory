@@ -1,4 +1,5 @@
 import type { AffectedArticle, QueryRecord } from '@common/price-report';
+import { countProducts } from '@common/price-report';
 import { css, Global } from '@emotion/react';
 import {
 	semanticColors,
@@ -288,7 +289,9 @@ const ReportArticleIndex = ({ articles }: { articles: AffectedArticle[] }) => (
 								anchorId={articleAnchorId(index)}
 							/>
 						</TableCell>
-						<TableCell cssOverrides={numberStyles}>{records.length}</TableCell>
+						<TableCell cssOverrides={numberStyles}>
+							{countProducts(records)}
+						</TableCell>
 					</TableRow>
 				))}
 			</TableBody>
@@ -336,7 +339,7 @@ export const ReportArticleGroups = ({
 						/>
 					</div>
 					<Typography variant="bodySm" theme={weakText}>
-						{countOf(records.length, 'changed product')}
+						{countOf(countProducts(records), 'changed product')}
 					</Typography>
 					<Link href={`#${indexId}`} cssOverrides={backToIndexStyles}>
 						↑ Back to index

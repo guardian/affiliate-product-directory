@@ -54,7 +54,17 @@ export type AffectedArticle = {
 	records: QueryRecord[];
 };
 
-/** The articles with products in the report, those with the most records first. */
+/**
+ * How many different products the records are for. A product can change more than once in
+ * a report, with a record for each change.
+ */
+export const countProducts = (records: QueryRecord[]): number =>
+	new Set(records.map((record) => record.productMerchantUrl)).size;
+
+/**
+ * The articles with products in the report, with all their records, those with the most
+ * changed products first.
+ */
 export const affectedArticles = (report: PriceReport): AffectedArticle[] => {
 	const byArticle = new Map<string, QueryRecord[]>();
 	for (const record of report.records) {
@@ -68,7 +78,7 @@ export const affectedArticles = (report: PriceReport): AffectedArticle[] => {
 		.map(([articleUrl, records]) => ({ articleUrl, records }))
 		.sort(
 			(a, b) =>
-				b.records.length - a.records.length ||
+				countProducts(b.records) - countProducts(a.records) ||
 				a.articleUrl.localeCompare(b.articleUrl),
 		);
 };
