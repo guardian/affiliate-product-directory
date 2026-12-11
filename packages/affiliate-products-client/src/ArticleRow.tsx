@@ -29,6 +29,7 @@ import {
 	draftAccent,
 	livePricingAccent,
 	priceGapAccent,
+	sectionBadgeStyles,
 	starColour,
 	visuallyHidden,
 } from './style';
@@ -217,7 +218,7 @@ const ellipsisStyles = css`
 // icon up with the column's heading.
 const iconPadding = '6px';
 
-const linksStyles = css`
+export const articleLinksStyles = css`
 	display: flex;
 	align-items: center;
 	margin: 0 -${iconPadding};
@@ -244,7 +245,7 @@ const iconLinkStyles = (available: boolean) => css`
 `;
 
 /** An unavailable link is shown greyed out rather than left out, to keep the columns aligned. */
-const ArticleLink = ({
+export const ArticleLink = ({
 	href,
 	name,
 	icon,
@@ -276,7 +277,7 @@ const ArticleLink = ({
 	);
 
 const ArticleLinks = ({ article }: { article: Article }) => (
-	<div data-column="open-in" css={linksStyles}>
+	<div data-column="open-in" css={articleLinksStyles}>
 		<ArticleLink
 			href={article.composerUrl}
 			name="View in Composer"
@@ -302,21 +303,6 @@ const ArticleLinks = ({ article }: { article: Article }) => (
 		/>
 	</div>
 );
-
-// In front of the article's path, as the list has no column for the section. Smaller than
-// Stand's smallest badge, with even padding (its own is 1px above and 3px below), and on
-// the path's baseline.
-const sectionStyles = (colour: string) => css`
-	margin-right: ${semanticSpacing.stackXxs};
-	padding: 2px 4px;
-	font-size: 0.625rem;
-	line-height: 1;
-	letter-spacing: 0.02em;
-	vertical-align: baseline;
-	border-radius: 2px;
-	background-color: ${colour};
-	color: ${semanticColors.text.strongerInverse};
-`;
 
 const weakText = { color: semanticColors.text.weak };
 
@@ -413,7 +399,7 @@ export const ArticleRow = ({
 						theme={weakText}
 						cssOverrides={ellipsisStyles}
 					>
-						<Badge size="xs" cssOverrides={sectionStyles(section.colour)}>
+						<Badge size="xs" cssOverrides={sectionBadgeStyles(section.colour)}>
 							{section.name}
 						</Badge>
 						/{article.id}

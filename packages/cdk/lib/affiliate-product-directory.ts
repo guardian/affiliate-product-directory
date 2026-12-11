@@ -154,10 +154,12 @@ export class AffiliateProductDirectory extends GuStack {
 			// The products' prices, read from the pricing table on every request, and written
 			// to it. The CAPI key is read from Parameter Store. Previews also fetch live prices
 			// from the price providers, which read their switches and credentials from there too
-			// and record metrics.
+			// and record metrics. The price reports list the articles their products are in, from
+			// the product-article table.
 			policies: [
 				productPricingDynamoDBReadPolicy,
 				productPricingDynamoDBWritePolicy,
+				productArticleDynamoDBReadPolicy,
 				parameterStoreReadPolicy,
 				metricPutPolicy,
 				reportS3GetPolicy,
