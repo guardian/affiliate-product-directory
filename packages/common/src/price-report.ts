@@ -71,7 +71,10 @@ export const affectedArticles = (report: PriceReport): AffectedArticle[] => {
 		for (const articleUrl of report.articlesByProduct?.[
 			record.productMerchantUrl
 		] ?? []) {
-			byArticle.set(articleUrl, [...(byArticle.get(articleUrl) ?? []), record]);
+			// Added to the article's own array, rather than copying it for each record.
+			const articleRecords = byArticle.get(articleUrl) ?? [];
+			articleRecords.push(record);
+			byArticle.set(articleUrl, articleRecords);
 		}
 	}
 	return [...byArticle]
