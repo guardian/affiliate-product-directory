@@ -10,7 +10,7 @@
 		"diff": "cdk diff --path-metadata false --version-reporting false"
 	},
 	"devDependencies": {
-		"@guardian/cdk": "67.3.0",
+		"@guardian/cdk": "67.3.2",
 		"source-map-support": "0.5.21"
 	}
 }
