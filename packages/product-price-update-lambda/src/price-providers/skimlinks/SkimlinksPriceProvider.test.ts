@@ -171,6 +171,44 @@ describe('refreshPrices', () => {
 		expect(result).toEqual({ updated: [matched], notUpdated: [unmatched] });
 	});
 
+	it('extracts retail URL from Skimlinks URL and stores price against Skimlinks URL', async () => {
+		const skimlinksUrl =
+			'https://go.skimresources.com/?id=123&url=https%3A%2F%2Fjohnlewis.com%2Fp%2F1';
+		const product = buildProduct({
+			productMerchantUrl: skimlinksUrl,
+			region: 'GB',
+			price: 10,
+			currency: 'GBP',
+		});
+		mockFetch.mockResolvedValue(
+			jsonResponse({
+				results: {
+					'https://johnlewis.com/p/1': [match(24.5, 'GBP')],
+				},
+			}),
+		);
+
+		const {
+			updated: [updated],
+		} = await refreshPrices([product]);
+
+		// Verify the API was called with the retail URL (extracted from skimlinks)
+		expect(mockFetch).toHaveBeenCalledTimes(1);
+		const body = JSON.parse(
+			(mockFetch.mock.calls[0]![1] as RequestInit).body as string,
+		) as { product_urls: string[] };
+		expect(body.product_urls).toEqual(['https://johnlewis.com/p/1']);
+
+		// Verify the product is returned with the original Skimlinks URL
+		expect(updated).toMatchObject({
+			productMerchantUrl: skimlinksUrl,
+			region: 'GB',
+			price: 24.5,
+			currency: 'GBP',
+			updatedBy: 'skimlinks',
+		});
+	});
+
 	it("does not update a product priced in another region's currency", async () => {
 		const product = buildProduct({
 			productMerchantUrl: 'https://johnlewis.com/p/1',

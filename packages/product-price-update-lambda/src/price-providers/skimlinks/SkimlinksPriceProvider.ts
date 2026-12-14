@@ -5,6 +5,7 @@ import {
 	type Product,
 	type Region,
 } from '@common/models';
+import { getRetailerUrl } from '@common/retailer-url';
 import type {
 	SkimlinksMatch,
 	SkimlinksProductsResponse,
@@ -93,12 +94,19 @@ export class SkimlinksPriceProvider extends PriceProvider {
 			`https://products.skimapis.com/v1/publisher/${publisherId}/products?${params}`,
 		);
 
-		const { results } = await this.withRetry(async () => {
+		// Extract retail URLs from products (in case they're Skimlinks URLs)
+		const retailUrls = batch.map(
+			(product) =>
+				getRetailerUrl(product.productMerchantUrl) ??
+				product.productMerchantUrl,
+		);
+
+		const results = await this.withRetry(async () => {
 			const response = await fetch(endpoint, {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
-					product_urls: batch.map((product) => product.productMerchantUrl),
+					product_urls: retailUrls,
 				}),
 			});
 			if (!response.ok) {
@@ -111,7 +119,7 @@ export class SkimlinksPriceProvider extends PriceProvider {
 			return SkimlinksProductsResponseSchema.parse(await response.json());
 		});
 
-		return results;
+		return results.results;
 	}
 
 	private updateProducts(
@@ -121,7 +129,10 @@ export class SkimlinksPriceProvider extends PriceProvider {
 		const updated: Product[] = [];
 
 		for (const product of products) {
-			const match = productData[product.productMerchantUrl]?.[0];
+			const retailUrl =
+				getRetailerUrl(product.productMerchantUrl) ??
+				product.productMerchantUrl;
+			const match = productData[retailUrl]?.[0];
 
 			if (!match) {
 				continue;

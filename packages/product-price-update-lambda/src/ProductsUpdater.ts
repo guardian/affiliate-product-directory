@@ -1,5 +1,6 @@
 import type { DynamoService } from '@common/database-service';
 import type { Product } from '@common/models';
+import { getRetailerUrl } from '@common/retailer-url';
 import { AmazonPriceProvider } from '@price-update/price-providers/amazon/AmazonPriceProvider';
 import type {
 	PriceProvider,
@@ -156,7 +157,9 @@ export class ProductsUpdater {
 			'amazon.co.uk',
 			'www.amazon.co.uk',
 		]);
-		const hostname = new URL(product.productMerchantUrl).hostname.toLowerCase();
+		const urlForPartner =
+			getRetailerUrl(product.productMerchantUrl) ?? product.productMerchantUrl;
+		const hostname = new URL(urlForPartner).hostname.toLowerCase();
 		return amazonHosts.has(hostname) ? 'amazon' : 'other';
 	}
 
