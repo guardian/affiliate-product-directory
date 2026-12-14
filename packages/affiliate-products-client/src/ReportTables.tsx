@@ -7,6 +7,8 @@ import {
 	semanticTypography,
 } from '@guardian/stand';
 import { Badge } from '@guardian/stand/Badge';
+import { Favicon } from '@guardian/stand/Favicon';
+import type { FaviconTheme } from '@guardian/stand/Favicon';
 import { Link } from '@guardian/stand/Link';
 import {
 	Table,
@@ -20,9 +22,9 @@ import { Typography } from '@guardian/stand/Typography';
 import { convertTypographyToEmotionStringStyle } from '@guardian/stand/utils';
 import { ArticleLink, articleLinksStyles } from './ArticleRow';
 import { formatDate, formatDateTime } from './formatDate';
-import { ComposerIcon, LiveSiteIcon, ToolIcon } from './icons';
+import { ComposerIcon, LiveSiteIcon } from './icons';
 import { describeSection } from './sections';
-import { sectionBadgeStyles } from './style';
+import { accent, sectionBadgeStyles } from './style';
 
 export const countOf = (count: number, noun: string) =>
 	`${count} ${noun}${count === 1 ? '' : 's'}`;
@@ -103,6 +105,20 @@ const articleHeadingStyles = css`
 	${convertTypographyToEmotionStringStyle(semanticTypography.bodyBoldMd)};
 	margin: 0;
 	scroll-margin-top: ${semanticSpacing.stackMd};
+`;
+
+// The tool's favicon, sized to the link beside it and in the other icons' colour.
+const toolIconTheme: FaviconTheme = {
+	size: '100%',
+	color: { background: semanticColors.text.weak },
+	typography: { font: "normal 700 0.625rem/1 'GH Guardian Headline'" },
+};
+
+// Like the other icons, it turns the accent colour when its link is hovered.
+const toolIconStyles = css`
+	a:hover > & {
+		background-color: ${accent.strong};
+	}
 `;
 
 const backToIndexStyles = css`
@@ -335,7 +351,13 @@ export const ReportArticleGroups = ({
 						<ArticleLink
 							href={toolUrl(articleUrl)}
 							name="View in the article list"
-							icon={<ToolIcon />}
+							icon={
+								<Favicon
+									letter="F"
+									theme={toolIconTheme}
+									cssOverrides={toolIconStyles}
+								/>
+							}
 						/>
 					</div>
 					<Typography variant="bodySm" theme={weakText}>
