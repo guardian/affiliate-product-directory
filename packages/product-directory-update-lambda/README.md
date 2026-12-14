@@ -19,6 +19,8 @@ The Crier event bus is also used to perform backfill operations. These events mi
 
 ### Processing updates
 
+Product URLs from product CTAs and standalone or nested product buttons are normalized before deduplication and storage in either table. Links on `skimresources.com` or its subdomains are unwrapped using their `url` parameter, including nested wrappers. A wrapper without a valid HTTP(S) destination is skipped; non-Skimlinks URLs are unchanged. Existing stored URLs are not migrated automatically.
+
 There are two possible things that can happen when an update is received:
 
 1. There is a new product to be added to the database
