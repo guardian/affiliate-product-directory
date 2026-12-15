@@ -41,16 +41,16 @@ export const articlesForProduct = (
 };
 
 /**
- * The articles each record's product is in, by productMerchantUrl, and their Composer URLs.
+ * The articles each product is in, by productMerchantUrl, and their Composer URLs.
  * Undefined if they can't be read.
  */
-const readArticles = async (
-	records: QueryRecord[],
+export const readArticles = async (
+	productUrls: string[],
 	getArticlesForProduct: GetArticlesForProduct,
 ): Promise<
 	Required<Pick<PriceReport, 'articlesByProduct' | 'composerUrls'>> | undefined
 > => {
-	const urls = [...new Set(records.map((record) => record.productMerchantUrl))];
+	const urls = [...new Set(productUrls)];
 	try {
 		const articlesByProduct: Record<string, string[]> = {};
 		const composerUrls: Record<string, string> = {};
@@ -68,7 +68,7 @@ const readArticles = async (
 		}
 		return { articlesByProduct, composerUrls };
 	} catch (error) {
-		console.error("Error reading price report's articles:", error);
+		console.error("Error reading products' articles:", error);
 		return undefined;
 	}
 };
@@ -107,7 +107,10 @@ export const getPriceReport = (
 				QueryRecordSchema.parse(record),
 			);
 
-			const articles = await readArticles(parsedRecords, getArticlesForProduct);
+			const articles = await readArticles(
+				parsedRecords.map((record) => record.productMerchantUrl),
+				getArticlesForProduct,
+			);
 
 			const report: PriceReport = {
 				date: new Date(),

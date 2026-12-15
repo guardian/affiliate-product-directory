@@ -38,8 +38,11 @@ export const parseListParams = (search: string): ListParams => {
 	return { page, section, status, livePricing, path };
 };
 
+const otherViews: ToolView[] = ['report', 'out-of-stock'];
+
 const parseView = (search: string): ToolView =>
-	new URLSearchParams(search).get('view') === 'report' ? 'report' : 'articles';
+	otherViews.find((view) => view === new URLSearchParams(search).get('view')) ??
+	'articles';
 
 /** The query string for the list's params. Defaults are left out, so the first page of every section of the stage's own data is ''. */
 export const formatListParams = (
@@ -47,7 +50,7 @@ export const formatListParams = (
 	view: ToolView = 'articles',
 ): string => {
 	const params = new URLSearchParams();
-	if (view === 'report') {
+	if (view !== 'articles') {
 		params.set('view', view);
 	}
 	if (page > 1) {

@@ -4,6 +4,7 @@ import { getConfig } from '@common/config';
 import { DynamoService } from '@common/database-service';
 import { createApp } from './app';
 import { createPandaAuth } from './auth';
+import { getOutOfStockProducts } from './out-of-stock';
 import {
 	articlesForProduct,
 	getPriceReport,
@@ -30,5 +31,9 @@ export const handler = serverlessExpress({
 		readSkimlinksDomains: createSkimlinksDomains(),
 		getReport: getPriceReport(articlesForProduct(dynamoService, stage)),
 		listReports: listPriceReports(),
+		getOutOfStock: getOutOfStockProducts(
+			() => dynamoService.getOutOfStockProducts(),
+			articlesForProduct(dynamoService, stage),
+		),
 	}),
 });

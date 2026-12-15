@@ -1,5 +1,10 @@
-import type { PriceReport } from '@common/price-report';
-import { affectedArticles, reportKeyDate } from '@common/price-report';
+import type { PriceReport, ReportChange } from '@common/price-report';
+import {
+	affectedArticles,
+	countChanges,
+	filterRecords,
+	reportKeyDate,
+} from '@common/price-report';
 import { css } from '@emotion/react';
 import {
 	semanticColors,
@@ -21,6 +26,7 @@ import { convertTypographyToEmotionStringStyle } from '@guardian/stand/utils';
 import { useEffect, useState } from 'react';
 import { fetchReport, fetchReports } from './api/reports';
 import type { ReportsState } from './api/reports';
+import { ReportChangeFilter } from './ReportChanges';
 import {
 	countOf,
 	ReportArticleGroups,
@@ -116,7 +122,22 @@ const ReportsList = ({ reports, onSelectReport }: ReportsListProps) => (
 	</>
 );
 
-const ArticlesPanel = ({ report }: { report: PriceReport }) => {
+const NoMatchingRecords = () => (
+	<div css={messageStyles}>
+		<InlineMessage level="information">
+			None of this report’s records have the changes picked.
+		</InlineMessage>
+	</div>
+);
+
+const ArticlesPanel = ({
+	report,
+	filtered,
+}: {
+	report: PriceReport;
+	/** Whether the report's records are only those with the changes picked. */
+	filtered: boolean;
+}) => {
 	if (!report.articlesByProduct) {
 		return (
 			<div css={messageStyles}>
@@ -131,7 +152,9 @@ const ArticlesPanel = ({ report }: { report: PriceReport }) => {
 		return (
 			<div css={messageStyles}>
 				<InlineMessage level="information">
-					None of this report’s products are in an article.
+					{filtered
+						? 'None of the products with the changes picked are in an article.'
+						: 'None of this report’s products are in an article.'}
 				</InlineMessage>
 			</div>
 		);
@@ -150,42 +173,76 @@ type ReportDetailsProps = {
 	onBack: () => void;
 };
 
-const ReportDetails = ({ reportKey, report, onBack }: ReportDetailsProps) => (
-	<>
-		<Button
-			css={backButtonStyles}
-			variant="secondary"
-			size="sm"
-			onPress={onBack}
-		>
-			← Back to reports
-		</Button>
-		<p css={descriptionStyles}>
-			Report: <strong>{extractDateFromReportKey(reportKey)}</strong> (
-			{countOf(report.records.length, 'record')}
-			{report.articlesByProduct &&
-				`, ${countOf(affectedArticles(report).length, 'article')}`}
-			)
-		</p>
-		<Tabs>
-			<Tabs.TabList aria-label="Report view">
-				<Tabs.Tab id="products">Products</Tabs.Tab>
-				<Tabs.Tab id="articles">Articles</Tabs.Tab>
-			</Tabs.TabList>
-			<Tabs.TabPanels>
-				<Tabs.TabPanel id="products" cssOverrides={tabPanelStyles}>
-					<ReportProductTable
-						records={report.records}
-						articlesByProduct={report.articlesByProduct}
-					/>
-				</Tabs.TabPanel>
-				<Tabs.TabPanel id="articles" cssOverrides={tabPanelStyles}>
-					<ArticlesPanel report={report} />
-				</Tabs.TabPanel>
-			</Tabs.TabPanels>
-		</Tabs>
-	</>
-);
+const filterSummaryStyles = css`
+	${convertTypographyToEmotionStringStyle(semanticTypography.bodySm)};
+	margin: 0 0 ${semanticSpacing.stackMd};
+	color: ${semanticColors.text.weak};
+`;
+
+const ReportDetails = ({ reportKey, report, onBack }: ReportDetailsProps) => {
+	const [changes, setChanges] = useState<ReportChange[]>([]);
+	const records = filterRecords(report.records, changes);
+	const filtered = changes.length > 0;
+	// The report as the tabs show it: just the records with the changes picked.
+	const shownReport = { ...report, records };
+
+	return (
+		<>
+			<Button
+				css={backButtonStyles}
+				variant="secondary"
+				size="sm"
+				onPress={onBack}
+			>
+				← Back to reports
+			</Button>
+			<p css={descriptionStyles}>
+				Report: <strong>{extractDateFromReportKey(reportKey)}</strong> (
+				{countOf(report.records.length, 'record')}
+				{report.articlesByProduct &&
+					`, ${countOf(affectedArticles(report).length, 'article')}`}
+				)
+			</p>
+			<ReportChangeFilter
+				selected={changes}
+				counts={countChanges(report.records)}
+				onChange={setChanges}
+			/>
+			{filtered && (
+				<p css={filterSummaryStyles} aria-live="polite">
+					Showing {records.length} of {countOf(report.records.length, 'record')}
+					{report.articlesByProduct &&
+						`, in ${countOf(affectedArticles(shownReport).length, 'article')}`}
+				</p>
+			)}
+			<Tabs>
+				<Tabs.TabList aria-label="Report view">
+					<Tabs.Tab id="products">Products</Tabs.Tab>
+					<Tabs.Tab id="articles">Articles</Tabs.Tab>
+				</Tabs.TabList>
+				<Tabs.TabPanels>
+					<Tabs.TabPanel id="products" cssOverrides={tabPanelStyles}>
+						{records.length === 0 ? (
+							<NoMatchingRecords />
+						) : (
+							<ReportProductTable
+								records={records}
+								articlesByProduct={report.articlesByProduct}
+							/>
+						)}
+					</Tabs.TabPanel>
+					<Tabs.TabPanel id="articles" cssOverrides={tabPanelStyles}>
+						{records.length === 0 ? (
+							<NoMatchingRecords />
+						) : (
+							<ArticlesPanel report={shownReport} filtered={filtered} />
+						)}
+					</Tabs.TabPanel>
+				</Tabs.TabPanels>
+			</Tabs>
+		</>
+	);
+};
 
 export const ReportPage = () => {
 	const [reportsState, setReportsState] = useState<ReportsState>({

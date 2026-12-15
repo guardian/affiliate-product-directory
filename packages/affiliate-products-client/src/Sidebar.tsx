@@ -218,6 +218,12 @@ const statusOptions: Array<{ value: ArticleStatus; name: string }> = [
 // Only the articles with live pricing can be picked out, as CAPI can't search for those without.
 const livePricingOptions = [{ value: 'on', name: 'Enabled' }];
 
+const toolViews: Array<{ view: ToolView; name: string }> = [
+	{ view: 'articles', name: 'Articles' },
+	{ view: 'report', name: 'Report' },
+	{ view: 'out-of-stock', name: 'Out of stock' },
+];
+
 /** Tool navigation and the article list's filters, in the layout's sidebar. */
 export const Sidebar = ({
 	view,
@@ -245,7 +251,7 @@ export const Sidebar = ({
 		cssOverrides={sidebarStyles}
 	>
 		<div css={navigationStyles}>
-			{(['articles', 'report'] as const).map((destination) => (
+			{toolViews.map(({ view: destination, name }) => (
 				<button
 					key={destination}
 					type="button"
@@ -253,7 +259,7 @@ export const Sidebar = ({
 					aria-current={view === destination ? 'page' : undefined}
 					onClick={() => onViewChange(destination)}
 				>
-					{destination === 'articles' ? 'Articles' : 'Report'}
+					{name}
 				</button>
 			))}
 		</div>

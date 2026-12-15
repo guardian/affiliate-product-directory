@@ -62,6 +62,45 @@ export class DynamoService {
 	}
 
 	/**
+	 * Fetches the products the price table has as out of stock, leaving out those removed
+	 * from the directory, recursing through pages until there's no LastEvaluatedKey left. The
+	 * scan reads the whole table, but only the matching products are sent back.
+	 */
+	async getOutOfStockProducts({
+		lastEvaluatedKey,
+	}: {
+		lastEvaluatedKey?: Record<string, unknown>;
+	} = {}): Promise<Product[]> {
+		const response = await this.docClient.send(
+			new ScanCommand({
+				TableName: this.pricingTableName,
+				ExclusiveStartKey: lastEvaluatedKey,
+				FilterExpression:
+					'#availability = :outOfStock AND (attribute_not_exists(#removed) OR #removed <> :removed)',
+				ExpressionAttributeNames: {
+					'#availability': 'availability',
+					'#removed': 'removed',
+				},
+				ExpressionAttributeValues: {
+					':outOfStock': 'out-of-stock',
+					':removed': 'true',
+				},
+			}),
+		);
+
+		const items = (response.Items ?? []) as Product[];
+
+		if (!response.LastEvaluatedKey) {
+			return items;
+		}
+
+		const remainingItems = await this.getOutOfStockProducts({
+			lastEvaluatedKey: response.LastEvaluatedKey,
+		});
+		return [...items, ...remainingItems];
+	}
+
+	/**
 	 * Fetches the products with these URLs from the price table. Reads are strongly
 	 * consistent, so a product written just before is returned as written. URLs the
 	 * table doesn't have are left out.

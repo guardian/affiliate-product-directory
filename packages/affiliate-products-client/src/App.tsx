@@ -25,6 +25,7 @@ import { ArticleSearch } from './ArticleSearch';
 import { useListParams } from './hooks/useListParams';
 import { useStarred } from './hooks/useStarred';
 import { useStarredArticles } from './hooks/useStarredArticles';
+import { OutOfStockPage } from './OutOfStockPage';
 import { Pagination } from './Pagination';
 import { PriceEditingContext } from './PriceEditing';
 import { stage } from './ProdData';
@@ -369,6 +370,8 @@ export const App = () => {
 				<Layout.Main paddingTop={false} cssOverrides={mainStyles}>
 					{view === 'report' ? (
 						<ReportPage />
+					) : view === 'out-of-stock' ? (
+						<OutOfStockPage />
 					) : (
 						<PriceEditingContext.Provider value={priceEditing}>
 							<StarredContext.Provider value={starredContext}>

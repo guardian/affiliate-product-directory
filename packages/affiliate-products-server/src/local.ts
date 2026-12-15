@@ -1,5 +1,6 @@
 import { DynamoService } from '@common/database-service';
 import { createApp } from './app';
+import { getOutOfStockProducts } from './out-of-stock';
 import {
 	articlesForProduct,
 	getPriceReport,
@@ -45,6 +46,10 @@ createApp({
 	readSkimlinksDomains: createSkimlinksDomains(),
 	getReport: getPriceReport(articlesForProduct(dynamoService, stage)),
 	listReports: listPriceReports(),
+	getOutOfStock: getOutOfStockProducts(
+		() => dynamoService.getOutOfStockProducts(),
+		articlesForProduct(dynamoService, stage),
+	),
 }).listen(port, () => {
 	console.log(`Listening on http://localhost:${port}`);
 });

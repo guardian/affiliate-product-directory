@@ -23,6 +23,7 @@ import { convertTypographyToEmotionStringStyle } from '@guardian/stand/utils';
 import { ArticleLink, articleLinksStyles } from './ArticleRow';
 import { formatDate, formatDateTime } from './formatDate';
 import { ComposerIcon, LiveSiteIcon } from './icons';
+import { AvailabilityCells, PriceCells } from './ReportChanges';
 import { describeSection } from './sections';
 import { accent, sectionBadgeStyles } from './style';
 
@@ -31,18 +32,18 @@ export const countOf = (count: number, noun: string) =>
 
 const weakText = { color: semanticColors.text.weak };
 
-const tableContainerStyles = css`
+export const tableContainerStyles = css`
 	overflow-x: auto;
 `;
 
-const tableStyles = css`
+export const tableStyles = css`
 	width: 100%;
 	min-width: 56rem;
 `;
 
 // Stand centres a row's cells. A product's articles make its row taller, so its cells are
 // lined up with the first line instead, level with the product's link.
-const productRowStyles = css`
+export const productRowStyles = css`
 	align-items: baseline;
 `;
 
@@ -57,7 +58,7 @@ const smoothScrollStyles = css`
 	}
 `;
 
-const numberStyles = css`
+export const numberStyles = css`
 	text-align: right;
 	font-variant-numeric: tabular-nums;
 	white-space: nowrap;
@@ -74,7 +75,7 @@ const linkStyles = css`
 `;
 
 // The articles under a product, or the products under an article.
-const relatedListStyles = css`
+export const relatedListStyles = css`
 	${convertTypographyToEmotionStringStyle(semanticTypography.bodySm)};
 	display: grid;
 	gap: ${semanticSpacing.stackXxs};
@@ -132,7 +133,7 @@ const indexStyles = css`
 `;
 
 /** An article on the live site, from its CAPI ID. */
-const liveUrl = (articleUrl: string) =>
+export const liveUrl = (articleUrl: string) =>
 	`https://www.theguardian.com/${articleUrl}`;
 
 /** The tool's article list, showing just this article, as a search for it does. */
@@ -150,7 +151,7 @@ const articleAnchorId = (index: number) => `report-article-${index}`;
  * the dashboard's rows, then the ID linking to the article on the live site, or with
  * anchorId, to that element on this page. In the size of the text around it.
  */
-const ReportArticleLink = ({
+export const ReportArticleLink = ({
 	articleUrl,
 	anchorId,
 }: {
@@ -182,7 +183,7 @@ const ReportArticleLink = ({
 	);
 };
 
-const ProductLink = ({ url }: { url: string }) => (
+export const ProductLink = ({ url }: { url: string }) => (
 	<Link css={linkStyles} href={url} target="_blank" rel="noreferrer">
 		{url}
 	</Link>
@@ -250,18 +251,8 @@ export const ReportProductTable = ({
 										</Typography>
 									))}
 							</TableCell>
-							<TableCell cssOverrides={numberStyles}>
-								{record.previous_price}
-							</TableCell>
-							<TableCell cssOverrides={numberStyles}>
-								{record.current_price}
-							</TableCell>
-							<TableCell cssOverrides={numberStyles}>
-								{record.previous_availability}
-							</TableCell>
-							<TableCell cssOverrides={numberStyles}>
-								{record.current_availability}
-							</TableCell>
+							<PriceCells record={record} />
+							<AvailabilityCells record={record} />
 							<TableCell cssOverrides={numberStyles}>
 								{/* As the lists show a date, with its time on hover. */}
 								<time
