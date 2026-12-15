@@ -12,6 +12,7 @@ import {
 import { useId, useState } from 'react';
 import { sections } from './sections';
 import type { ToolView } from './types';
+import { toolViews } from './types';
 
 // Below md the sidebar sits above the list, rather than beside it.
 const sidebarStyles = css`
@@ -217,12 +218,6 @@ const statusOptions: Array<{ value: ArticleStatus; name: string }> = [
 
 // Only the articles with live pricing can be picked out, as CAPI can't search for those without.
 const livePricingOptions = [{ value: 'on', name: 'Enabled' }];
-
-const toolViews: Array<{ view: ToolView; name: string }> = [
-	{ view: 'articles', name: 'Articles' },
-	{ view: 'report', name: 'Report' },
-	{ view: 'out-of-stock', name: 'Out of stock' },
-];
 
 /** Tool navigation and the article list's filters, in the layout's sidebar. */
 export const Sidebar = ({

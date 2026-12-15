@@ -1,4 +1,3 @@
-import type { AttributeValue } from '@aws-sdk/client-dynamodb';
 import {
 	ConditionalCheckFailedException,
 	DynamoDBClient,
@@ -13,6 +12,7 @@ import {
 	PutCommand,
 	ScanCommand,
 } from '@aws-sdk/lib-dynamodb';
+import type { ScanCommandInput } from '@aws-sdk/lib-dynamodb';
 import { dynamoConfig } from '@directory-update/aws-config';
 import { chunk } from '@common/chunk';
 import type { Product } from '@common/models';
@@ -32,59 +32,18 @@ export class DynamoService {
 	) {}
 
 	/**
-	 * Fetches all products from price table, recursing through pages until
-	 * there's no LastEvaluatedKey left.
+	 * Scans the price table, recursing through pages until there's no LastEvaluatedKey
+	 * left, and returns every product the scan matches.
 	 */
-	async getAllProducts({
-		lastEvaluatedKey,
-	}: {
-		lastEvaluatedKey?: Record<string, AttributeValue>;
-	}): Promise<Product[]> {
+	private async scanProducts(
+		params: Omit<ScanCommandInput, 'TableName' | 'ExclusiveStartKey'>,
+		lastEvaluatedKey?: ScanCommandInput['ExclusiveStartKey'],
+	): Promise<Product[]> {
 		const response = await this.docClient.send(
 			new ScanCommand({
+				...params,
 				TableName: this.pricingTableName,
 				ExclusiveStartKey: lastEvaluatedKey,
-				// So every write made before the scan is included.
-				ConsistentRead: true,
-			}),
-		);
-
-		const items = response.Items as Product[];
-
-		if (!response.LastEvaluatedKey) {
-			return items;
-		}
-
-		const remainingItems = await this.getAllProducts({
-			lastEvaluatedKey: response.LastEvaluatedKey,
-		});
-		return [...items, ...remainingItems];
-	}
-
-	/**
-	 * Fetches the products the price table has as out of stock, leaving out those removed
-	 * from the directory, recursing through pages until there's no LastEvaluatedKey left. The
-	 * scan reads the whole table, but only the matching products are sent back.
-	 */
-	async getOutOfStockProducts({
-		lastEvaluatedKey,
-	}: {
-		lastEvaluatedKey?: Record<string, unknown>;
-	} = {}): Promise<Product[]> {
-		const response = await this.docClient.send(
-			new ScanCommand({
-				TableName: this.pricingTableName,
-				ExclusiveStartKey: lastEvaluatedKey,
-				FilterExpression:
-					'#availability = :outOfStock AND (attribute_not_exists(#removed) OR #removed <> :removed)',
-				ExpressionAttributeNames: {
-					'#availability': 'availability',
-					'#removed': 'removed',
-				},
-				ExpressionAttributeValues: {
-					':outOfStock': 'out-of-stock',
-					':removed': 'true',
-				},
 			}),
 		);
 
@@ -94,10 +53,37 @@ export class DynamoService {
 			return items;
 		}
 
-		const remainingItems = await this.getOutOfStockProducts({
-			lastEvaluatedKey: response.LastEvaluatedKey,
-		});
+		const remainingItems = await this.scanProducts(
+			params,
+			response.LastEvaluatedKey,
+		);
 		return [...items, ...remainingItems];
+	}
+
+	/** Fetches all products from the price table. */
+	async getAllProducts(): Promise<Product[]> {
+		// So every write made before the scan is included.
+		return this.scanProducts({ ConsistentRead: true });
+	}
+
+	/**
+	 * Fetches the products the price table has as out of stock, leaving out those removed
+	 * from the directory. The scan reads the whole table, but only the matching products
+	 * are sent back.
+	 */
+	async getOutOfStockProducts(): Promise<Product[]> {
+		return this.scanProducts({
+			FilterExpression:
+				'#availability = :outOfStock AND (attribute_not_exists(#removed) OR #removed <> :removed)',
+			ExpressionAttributeNames: {
+				'#availability': 'availability',
+				'#removed': 'removed',
+			},
+			ExpressionAttributeValues: {
+				':outOfStock': 'out-of-stock',
+				':removed': 'true',
+			},
+		});
 	}
 
 	/**

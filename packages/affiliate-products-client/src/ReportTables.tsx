@@ -21,7 +21,7 @@ import {
 import { Typography } from '@guardian/stand/Typography';
 import { convertTypographyToEmotionStringStyle } from '@guardian/stand/utils';
 import { ArticleLink, articleLinksStyles } from './ArticleRow';
-import { formatDate, formatDateTime } from './formatDate';
+import { DateWithTime } from './DateWithTime';
 import { ComposerIcon, LiveSiteIcon } from './icons';
 import { AvailabilityCells, PriceCells } from './ReportChanges';
 import { describeSection } from './sections';
@@ -75,7 +75,7 @@ const linkStyles = css`
 `;
 
 // The articles under a product, or the products under an article.
-export const relatedListStyles = css`
+const relatedListStyles = css`
 	${convertTypographyToEmotionStringStyle(semanticTypography.bodySm)};
 	display: grid;
 	gap: ${semanticSpacing.stackXxs};
@@ -151,7 +151,7 @@ const articleAnchorId = (index: number) => `report-article-${index}`;
  * the dashboard's rows, then the ID linking to the article on the live site, or with
  * anchorId, to that element on this page. In the size of the text around it.
  */
-export const ReportArticleLink = ({
+const ReportArticleLink = ({
 	articleUrl,
 	anchorId,
 }: {
@@ -183,10 +183,40 @@ export const ReportArticleLink = ({
 	);
 };
 
-export const ProductLink = ({ url }: { url: string }) => (
+const ProductLink = ({ url }: { url: string }) => (
 	<Link css={linkStyles} href={url} target="_blank" rel="noreferrer">
 		{url}
 	</Link>
+);
+
+/**
+ * A product's link, for a table's first cell, over the articles it's in, if they're
+ * given: undefined if they couldn't be read, or where it's clear which article it's in.
+ */
+export const ProductWithArticles = ({
+	url,
+	articleUrls,
+}: {
+	url: string;
+	articleUrls?: string[];
+}) => (
+	<>
+		<ProductLink url={url} />
+		{articleUrls &&
+			(articleUrls.length > 0 ? (
+				<ul css={relatedListStyles}>
+					{articleUrls.map((articleUrl) => (
+						<li key={articleUrl}>
+							<ReportArticleLink articleUrl={articleUrl} />
+						</li>
+					))}
+				</ul>
+			) : (
+				<Typography element="div" variant="bodyXs" theme={weakText}>
+					In no articles
+				</Typography>
+			))}
+	</>
 );
 
 /**
@@ -229,42 +259,22 @@ export const ReportProductTable = ({
 				</TableColumnHeader>
 			</TableHeader>
 			<TableBody>
-				{records.map((record, index) => {
-					const articleUrls = articlesByProduct?.[record.productMerchantUrl];
-					return (
-						// By index, as a product can be in a report more than once.
-						<TableRow key={index} id={index} cssOverrides={productRowStyles}>
-							<TableCell>
-								<ProductLink url={record.productMerchantUrl} />
-								{articleUrls &&
-									(articleUrls.length > 0 ? (
-										<ul css={relatedListStyles}>
-											{articleUrls.map((articleUrl) => (
-												<li key={articleUrl}>
-													<ReportArticleLink articleUrl={articleUrl} />
-												</li>
-											))}
-										</ul>
-									) : (
-										<Typography element="div" variant="bodyXs" theme={weakText}>
-											In no articles
-										</Typography>
-									))}
-							</TableCell>
-							<PriceCells record={record} />
-							<AvailabilityCells record={record} />
-							<TableCell cssOverrides={numberStyles}>
-								{/* As the lists show a date, with its time on hover. */}
-								<time
-									dateTime={record.syncDate}
-									title={formatDateTime(record.syncDate)}
-								>
-									{formatDate(record.syncDate)}
-								</time>
-							</TableCell>
-						</TableRow>
-					);
-				})}
+				{records.map((record, index) => (
+					// By index, as a product can be in a report more than once.
+					<TableRow key={index} id={index} cssOverrides={productRowStyles}>
+						<TableCell>
+							<ProductWithArticles
+								url={record.productMerchantUrl}
+								articleUrls={articlesByProduct?.[record.productMerchantUrl]}
+							/>
+						</TableCell>
+						<PriceCells record={record} />
+						<AvailabilityCells record={record} />
+						<TableCell cssOverrides={numberStyles}>
+							<DateWithTime date={record.syncDate} />
+						</TableCell>
+					</TableRow>
+				))}
 			</TableBody>
 		</Table>
 	</div>

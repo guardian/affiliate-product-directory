@@ -1,4 +1,4 @@
-// Types only the client uses. The shapes it shares with the server are in @common/tool-models.
+// Types only the client uses, and the tool's views. The shapes it shares with the server are in @common/tool-models.
 
 import type { ArticlesPage, ArticleStatus, Section } from '@common/tool-models';
 
@@ -10,7 +10,14 @@ export type ArticlesState =
 	| { status: 'forbidden' }
 	| { status: 'error' };
 
-export type ToolView = 'articles' | 'report' | 'out-of-stock';
+/** The tool's views, in the sidebar's order. The article list is the default. */
+export const toolViews = [
+	{ view: 'articles', name: 'Articles' },
+	{ view: 'report', name: 'Report' },
+	{ view: 'out-of-stock', name: 'Out of stock' },
+] as const;
+
+export type ToolView = (typeof toolViews)[number]['view'];
 
 /** Which part of the article list is being viewed, as held in the page's URL. */
 export interface ListParams {

@@ -97,18 +97,30 @@ export const reportChanges = [
 export type ReportChange = (typeof reportChanges)[number];
 
 /**
+ * A record's previous and current prices as numbers, to compare them. Undefined if either
+ * is missing, as for a product's first price.
+ */
+const prices = (
+	record: QueryRecord,
+): { previous: number; current: number } | undefined =>
+	record.previous_price === null || record.current_price === null
+		? undefined
+		: {
+				previous: Number(record.previous_price),
+				current: Number(record.current_price),
+			};
+
+/**
  * How much a record's price changed, as a fraction of its previous price: 0.25 for 25%
- * higher. Undefined if either price is missing, as for a product's first price, or the
- * previous price was zero.
+ * higher. Undefined if either price is missing, or the previous price was zero.
  */
 export const priceChangeFraction = (
 	record: QueryRecord,
 ): number | undefined => {
-	if (record.previous_price === null || record.current_price === null) {
+	const { previous, current } = prices(record) ?? {};
+	if (previous === undefined || current === undefined) {
 		return undefined;
 	}
-	const previous = Number(record.previous_price);
-	const current = Number(record.current_price);
 	if (previous === 0 || current === previous) {
 		return undefined;
 	}
@@ -119,11 +131,10 @@ export const priceChangeFraction = (
 export const priceChange = (
 	record: QueryRecord,
 ): 'price-increase' | 'price-decrease' | undefined => {
-	if (record.previous_price === null || record.current_price === null) {
+	const { previous, current } = prices(record) ?? {};
+	if (previous === undefined || current === undefined) {
 		return undefined;
 	}
-	const previous = Number(record.previous_price);
-	const current = Number(record.current_price);
 	if (current > previous) {
 		return 'price-increase';
 	}

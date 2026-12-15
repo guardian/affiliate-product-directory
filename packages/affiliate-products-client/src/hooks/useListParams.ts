@@ -3,6 +3,7 @@ import type { ArticleStatus, Section } from '@common/tool-models';
 import { useEffect, useState } from 'react';
 import { z } from 'zod';
 import type { ListParams, ToolView } from '../types';
+import { toolViews } from '../types';
 
 // Anything missing or invalid falls back to its default, so a mistyped link still opens the list.
 const ListParamsSchema = z.object({
@@ -38,11 +39,10 @@ export const parseListParams = (search: string): ListParams => {
 	return { page, section, status, livePricing, path };
 };
 
-const otherViews: ToolView[] = ['report', 'out-of-stock'];
-
-const parseView = (search: string): ToolView =>
-	otherViews.find((view) => view === new URLSearchParams(search).get('view')) ??
-	'articles';
+const parseView = (search: string): ToolView => {
+	const param = new URLSearchParams(search).get('view');
+	return toolViews.find(({ view }) => view === param)?.view ?? 'articles';
+};
 
 /** The query string for the list's params. Defaults are left out, so the first page of every section of the stage's own data is ''. */
 export const formatListParams = (

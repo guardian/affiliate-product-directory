@@ -55,7 +55,7 @@ export class ProductsUpdater {
 
 	public async getProductsFromDB(): Promise<Product[]> {
 		// only update products that are active
-		return (await this.dynamoService.getAllProducts({})).filter(
+		return (await this.dynamoService.getAllProducts()).filter(
 			(v) => v.removed !== 'true',
 		);
 	}

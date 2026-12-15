@@ -12,7 +12,6 @@ import {
 	semanticTypography,
 } from '@guardian/stand';
 import { Button } from '@guardian/stand/Button';
-import { InlineMessage } from '@guardian/stand/InlineMessage';
 import {
 	Table,
 	TableBody,
@@ -32,10 +31,7 @@ import {
 	ReportArticleGroups,
 	ReportProductTable,
 } from './ReportTables';
-
-const pageStyles = css`
-	padding: ${semanticSpacing.stackLg} ${semanticSpacing.stackMd};
-`;
+import { pageDescriptionStyles, PageMessage, ToolPage } from './ToolPage';
 
 /**
  * The date in a report's key, such as "STAGE/price-report-DD-MM-YYYY.json", as a readable
@@ -52,25 +48,6 @@ const extractDateFromReportKey = (key: string): string => {
 		day: 'numeric',
 	});
 };
-
-const titleStyles = css`
-	${convertTypographyToEmotionStringStyle(semanticTypography.headingCompactMd)};
-	margin: 0;
-`;
-
-const descriptionStyles = css`
-	${convertTypographyToEmotionStringStyle(semanticTypography.bodySm)};
-	margin: ${semanticSpacing.stackXxs} 0 ${semanticSpacing.stackLg};
-	color: ${semanticColors.text.weak};
-`;
-
-const messageStyles = css`
-	display: grid;
-	justify-items: start;
-	gap: ${semanticSpacing.stackMd};
-	max-width: 40rem;
-	padding: ${semanticSpacing.stackMd} 0;
-`;
 
 const tableContainerStyles = css`
 	overflow-x: auto;
@@ -93,7 +70,7 @@ type ReportsListProps = {
 
 const ReportsList = ({ reports, onSelectReport }: ReportsListProps) => (
 	<>
-		<p css={descriptionStyles}>Select a report to view its details.</p>
+		<p css={pageDescriptionStyles}>Select a report to view its details.</p>
 		<div css={tableContainerStyles}>
 			<Table
 				aria-label="Reports"
@@ -123,11 +100,9 @@ const ReportsList = ({ reports, onSelectReport }: ReportsListProps) => (
 );
 
 const NoMatchingRecords = () => (
-	<div css={messageStyles}>
-		<InlineMessage level="information">
-			None of this report’s records have the changes picked.
-		</InlineMessage>
-	</div>
+	<PageMessage level="information">
+		None of this report’s records have the changes picked.
+	</PageMessage>
 );
 
 const ArticlesPanel = ({
@@ -140,23 +115,19 @@ const ArticlesPanel = ({
 }) => {
 	if (!report.articlesByProduct) {
 		return (
-			<div css={messageStyles}>
-				<InlineMessage level="error">
-					The articles couldn’t be loaded. Please try again later.
-				</InlineMessage>
-			</div>
+			<PageMessage level="error">
+				The articles couldn’t be loaded. Please try again later.
+			</PageMessage>
 		);
 	}
 	const articles = affectedArticles(report);
 	if (articles.length === 0) {
 		return (
-			<div css={messageStyles}>
-				<InlineMessage level="information">
-					{filtered
-						? 'None of the products with the changes picked are in an article.'
-						: 'None of this report’s products are in an article.'}
-				</InlineMessage>
-			</div>
+			<PageMessage level="information">
+				{filtered
+					? 'None of the products with the changes picked are in an article.'
+					: 'None of this report’s products are in an article.'}
+			</PageMessage>
 		);
 	}
 	return (
@@ -196,7 +167,7 @@ const ReportDetails = ({ reportKey, report, onBack }: ReportDetailsProps) => {
 			>
 				← Back to reports
 			</Button>
-			<p css={descriptionStyles}>
+			<p css={pageDescriptionStyles}>
 				Report: <strong>{extractDateFromReportKey(reportKey)}</strong> (
 				{countOf(report.records.length, 'record')}
 				{report.articlesByProduct &&
@@ -278,11 +249,7 @@ export const ReportPage = () => {
 	};
 
 	return (
-		<section css={pageStyles} aria-labelledby="report-title">
-			<h1 id="report-title" css={titleStyles}>
-				Product price reports
-			</h1>
-
+		<ToolPage id="report-title" title="Product price reports">
 			{selectedReportKey && selectedReportData ? (
 				<ReportDetails
 					reportKey={selectedReportKey}
@@ -292,36 +259,25 @@ export const ReportPage = () => {
 			) : (
 				<>
 					{reportsState.status === 'loading' && (
-						<div css={messageStyles}>
-							<InlineMessage level="information">
-								Loading reports…
-							</InlineMessage>
-						</div>
+						<PageMessage level="information">Loading reports…</PageMessage>
 					)}
 					{reportsState.status === 'error' && (
-						<div css={messageStyles}>
-							<InlineMessage level="error">
-								Failed to load reports. Please try again later.
-							</InlineMessage>
-							<Button
-								size="sm"
-								onPress={() => {
-									setReportsState({ status: 'loading' });
-									const controller = new AbortController();
-									void fetchReports(controller.signal).then(setReportsState);
-								}}
-							>
-								Try again
-							</Button>
-						</div>
+						<PageMessage
+							level="error"
+							onRetry={() => {
+								setReportsState({ status: 'loading' });
+								const controller = new AbortController();
+								void fetchReports(controller.signal).then(setReportsState);
+							}}
+						>
+							Failed to load reports. Please try again later.
+						</PageMessage>
 					)}
 					{reportsState.status === 'loaded' &&
 						reportsState.reports.length === 0 && (
-							<div css={messageStyles}>
-								<InlineMessage level="information">
-									No reports available yet.
-								</InlineMessage>
-							</div>
+							<PageMessage level="information">
+								No reports available yet.
+							</PageMessage>
 						)}
 					{reportsState.status === 'loaded' &&
 						reportsState.reports.length > 0 &&
@@ -334,14 +290,12 @@ export const ReportPage = () => {
 							/>
 						)}
 					{loadingReport && (
-						<div css={messageStyles}>
-							<InlineMessage level="information">
-								Loading report details…
-							</InlineMessage>
-						</div>
+						<PageMessage level="information">
+							Loading report details…
+						</PageMessage>
 					)}
 				</>
 			)}
-		</section>
+		</ToolPage>
 	);
 };

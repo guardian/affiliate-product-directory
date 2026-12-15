@@ -1,13 +1,7 @@
 import type { OutOfStockProduct } from '@common/out-of-stock';
 import { css } from '@emotion/react';
-import {
-	semanticColors,
-	semanticSpacing,
-	semanticTypography,
-} from '@guardian/stand';
-import { Button } from '@guardian/stand/Button';
+import { semanticSpacing } from '@guardian/stand';
 import { Checkbox } from '@guardian/stand/Checkbox';
-import { InlineMessage } from '@guardian/stand/InlineMessage';
 import {
 	Table,
 	TableBody,
@@ -16,53 +10,25 @@ import {
 	TableHeader,
 	TableRow,
 } from '@guardian/stand/Table';
-import { Typography } from '@guardian/stand/Typography';
-import { convertTypographyToEmotionStringStyle } from '@guardian/stand/utils';
 import { useEffect, useState } from 'react';
 import { fetchOutOfStock } from './api/outOfStock';
 import type { OutOfStockState } from './api/outOfStock';
-import { currencySymbol } from './currency';
-import { formatDate, formatDateTime } from './formatDate';
-import { formatPrice } from './formatPrice';
+import { DateWithTime } from './DateWithTime';
+import { formatDateTime } from './formatDate';
+import { formatPriceWithCurrency } from './formatPrice';
 import {
 	countOf,
 	numberStyles,
-	ProductLink,
 	productRowStyles,
-	relatedListStyles,
-	ReportArticleLink,
+	ProductWithArticles,
 	tableContainerStyles,
 	tableStyles,
 } from './ReportTables';
-
-const pageStyles = css`
-	padding: ${semanticSpacing.stackLg} ${semanticSpacing.stackMd};
-`;
-
-const titleStyles = css`
-	${convertTypographyToEmotionStringStyle(semanticTypography.headingCompactMd)};
-	margin: 0;
-`;
-
-const descriptionStyles = css`
-	${convertTypographyToEmotionStringStyle(semanticTypography.bodySm)};
-	margin: ${semanticSpacing.stackXxs} 0 ${semanticSpacing.stackMd};
-	color: ${semanticColors.text.weak};
-`;
+import { pageDescriptionStyles, PageMessage, ToolPage } from './ToolPage';
 
 const optionsStyles = css`
 	margin-bottom: ${semanticSpacing.stackMd};
 `;
-
-const messageStyles = css`
-	display: grid;
-	justify-items: start;
-	gap: ${semanticSpacing.stackMd};
-	max-width: 40rem;
-	padding: ${semanticSpacing.stackMd} 0;
-`;
-
-const weakText = { color: semanticColors.text.weak };
 
 const time = (timestamp: number) =>
 	new Date(timestamp).toLocaleTimeString('en-GB', {
@@ -100,54 +66,33 @@ const OutOfStockTable = ({
 				</TableColumnHeader>
 			</TableHeader>
 			<TableBody>
-				{products.map((product) => {
-					const articleUrls = articlesByProduct?.[product.productMerchantUrl];
-					return (
-						<TableRow
-							key={product.productMerchantUrl}
-							id={product.productMerchantUrl}
-							cssOverrides={productRowStyles}
-						>
-							<TableCell>
-								<ProductLink url={product.productMerchantUrl} />
-								{articleUrls &&
-									(articleUrls.length > 0 ? (
-										<ul css={relatedListStyles}>
-											{articleUrls.map((articleUrl) => (
-												<li key={articleUrl}>
-													<ReportArticleLink articleUrl={articleUrl} />
-												</li>
-											))}
-										</ul>
-									) : (
-										<Typography element="div" variant="bodyXs" theme={weakText}>
-											In no articles
-										</Typography>
-									))}
-							</TableCell>
-							<TableCell cssOverrides={numberStyles}>
-								{product.price !== undefined && product.currency !== undefined
-									? `${currencySymbol(product.currency)}${formatPrice(product.price)}`
-									: '—'}
-							</TableCell>
-							<TableCell cssOverrides={numberStyles}>
-								{product.region}
-							</TableCell>
-							<TableCell cssOverrides={numberStyles}>
-								{product.updatedAt !== undefined ? (
-									<time
-										dateTime={new Date(product.updatedAt).toISOString()}
-										title={formatDateTime(product.updatedAt)}
-									>
-										{formatDate(product.updatedAt)}
-									</time>
-								) : (
-									'—'
-								)}
-							</TableCell>
-						</TableRow>
-					);
-				})}
+				{products.map((product) => (
+					<TableRow
+						key={product.productMerchantUrl}
+						id={product.productMerchantUrl}
+						cssOverrides={productRowStyles}
+					>
+						<TableCell>
+							<ProductWithArticles
+								url={product.productMerchantUrl}
+								articleUrls={articlesByProduct?.[product.productMerchantUrl]}
+							/>
+						</TableCell>
+						<TableCell cssOverrides={numberStyles}>
+							{product.price !== undefined && product.currency !== undefined
+								? formatPriceWithCurrency(product.currency, product.price)
+								: '—'}
+						</TableCell>
+						<TableCell cssOverrides={numberStyles}>{product.region}</TableCell>
+						<TableCell cssOverrides={numberStyles}>
+							{product.updatedAt !== undefined ? (
+								<DateWithTime date={product.updatedAt} />
+							) : (
+								'—'
+							)}
+						</TableCell>
+					</TableRow>
+				))}
 			</TableBody>
 		</Table>
 	</div>
@@ -173,27 +118,16 @@ export const OutOfStockPage = () => {
 	};
 
 	return (
-		<section css={pageStyles} aria-labelledby="out-of-stock-title">
-			<h1 id="out-of-stock-title" css={titleStyles}>
-				Out of stock products
-			</h1>
+		<ToolPage id="out-of-stock-title" title="Out of stock products">
 			{state.status === 'loading' && (
-				<div css={messageStyles}>
-					<InlineMessage level="information">
-						Loading out of stock products…
-					</InlineMessage>
-				</div>
+				<PageMessage level="information">
+					Loading out of stock products…
+				</PageMessage>
 			)}
 			{state.status === 'error' && (
-				<div css={messageStyles}>
-					<InlineMessage level="error">
-						The out of stock products couldn’t be loaded. Please try again
-						later.
-					</InlineMessage>
-					<Button size="sm" onPress={retry}>
-						Try again
-					</Button>
-				</div>
+				<PageMessage level="error" onRetry={retry}>
+					The out of stock products couldn’t be loaded. Please try again later.
+				</PageMessage>
 			)}
 			{state.status === 'loaded' && (
 				<OutOfStockContent
@@ -202,7 +136,7 @@ export const OutOfStockPage = () => {
 					onShowAllChange={setShowAll}
 				/>
 			)}
-		</section>
+		</ToolPage>
 	);
 };
 
@@ -234,7 +168,7 @@ const OutOfStockContent = ({
 
 	return (
 		<>
-			<p css={descriptionStyles}>
+			<p css={pageDescriptionStyles}>
 				Every product in the directory that’s out of stock now, as of{' '}
 				<time
 					dateTime={new Date(readAt).toISOString()}
@@ -256,21 +190,17 @@ const OutOfStockContent = ({
 					</div>
 				)
 			) : (
-				<div css={messageStyles}>
-					<InlineMessage level="error">
-						The articles couldn’t be loaded, so every out of stock product is
-						shown.
-					</InlineMessage>
-				</div>
+				<PageMessage level="error">
+					The articles couldn’t be loaded, so every out of stock product is
+					shown.
+				</PageMessage>
 			)}
 			{shown.length === 0 ? (
-				<div css={messageStyles}>
-					<InlineMessage level="information">
-						{products.length === 0
-							? 'No products are out of stock.'
-							: 'None of the out of stock products are in an article.'}
-					</InlineMessage>
-				</div>
+				<PageMessage level="information">
+					{products.length === 0
+						? 'No products are out of stock.'
+						: 'None of the out of stock products are in an article.'}
+				</PageMessage>
 			) : (
 				<OutOfStockTable
 					products={shown}

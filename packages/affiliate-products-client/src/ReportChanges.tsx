@@ -1,3 +1,4 @@
+import { isAvailability } from '@common/models';
 import type { QueryRecord, ReportChange } from '@common/price-report';
 import {
 	availabilityChange,
@@ -16,6 +17,7 @@ import type { IconProps } from '@guardian/stand/Icon';
 import { TableCell } from '@guardian/stand/Table';
 import { convertTypographyToEmotionStringStyle } from '@guardian/stand/utils';
 import type { ReactNode } from 'react';
+import { availabilityLabels } from './availability';
 import { reportChangeAccents, visuallyHidden } from './style';
 
 /** How each change is shown: in its cell, and as an option in the filter. */
@@ -157,18 +159,16 @@ export const PriceCells = ({ record }: { record: QueryRecord }) => {
 	);
 };
 
-const availabilityNames: Record<string, string> = {
-	'in-stock': 'In stock',
-	'out-of-stock': 'Out of stock',
-	'pre-order': 'Pre-order',
-};
-
 /** An availability as the product list shows it, or as given if it isn't one of those. */
 const AvailabilityName = ({ availability }: { availability: string | null }) =>
 	availability === null ? (
 		<Missing />
 	) : (
-		<>{availabilityNames[availability] ?? availability}</>
+		<>
+			{isAvailability(availability)
+				? availabilityLabels[availability]
+				: availability}
+		</>
 	);
 
 /**
