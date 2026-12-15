@@ -1,6 +1,7 @@
 /* Implementation from recipes-backend */
 /* eslint @typescript-eslint/naming-convention: "off"  -- PollingAction uses a more CAPI-like convention*/
 import { getCapiKey } from '@common/capiKey';
+import { getCapiBaseUrl, getConfig } from '@common/config';
 import type { Content } from '@guardian/content-api-models/v1/content';
 import { deserializeItemResponse } from './deserialize';
 
@@ -19,10 +20,49 @@ export interface PollingResult {
 	content?: Content;
 }
 
-async function addCapiKeyParam(capiUrl: string): Promise<string> {
+const MAX_CAPI_REDIRECTS = 20;
+const REDIRECT_STATUSES = [301, 302, 303, 307, 308];
+
+async function addCapiKeyParam(capiUrl: string): Promise<URL> {
 	const url = new URL(capiUrl);
+	// The URL can come from an event payload, so only ever send the key to this stage's CAPI.
+	const capiOrigin = new URL(getCapiBaseUrl(getConfig().stage)).origin;
+	if (url.origin !== capiOrigin) {
+		throw new Error(
+			`Refusing to send CAPI key to ${url.origin}, expected ${capiOrigin}`,
+		);
+	}
 	url.searchParams.set('api-key', await getCapiKey());
-	return url.toString();
+	return url;
+}
+
+// Follow CAPI redirects manually, keeping every request on the original origin.
+async function fetchCapiFollowingSameOriginRedirects(
+	initialUrl: URL,
+): Promise<Response> {
+	const capiOrigin = initialUrl.origin;
+	let url = initialUrl;
+
+	for (let redirectCount = 0; ; redirectCount++) {
+		// Check every destination before fetch can follow it.
+		const response = await fetch(url, { redirect: 'manual' });
+		const location = response.headers.get('location');
+		if (!REDIRECT_STATUSES.includes(response.status) || location === null) {
+			return response;
+		}
+
+		const nextUrl = new URL(location, url);
+		await response.body?.cancel();
+		if (nextUrl.origin !== capiOrigin) {
+			throw new Error(
+				`Refusing CAPI redirect to ${nextUrl.origin}, expected ${capiOrigin}`,
+			);
+		}
+		if (redirectCount >= MAX_CAPI_REDIRECTS) {
+			throw new Error('Too many CAPI redirects');
+		}
+		url = nextUrl;
+	}
 }
 
 /**
@@ -32,7 +72,8 @@ async function addCapiKeyParam(capiUrl: string): Promise<string> {
  the deserialised content if it does.
  */
 export async function callCAPI(capiUrl: string): Promise<PollingResult> {
-	const response = await fetch(await addCapiKeyParam(capiUrl));
+	const url = await addCapiKeyParam(capiUrl);
+	const response = await fetchCapiFollowingSameOriginRedirects(url);
 
 	switch (response.status) {
 		case 200: {
