@@ -75,54 +75,17 @@ describe('callCAPI', () => {
 		},
 	);
 
-	it('follows same-origin redirects without automatically adding the key', async () => {
+	it('does not follow a redirect', async () => {
 		mockFetch.mockResolvedValueOnce(
 			new Response(null, {
 				status: 302,
-				headers: { location: '/new-article' },
+				headers: { location: 'https://attacker.example.com/steal' },
 			}),
 		);
 
-		await callCAPI('https://content.guardianapis.com/article');
+		const result = await callCAPI('https://content.guardianapis.com/article');
 
-		expect(mockFetch).toHaveBeenNthCalledWith(
-			2,
-			new URL('https://content.guardianapis.com/new-article'),
-			{ redirect: 'manual' },
-		);
-	});
-
-	it('rejects a cross-origin redirect before requesting it', async () => {
-		mockFetch
-			.mockResolvedValueOnce(
-				new Response(null, {
-					status: 302,
-					headers: { location: '/redirect' },
-				}),
-			)
-			.mockResolvedValueOnce(
-				new Response(null, {
-					status: 307,
-					headers: { location: 'https://attacker.example.com/steal' },
-				}),
-			);
-
-		await expect(
-			callCAPI('https://content.guardianapis.com/article'),
-		).rejects.toThrow('Refusing CAPI redirect');
-		expect(mockFetch).toHaveBeenCalledTimes(2);
-	});
-
-	it('rejects excessive redirects', async () => {
-		mockFetch.mockResolvedValue(
-			new Response(null, {
-				status: 301,
-				headers: { location: '/redirect' },
-			}),
-		);
-		await expect(
-			callCAPI('https://content.guardianapis.com/article'),
-		).rejects.toThrow('Too many CAPI redirects');
-		expect(mockFetch).toHaveBeenCalledTimes(21);
+		expect(result.action).toEqual(PollingAction.UNEXPECTED_RESPONSE);
+		expect(mockFetch).toHaveBeenCalledTimes(1);
 	});
 });

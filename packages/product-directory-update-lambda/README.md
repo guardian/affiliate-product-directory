@@ -15,7 +15,7 @@ The events from Crier are filtered by `detailType` - only those events with `ite
 
 Once an event hits the lambda it needs to be deserialized from Thrift format. If it is of `eventType` `"RETRIEVABLEUPDATE"` we must make a separate call to CAPI to receive the whole message.
 
-Retrievable CAPI URLs must use the configured stage's CAPI origin. Redirects are followed only within that origin.
+Retrievable CAPI URLs must use the configured stage's CAPI origin. Redirects are not followed, and are treated as an unexpected response.
 
 The Crier event bus is also used to perform backfill operations. These events mimic the RetrievableUpdate format in order to fetch the content from CAPI.
 
