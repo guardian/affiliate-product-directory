@@ -23,24 +23,28 @@ export abstract class PriceProvider {
 	 * Refresh prices on these products, splitting them into those that were updated and those that weren't.
 	 * If the provider is disabled, every product is returned as not updated.
 	 */
-	public async refreshPrices(products: Product[]): Promise<PriceRefreshResult> {
+	public async refreshPrices(
+		requests: PriceRequest[],
+	): Promise<PriceRefreshResult> {
 		if (!(await this.enabled)) {
 			console.log(
-				`${this.name} price provider is disabled, skipping ${products.length} products`,
+				`${this.name} price provider is disabled, skipping ${requests.length} products`,
 			);
-			return { updated: [], notUpdated: products };
+			return { updated: [], notUpdated: requests };
 		}
 
-		const updated = await this.fetchPrices(products);
+		const updated = await this.fetchPrices(requests);
 		const updatedIds = new Set(updated.map((p) => p.productMerchantUrl));
 		return {
 			updated,
-			notUpdated: products.filter((p) => !updatedIds.has(p.productMerchantUrl)),
+			notUpdated: requests.filter(
+				({ product }) => !updatedIds.has(product.productMerchantUrl),
+			),
 		};
 	}
 
 	/** Provider-specific price refresh, only called when the provider is enabled. */
-	protected abstract fetchPrices(products: Product[]): Promise<Product[]>;
+	protected abstract fetchPrices(requests: PriceRequest[]): Promise<Product[]>;
 
 	protected async withRetry<T>(operation: () => Promise<T>): Promise<T> {
 		try {
@@ -105,10 +109,19 @@ export abstract class PriceProvider {
 	}
 }
 
+/**
+ * A product to price, and the retailer URL to price it from. The product keeps its stored URL,
+ * which is the key its price is saved against.
+ */
+export interface PriceRequest {
+	product: Product;
+	retailerUrl: string;
+}
+
 /** `updated` were priced by this provider; `notUpdated` should be offered to the next one. */
 export interface PriceRefreshResult {
 	updated: Product[];
-	notUpdated: Product[];
+	notUpdated: PriceRequest[];
 }
 
 /** Fields a provider is allowed to refresh (identity fields are immutable, timestamp/author are auto-stamped). */

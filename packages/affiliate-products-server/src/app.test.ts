@@ -34,8 +34,8 @@ describe('createApp', () => {
 			mockShopifyRefreshPrices,
 			mockSkimlinksRefreshPrices,
 		].forEach((mock) =>
-			mock.mockImplementation((products) =>
-				Promise.resolve({ updated: [], notUpdated: products }),
+			mock.mockImplementation((requests) =>
+				Promise.resolve({ updated: [], notUpdated: requests }),
 			),
 		);
 	});
@@ -878,7 +878,10 @@ describe('createApp', () => {
 		expect(response.status).toBe(200);
 		expect(response.body).toEqual([pricedProduct]);
 		expect(mockAmazonRefreshPrices).toHaveBeenCalledWith(
-			previewRequest.products,
+			previewRequest.products.map((product) => ({
+				product,
+				retailerUrl: product.productMerchantUrl,
+			})),
 		);
 		expect(mockUpdateProducts).toHaveBeenCalledWith({
 			items: [pricedProduct],
@@ -911,11 +914,11 @@ describe('createApp', () => {
 				updatedAt: 1760000000000,
 				updatedBy: 'amazon',
 			};
-			mockAmazonRefreshPrices.mockImplementationOnce((products) =>
+			mockAmazonRefreshPrices.mockImplementationOnce((requests) =>
 				Promise.resolve({
 					updated: [
 						{
-							...products[0]!,
+							...requests[0]!.product,
 							price: previewedAmazon.price,
 							currency: previewedAmazon.currency,
 							updatedAt: previewedAmazon.updatedAt,
@@ -932,7 +935,10 @@ describe('createApp', () => {
 
 			expect(response.status).toBe(200);
 			expect(mockAmazonRefreshPrices).toHaveBeenCalledWith([
-				{ productMerchantUrl: amazonUrl, region: 'GB' },
+				{
+					product: { productMerchantUrl: amazonUrl, region: 'GB' },
+					retailerUrl: amazonUrl,
+				},
 			]);
 			expect(mockUpdateProducts).toHaveBeenCalledWith({
 				items: [previewedAmazon],
