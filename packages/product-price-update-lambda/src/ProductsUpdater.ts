@@ -1,6 +1,5 @@
 import type { DynamoService } from '@common/database-service';
 import type { Product } from '@common/models';
-import { getRetailerUrl } from '@common/retailer-url';
 import { AmazonPriceProvider } from '@price-update/price-providers/amazon/AmazonPriceProvider';
 import type {
 	PriceProvider,
@@ -161,7 +160,7 @@ export class ProductsUpdater {
 		return amazonHosts.has(hostname) ? 'amazon' : 'other';
 	}
 
-	/** Unwraps each product's URL once, here, so providers are given the retailer URL to price from. */
+	/** Routes each product to a partner. Providers are given the stored URL as its retailer URL. */
 	private categoriseProducts(products: Product[]): CategorisedRequests {
 		const categorised: CategorisedRequests = {
 			amazon: [],
@@ -169,9 +168,7 @@ export class ProductsUpdater {
 		};
 
 		products.forEach((product) => {
-			const retailerUrl =
-				getRetailerUrl(product.productMerchantUrl) ??
-				product.productMerchantUrl;
+			const retailerUrl = product.productMerchantUrl;
 			try {
 				if (this.shouldSkipManualPrice(product)) {
 					console.log(

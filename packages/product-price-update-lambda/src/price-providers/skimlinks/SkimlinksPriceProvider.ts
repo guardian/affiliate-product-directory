@@ -96,7 +96,7 @@ export class SkimlinksPriceProvider extends PriceProvider {
 			`https://products.skimapis.com/v1/publisher/${publisherId}/products?${params}`,
 		);
 
-		const results = await this.withRetry(async () => {
+		const { results } = await this.withRetry(async () => {
 			const response = await fetch(endpoint, {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
@@ -114,7 +114,7 @@ export class SkimlinksPriceProvider extends PriceProvider {
 			return SkimlinksProductsResponseSchema.parse(await response.json());
 		});
 
-		return results.results;
+		return results;
 	}
 
 	private updateProducts(
