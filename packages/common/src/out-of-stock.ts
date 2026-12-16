@@ -1,3 +1,4 @@
+import z from 'zod';
 import type { Product } from './models';
 
 /** A product the pricing table has as out of stock, as the tool shows it. */
@@ -5,6 +6,52 @@ export type OutOfStockProduct = Pick<
 	Product,
 	'productMerchantUrl' | 'region' | 'price' | 'currency' | 'updatedAt'
 >;
+
+/**
+ * Where the prices CSV lambda writes the stage's out of stock products, in the report
+ * bucket. Not in the stage's folder, as everything there is listed as a price report.
+ */
+export const outOfStockFileKey = (stage: string) =>
+	`out-of-stock/${stage}.json`;
+
+export const OutOfStockFileSchema = z.object({
+	products: z.array(
+		z.object({
+			productMerchantUrl: z.string(),
+			region: z.enum(['GB', 'US']),
+			price: z.number().optional(),
+			currency: z.string().optional(),
+			updatedAt: z.number().optional(),
+		}),
+	),
+	/** When the pricing table was read, in milliseconds. */
+	readAt: z.number(),
+});
+
+/**
+ * Every product in the directory that was out of stock when the pricing table was read,
+ * as the prices CSV lambda writes them each time the table changes.
+ */
+export type OutOfStockFile = z.infer<typeof OutOfStockFileSchema>;
+
+/** Whether the product is out of stock and still in the directory. */
+export const isOutOfStock = (product: Product): boolean =>
+	product.availability === 'out-of-stock' && product.removed !== 'true';
+
+/** Just the fields the tool shows of an out of stock product. */
+export const toOutOfStockProduct = ({
+	productMerchantUrl,
+	region,
+	price,
+	currency,
+	updatedAt,
+}: Product): OutOfStockProduct => ({
+	productMerchantUrl,
+	region,
+	price,
+	currency,
+	updatedAt,
+});
 
 /** Every product in the directory that's out of stock now, with the articles they're in. */
 export type OutOfStockProducts = {

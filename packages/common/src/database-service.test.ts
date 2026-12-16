@@ -179,50 +179,6 @@ describe('DynamoService', () => {
 		});
 	});
 
-	describe('getOutOfStockProducts', () => {
-		it('scans every page for the products out of stock and not removed', async () => {
-			const firstPage = [buildProduct({ availability: 'out-of-stock' })];
-			const secondPage = [buildProduct({ availability: 'out-of-stock' })];
-			const lastEvaluatedKey = {
-				productMerchantUrl: { S: 'https://example.com/product' },
-			};
-			const send = jest
-				.fn<(command: ScanCommand) => Promise<object>>()
-				.mockResolvedValueOnce({
-					Items: firstPage,
-					LastEvaluatedKey: lastEvaluatedKey,
-				})
-				.mockResolvedValueOnce({ Items: secondPage });
-			const service = new DynamoService(
-				'TEST',
-				'affiliate-product-directory-pricing-TEST',
-				'affiliate-product-directory-product-article-TEST',
-				{} as unknown as DynamoDBClient,
-				{ send } as unknown as DynamoDBDocumentClient,
-			);
-
-			await expect(service.getOutOfStockProducts()).resolves.toEqual([
-				...firstPage,
-				...secondPage,
-			]);
-			const filter = {
-				TableName: 'affiliate-product-directory-pricing-TEST',
-				FilterExpression:
-					'#availability = :outOfStock AND (attribute_not_exists(#removed) OR #removed <> :removed)',
-				ExpressionAttributeValues: {
-					':outOfStock': 'out-of-stock',
-					':removed': 'true',
-				},
-			};
-			// The filter is sent with every page, not just the first.
-			expect(send.mock.calls[0]![0].input).toMatchObject(filter);
-			expect(send.mock.calls[1]![0].input).toMatchObject({
-				...filter,
-				ExclusiveStartKey: lastEvaluatedKey,
-			});
-		});
-	});
-
 	describe('getProductsByUrl', () => {
 		const pricingTable = 'affiliate-product-directory-pricing-TEST';
 

@@ -1,58 +1,93 @@
-import type { Product } from '@common/models';
-import type { OutOfStockProducts } from '@common/out-of-stock';
-import { sortByArticleCount } from '@common/out-of-stock';
+import { GetObjectCommand, NoSuchKey, S3Client } from '@aws-sdk/client-s3';
+import type { OutOfStockFile, OutOfStockProducts } from '@common/out-of-stock';
+import {
+	outOfStockFileKey,
+	OutOfStockFileSchema,
+	sortByArticleCount,
+} from '@common/out-of-stock';
 import type { GetArticlesForProduct } from './price-reports';
-import { readArticles } from './price-reports';
+import { readArticles, reportBucket } from './price-reports';
 
-// Stock changes through the day as products are priced, but scanning the pricing table and
-// looking up every product's articles takes a while, so a read is kept for a few minutes.
-const cacheMs = 15 * 60 * 1000;
+// The file is rewritten within a minute or so of the pricing table changing, which is
+// mostly once a day. Each read also looks up every product's articles, so a read is kept
+// for a few minutes rather than repeated on every request.
+const cacheMs = 5 * 60 * 1000;
+
+/** Sent instead of the products when the prices CSV lambda hasn't written them yet. */
+export const notGenerated = 'not-generated';
 
 /**
- * Every product the pricing table has as out of stock, with the articles each is in. Kept
- * for 15 minutes. If the table can't be read, the last read is sent if there is one, or
- * undefined. If the articles can't be read, the products are sent without them and aren't
- * kept, so the articles are tried again on the next request.
+ * Reads the out of stock products the prices CSV lambda writes to S3 each time the pricing
+ * table changes. Undefined if the file isn't there yet. Throws if it can't be read.
+ */
+export const readOutOfStockFile =
+	(stage: string, s3Client = new S3Client({ region: 'eu-west-1' })) =>
+	async (): Promise<OutOfStockFile | undefined> => {
+		try {
+			const response = await s3Client.send(
+				new GetObjectCommand({
+					Bucket: reportBucket,
+					Key: outOfStockFileKey(stage),
+				}),
+			);
+			const content = await response.Body?.transformToString();
+			return OutOfStockFileSchema.parse(JSON.parse(content ?? ''));
+		} catch (error) {
+			if (error instanceof NoSuchKey) {
+				return undefined;
+			}
+			throw error;
+		}
+	};
+
+/**
+ * Every product the pricing table had as out of stock when the prices CSV lambda last read
+ * it, with the articles each is in, which are looked up here, as adding a product to an
+ * article doesn't change the pricing table. Kept for 5 minutes.
+ *
+ * `notGenerated` if the file isn't there yet. If it can't be read, the last read is sent if
+ * there is one, or undefined. If the articles can't be read, the products are sent without
+ * them and aren't kept, so the articles are tried again on the next request.
  */
 export const getOutOfStockProducts = (
-	scanOutOfStock: () => Promise<Product[]>,
+	readFile: () => Promise<OutOfStockFile | undefined>,
 	getArticlesForProduct: GetArticlesForProduct,
 	now = Date.now,
 ) => {
-	let cached: OutOfStockProducts | undefined;
+	let cached: { result: OutOfStockProducts; fetchedAt: number } | undefined;
 
-	return async (): Promise<OutOfStockProducts | undefined> => {
-		if (cached && now() - cached.readAt < cacheMs) {
-			return cached;
+	return async (): Promise<
+		OutOfStockProducts | typeof notGenerated | undefined
+	> => {
+		if (cached && now() - cached.fetchedAt < cacheMs) {
+			return cached.result;
 		}
 
 		try {
-			const readAt = now();
-			const products = (await scanOutOfStock()).map(
-				({ productMerchantUrl, region, price, currency, updatedAt }) => ({
-					productMerchantUrl,
-					region,
-					price,
-					currency,
-					updatedAt,
-				}),
-			);
+			const fetchedAt = now();
+			const file = await readFile();
+			if (!file) {
+				return notGenerated;
+			}
 			const articles = await readArticles(
-				products.map((product) => product.productMerchantUrl),
+				file.products.map((product) => product.productMerchantUrl),
 				getArticlesForProduct,
 			);
 			const result: OutOfStockProducts = {
-				products: sortByArticleCount(products, articles?.articlesByProduct),
+				products: sortByArticleCount(
+					file.products,
+					articles?.articlesByProduct,
+				),
 				...articles,
-				readAt,
+				readAt: file.readAt,
 			};
 			if (articles) {
-				cached = result;
+				cached = { result, fetchedAt };
 			}
 			return result;
 		} catch (error) {
 			console.error('Error reading out of stock products:', error);
-			return cached;
+			return cached?.result;
 		}
 	};
 };

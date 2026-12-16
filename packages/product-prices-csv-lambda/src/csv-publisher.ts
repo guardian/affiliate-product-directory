@@ -1,6 +1,7 @@
 import { getConfig } from '@common/config';
 import { DynamoService } from '@common/database-service';
 import type { PricedProduct, Product } from '@common/models';
+import { isOutOfStock, toOutOfStockProduct } from '@common/out-of-stock';
 import type { DynamoDBRecord } from 'aws-lambda';
 import { S3FileWriter } from '@prices-csv/S3FileWriter';
 
@@ -15,28 +16,40 @@ const isPublishable = (product: Product): product is PricedProduct =>
 	product.price !== undefined &&
 	product.currency !== undefined;
 
-/** Rewrites the prices CSV from the whole pricing table. */
-export async function publishPricesCsv(): Promise<void> {
+/**
+ * Rewrites the prices CSV, and the out of stock products the tool shows, from one read of
+ * the whole pricing table, started at `readAt`.
+ */
+export async function publishFromPricingTable(
+	readAt = Date.now(),
+): Promise<void> {
 	const { stage } = getConfig();
 	const products = await new DynamoService(stage).getAllProducts();
 	const publishable = products.filter(isPublishable);
+	const outOfStock = products.filter(isOutOfStock).map(toOutOfStockProduct);
 
-	await new S3FileWriter().writeProductsToS3File(publishable);
-	console.log(`Wrote ${publishable.length} product prices to the CSV`);
+	const writer = new S3FileWriter();
+	await Promise.all([
+		writer.writeProductsToS3File(publishable),
+		writer.writeOutOfStockToS3File({ products: outOfStock, readAt }),
+	]);
+	console.log(
+		`Wrote ${publishable.length} product prices to the CSV, and ${outOfStock.length} out of stock products`,
+	);
 }
 
 /**
  * Handles a batch of pricing table changes. The stream's records only say that something
- * changed, so the CSV is rebuilt from the table.
+ * changed, so the CSV and the out of stock products are rebuilt from the table.
  *
  * Lambda batches each stream shard separately, so one burst of writes, like a price run,
  * arrives as several batches, handled one after another. Once one of them has rewritten
- * the CSV, the rest are skipped if every change in them was made before that rewrite
+ * the files, the rest are skipped if every change in them was made before that rewrite
  * started reading the table.
  *
  * When that read started is kept in memory, so a new lambda instance always rewrites. That
  * costs an extra rewrite but never misses a change. It relies on the lambda running one
- * invocation at a time, so the CSV in S3 was read no earlier than the time remembered here.
+ * invocation at a time, so the files in S3 were read no earlier than the time remembered here.
  */
 export function createChangeHandler() {
 	let lastReadStartedAt: number | undefined;
@@ -54,7 +67,7 @@ export function createChangeHandler() {
 			newestChangeAt + CLOCK_MARGIN_MS < lastReadStartedAt
 		) {
 			console.log(
-				`The prices CSV already includes these ${records.length} pricing table changes, skipping. ` +
+				`The prices CSV and out of stock products already include these ${records.length} pricing table changes, skipping. ` +
 					`Newest change: ${new Date(newestChangeAt).toISOString()} (rounded down to the second). ` +
 					`Last full read of the table started: ${new Date(lastReadStartedAt).toISOString()}`,
 			);
@@ -62,10 +75,10 @@ export function createChangeHandler() {
 		}
 
 		console.log(
-			`${records.length} pricing table changes, rewriting the prices CSV`,
+			`${records.length} pricing table changes, rewriting the prices CSV and out of stock products`,
 		);
 		const readStartedAt = Date.now();
-		await publishPricesCsv();
+		await publishFromPricingTable(readStartedAt);
 		lastReadStartedAt = readStartedAt;
 	};
 }

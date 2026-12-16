@@ -1,6 +1,6 @@
 import { DynamoService } from '@common/database-service';
 import { createApp } from './app';
-import { getOutOfStockProducts } from './out-of-stock';
+import { getOutOfStockProducts, readOutOfStockFile } from './out-of-stock';
 import {
 	articlesForProduct,
 	getPriceReport,
@@ -47,7 +47,7 @@ createApp({
 	getReport: getPriceReport(articlesForProduct(dynamoService, stage)),
 	listReports: listPriceReports(),
 	getOutOfStock: getOutOfStockProducts(
-		() => dynamoService.getOutOfStockProducts(),
+		readOutOfStockFile(stage),
 		articlesForProduct(dynamoService, stage),
 	),
 }).listen(port, () => {

@@ -9,7 +9,8 @@ import type { PriceReport, QueryRecord } from '@common/price-report';
 import { QueryRecordSchema, reportKeyDate } from '@common/price-report';
 import { getComposerBaseUrl } from './capi';
 
-const bucket = 'affiliate-price-report-bucket';
+/** The price reports, and the out of stock products the prices CSV lambda writes. */
+export const reportBucket = 'affiliate-price-report-bucket';
 const cacheMs = 60 * 60 * 1000;
 
 // How many products' articles are queried at once, so a long report doesn't send them all together.
@@ -95,7 +96,7 @@ export const getPriceReport = (
 
 		try {
 			const response = await s3Client.send(
-				new GetObjectCommand({ Bucket: bucket, Key: key }),
+				new GetObjectCommand({ Bucket: reportBucket, Key: key }),
 			);
 			const content = await response.Body?.transformToString();
 			if (!content) {
@@ -148,7 +149,7 @@ const sortDate = (file: PriceReportFile) =>
  */
 export const listPriceReports = (
 	s3Client = new S3Client({ region: 'eu-west-1' }),
-	bucketName = bucket,
+	bucketName = reportBucket,
 	now = Date.now,
 ) => {
 	let cached: { keys: Set<PriceReportFile>; readAt: number } | undefined;

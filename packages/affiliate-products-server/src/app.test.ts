@@ -270,6 +270,15 @@ describe('createApp', () => {
 			expect(response.body).toEqual(outOfStock);
 		});
 
+		it("is not found when they haven't been written yet", async () => {
+			const response = await request(
+				outOfStockApp(() => Promise.resolve('not-generated')),
+			).get('/api/out-of-stock');
+
+			expect(response.status).toBe(404);
+			expect(response.body).toEqual({ error: 'not-generated' });
+		});
+
 		it("is an error when they can't be read", async () => {
 			const response = await request(
 				outOfStockApp(() => Promise.resolve(undefined)),

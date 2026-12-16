@@ -28,3 +28,6 @@ export const getCapiBaseUrl = (stage: string) =>
 		: 'https://content.code.dev-guardianapis.com';
 
 export const getBucketName = () => getEnvOrThrow('BUCKET');
+
+/** The bucket the price reports are in, which the prices CSV lambda also writes to. */
+export const getReportBucketName = () => getEnvOrThrow('REPORT_BUCKET');

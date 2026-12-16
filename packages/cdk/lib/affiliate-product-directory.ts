@@ -65,6 +65,7 @@ export class AffiliateProductDirectory extends GuStack {
 			metricPutPolicy,
 			s3PutPolicy,
 			reportS3PutPolicy,
+			outOfStockS3PutPolicy,
 			reportS3GetPolicy,
 		} = createPolicies(this, {
 			stage,
@@ -88,12 +89,13 @@ export class AffiliateProductDirectory extends GuStack {
 		attachPoliciesToLambda(pricesCsvLambda, [
 			productPricingDynamoDBReadPolicy,
 			s3PutPolicy,
+			outOfStockS3PutPolicy,
 		]);
 
-		// Collects up to a minute's changes to the pricing table, then rewrites the CSV. Each
-		// stream shard is batched separately, so a burst of writes arrives as several batches;
-		// csv-publisher.ts skips those an earlier rewrite already covered, which relies on the
-		// minute's wait. Adding the event source also lets the lambda read the table's stream.
+		// Collects up to a minute's changes to the pricing table, then rewrites the CSV and the
+		// out of stock products. Each stream shard is batched separately, so a burst of writes
+		// arrives as several batches; csv-publisher.ts skips those an earlier rewrite already
+		// covered, which relies on the minute's wait. Adding the event source also lets the lambda read the table's stream.
 		pricesCsvLambda.addEventSource(
 			new DynamoEventSource(productPricingTable, {
 				// A new or updated mapping can take minutes to start polling, and LATEST would

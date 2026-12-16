@@ -22,6 +22,7 @@ import {
 	handleOverrideRequest,
 } from './manual-override/manualOverrideHandlers';
 import type { GetOutOfStockProducts } from './out-of-stock';
+import { notGenerated } from './out-of-stock';
 import { handlePreviewRequest } from './preview/previewRequestHandler';
 import type { GetPriceReport, ListPriceReports } from './price-reports';
 import {
@@ -376,9 +377,14 @@ export function createApp({
 		}
 	});
 
-	// Every product in the directory that's out of stock now, with the articles each is in.
+	// Every product in the directory that's out of stock, as of the pricing table's last
+	// change, with the articles each is in.
 	app.get('/api/out-of-stock', async (_req, res) => {
 		const outOfStock = await getOutOfStock();
+		if (outOfStock === notGenerated) {
+			// Until the prices CSV lambda first runs after a deploy, or a stage's file is lost.
+			return res.status(404).json({ error: notGenerated });
+		}
 		if (!outOfStock) {
 			return res
 				.status(500)

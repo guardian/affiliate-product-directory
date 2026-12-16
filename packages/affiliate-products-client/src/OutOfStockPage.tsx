@@ -124,6 +124,13 @@ export const OutOfStockPage = () => {
 					Loading out of stock products…
 				</PageMessage>
 			)}
+			{state.status === 'not-generated' && (
+				<PageMessage level="information" onRetry={retry}>
+					The out of stock products haven’t been worked out yet. They’re updated
+					whenever a price changes, and at the latest after the daily price
+					update around midday.
+				</PageMessage>
+			)}
 			{state.status === 'error' && (
 				<PageMessage level="error" onRetry={retry}>
 					The out of stock products couldn’t be loaded. Please try again later.

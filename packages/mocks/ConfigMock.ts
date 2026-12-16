@@ -16,6 +16,7 @@ jest.unstable_mockModule('@common/config', () => {
 	return {
 		getConfig: mockGetConfig,
 		getBucketName: jest.fn(),
+		getReportBucketName: jest.fn(() => 'test-report-bucket'),
 	};
 });
 

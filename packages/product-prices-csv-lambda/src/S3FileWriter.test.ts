@@ -75,3 +75,40 @@ https://argos.co.uk/product/2,£,24.5`,
 		).rejects.toThrow('S3 is unavailable');
 	});
 });
+
+describe('writeOutOfStockToS3File', () => {
+	const s3Send = jest.fn<(command: PutObjectCommand) => Promise<unknown>>();
+
+	beforeEach(() => {
+		s3Send.mockReset();
+		s3Send.mockResolvedValue({});
+	});
+
+	it("writes the products as JSON to the report bucket, outside the stage's reports", async () => {
+		const file = {
+			products: [
+				{
+					productMerchantUrl: 'https://argos.co.uk/product/2',
+					region: 'GB' as const,
+					price: 24.5,
+					currency: 'GBP',
+					updatedAt: 1760000000000,
+				},
+			],
+			readAt: 1765000000000,
+		};
+
+		await new S3FileWriter({
+			send: s3Send,
+		} as unknown as S3Client).writeOutOfStockToS3File(file);
+
+		expect(s3Send).toHaveBeenCalledTimes(1);
+		const input = s3Send.mock.calls[0]?.[0].input;
+		expect(input).toMatchObject({
+			Bucket: 'test-report-bucket',
+			Key: 'out-of-stock/TEST.json',
+			ContentType: 'application/json',
+		});
+		expect(JSON.parse(input?.Body as string)).toEqual(file);
+	});
+});

@@ -3,6 +3,8 @@ import type { OutOfStockProducts } from '@common/out-of-stock';
 export type OutOfStockState =
 	| { status: 'loading' }
 	| { status: 'loaded'; outOfStock: OutOfStockProducts }
+	// Until the pricing table first changes after a deploy.
+	| { status: 'not-generated' }
 	| { status: 'error' };
 
 /** Every product in the directory that's out of stock now, with the articles each is in. */
@@ -11,6 +13,9 @@ export const fetchOutOfStock = async (
 ): Promise<OutOfStockState> => {
 	try {
 		const response = await fetch('/api/out-of-stock', { signal });
+		if (response.status === 404) {
+			return { status: 'not-generated' };
+		}
 		if (!response.ok) {
 			return { status: 'error' };
 		}
