@@ -8,17 +8,16 @@ import { S3Service } from '@common/s3-service';
 import type { GetArticlesForProduct } from './price-reports';
 import { readArticles, reportBucket } from './price-reports';
 
-// The file is rewritten within a minute or so of the pricing table changing, which is
-// mostly once a day. Each read also looks up every product's articles, so a read is kept
-// for a few minutes rather than repeated on every request.
+// The file is rewritten once a day, but each read also looks up every product's articles,
+// which change whenever an article is saved, so a read is only kept for a few minutes.
 const cacheMs = 5 * 60 * 1000;
 
-/** Sent instead of the products when the prices CSV lambda hasn't written them yet. */
+/** Sent instead of the products when the price report lambda hasn't written them yet. */
 export const notGenerated = 'not-generated';
 
 /**
- * Reads the out of stock products the prices CSV lambda writes to S3 each time the pricing
- * table changes. Undefined if the file isn't there yet. Throws if it can't be read.
+ * Reads the out of stock products the price report lambda writes to S3 each day, after the
+ * price update. Undefined if the file isn't there yet. Throws if it can't be read.
  */
 export const readOutOfStockFile =
 	(stage: string, s3 = new S3Service()) =>
@@ -33,7 +32,7 @@ export const readOutOfStockFile =
 	};
 
 /**
- * Every product the pricing table had as out of stock when the prices CSV lambda last read
+ * Every product the pricing table had as out of stock when the price report lambda last read
  * it, with the articles each is in, which are looked up here, as adding a product to an
  * article doesn't change the pricing table. Kept for 5 minutes.
  *

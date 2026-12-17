@@ -30,12 +30,6 @@ const optionsStyles = css`
 	margin-bottom: ${semanticSpacing.stackMd};
 `;
 
-const time = (timestamp: number) =>
-	new Date(timestamp).toLocaleTimeString('en-GB', {
-		hour: '2-digit',
-		minute: '2-digit',
-	});
-
 /**
  * The out of stock products in Stand's table, a row for each, with the articles each is in
  * listed under it, as in a price report.
@@ -99,8 +93,8 @@ const OutOfStockTable = ({
 );
 
 /**
- * Every product in the directory that's out of stock now, as the pricing table has it,
- * rather than as of a day's report. Just those in articles, unless asked for the rest.
+ * Every product in the directory that's out of stock, as the pricing table had it after
+ * the day's price update, rather than the day's changes as a report has them. Just those in articles, unless asked for the rest.
  */
 export const OutOfStockPage = () => {
 	const [state, setState] = useState<OutOfStockState>({ status: 'loading' });
@@ -126,9 +120,8 @@ export const OutOfStockPage = () => {
 			)}
 			{state.status === 'not-generated' && (
 				<PageMessage level="information" onRetry={retry}>
-					The out of stock products haven’t been worked out yet. They’re updated
-					whenever a price changes, and at the latest after the daily price
-					update around midday.
+					The out of stock products haven’t been worked out yet. They’re worked
+					out each day after the daily price update, in the early afternoon.
 				</PageMessage>
 			)}
 			{state.status === 'error' && (
@@ -176,12 +169,10 @@ const OutOfStockContent = ({
 	return (
 		<>
 			<p css={pageDescriptionStyles}>
-				Every product in the directory that’s out of stock now, as of{' '}
-				<time
-					dateTime={new Date(readAt).toISOString()}
-					title={formatDateTime(readAt)}
-				>
-					{time(readAt)}
+				Every product in the directory that was out of stock after the daily
+				price update, on{' '}
+				<time dateTime={new Date(readAt).toISOString()}>
+					{formatDateTime(readAt)}
 				</time>
 				: {countOf(products.length, 'product')}
 				{articlesByProduct &&

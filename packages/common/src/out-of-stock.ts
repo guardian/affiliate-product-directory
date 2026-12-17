@@ -8,7 +8,7 @@ export type OutOfStockProduct = Pick<
 >;
 
 /**
- * Where the prices CSV lambda writes the stage's out of stock products, in the report
+ * Where the price report lambda writes the stage's out of stock products, in the report
  * bucket. Not in the stage's folder, as everything there is listed as a price report.
  */
 export const outOfStockFileKey = (stage: string) =>
@@ -30,7 +30,7 @@ export const OutOfStockFileSchema = z.object({
 
 /**
  * Every product in the directory that was out of stock when the pricing table was read,
- * as the prices CSV lambda writes them each time the table changes.
+ * as the price report lambda writes them each day after the price update.
  */
 export type OutOfStockFile = z.infer<typeof OutOfStockFileSchema>;
 

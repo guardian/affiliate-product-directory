@@ -67,10 +67,7 @@ export function createPriceUpdateLambda(
 	});
 }
 
-/**
- * Rewrites the prices CSV, and the out of stock products the tool shows, from the whole
- * pricing table whenever the table changes.
- */
+/** Rewrites the prices CSV from the whole pricing table whenever the table changes. */
 export function createPricesCsvLambda(
 	scope: GuStack,
 	{
@@ -79,7 +76,6 @@ export function createPricesCsvLambda(
 		snsTopic,
 		alarmActionsEnabled,
 		bucketName,
-		reportBucketName,
 	}: CreateLambdasProps,
 ): GuLambdaFunction {
 	return new GuLambdaFunction(scope, 'ProductPricesCsvLambda', {
@@ -88,7 +84,6 @@ export function createPricesCsvLambda(
 		handler: 'index.eventHandler',
 		environment: {
 			BUCKET: bucketName,
-			REPORT_BUCKET: reportBucketName,
 		},
 		timeout: Duration.seconds(60),
 		// One rewrite at a time, so a rewrite from an older read of the table can't
@@ -100,7 +95,7 @@ export function createPricesCsvLambda(
 		errorPercentageMonitoring: {
 			toleratedErrorPercentage: 1, // alarm on essentially any error
 			alarmName: `${appName}-product-prices-csv-lambda-${stage}-alarm`,
-			alarmDescription: `Something went wrong writing the prices CSV or out of stock products in the ${appName} product-prices-csv-lambda ${stage}. Check the logs`,
+			alarmDescription: `Something went wrong writing the prices CSV in the ${appName} product-prices-csv-lambda ${stage}. Check the logs`,
 			snsTopicName: snsTopic.topicName,
 			actionsEnabled: alarmActionsEnabled,
 		},
@@ -156,6 +151,8 @@ export function createPriceReportLambda(
 		environment: {
 			BUCKET: reportBucketName,
 		},
+		// The BigQuery query and the scan of the whole pricing table, which run together.
+		timeout: Duration.minutes(5),
 		architecture: Architecture.ARM_64,
 		monitoringConfiguration: {
 			toleratedErrorPercentage: 1, // alarm on essentially any error
@@ -168,7 +165,7 @@ export function createPriceReportLambda(
 		// Used for defining cron job execution
 		rules: [
 			{
-				// 	// UTC time, one hour after price update cron
+				// UTC time, one hour after the price update cron, so the stock is the day's
 				schedule: Schedule.cron({ hour: '13', minute: '0' }),
 				description: `${appName} price report lambda cron`,
 				input: undefined,

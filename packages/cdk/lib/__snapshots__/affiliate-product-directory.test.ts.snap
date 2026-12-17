@@ -22,7 +22,6 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
       "GuAllowPolicy",
       "GuPutS3ObjectsPolicy",
       "GuPutS3ObjectsPolicy",
-      "GuPutS3ObjectsPolicy",
       "GuGetS3ObjectsPolicy",
       "GuAllowPolicy",
       "GuParameter",
@@ -4221,7 +4220,7 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
             "Value": "TEST",
           },
         ],
-        "Timeout": 30,
+        "Timeout": 300,
       },
       "Type": "AWS::Lambda::Function",
     },
@@ -4807,7 +4806,6 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
           "Variables": {
             "APP": "product-prices-csv-lambda",
             "BUCKET": "aws-frontend-store",
-            "REPORT_BUCKET": "affiliate-price-report-bucket",
             "STACK": "frontend",
             "STAGE": "TEST",
           },
@@ -4914,7 +4912,7 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
             ],
           },
         ],
-        "AlarmDescription": "Something went wrong writing the prices CSV or out of stock products in the affiliate-product-directory product-prices-csv-lambda TEST. Check the logs",
+        "AlarmDescription": "Something went wrong writing the prices CSV in the affiliate-product-directory product-prices-csv-lambda TEST. Check the logs",
         "AlarmName": "affiliate-product-directory-product-prices-csv-lambda-TEST-alarm",
         "ComparisonOperator": "GreaterThanThreshold",
         "EvaluationPeriods": 1,
@@ -5229,6 +5227,9 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
             "Ref": "ProductDirectoryUpdateLambdaServiceRoleB5BDC4A1",
           },
           {
+            "Ref": "pricereportlambda8520907B",
+          },
+          {
             "Ref": "AffiliateProductsToolServiceRole931B917D",
           },
         ],
@@ -5342,27 +5343,6 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
           "Version": "2012-10-17",
         },
         "PolicyName": "PutS3FrontendStoreBucketObjectsPolicy1E39DF83",
-        "Roles": [
-          {
-            "Ref": "ProductPricesCsvLambdaServiceRole1DF7A75D",
-          },
-        ],
-      },
-      "Type": "AWS::IAM::Policy",
-    },
-    "PutS3OutOfStockObjectPolicy3FB5B98A": {
-      "Properties": {
-        "PolicyDocument": {
-          "Statement": [
-            {
-              "Action": "s3:PutObject",
-              "Effect": "Allow",
-              "Resource": "arn:aws:s3:::affiliate-price-report-bucket/out-of-stock/TEST.json",
-            },
-          ],
-          "Version": "2012-10-17",
-        },
-        "PolicyName": "PutS3OutOfStockObjectPolicy3FB5B98A",
         "Roles": [
           {
             "Ref": "ProductPricesCsvLambdaServiceRole1DF7A75D",

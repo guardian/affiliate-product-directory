@@ -6,7 +6,7 @@ import type { S3ObjectSummary } from '@common/s3-service';
 import { S3Service } from '@common/s3-service';
 import { getComposerBaseUrl } from './capi';
 
-/** The price reports, and the out of stock products the prices CSV lambda writes. */
+/** The price reports, and the out of stock products, both written by the price report lambda. */
 export const reportBucket = 'affiliate-price-report-bucket';
 const cacheMs = 60 * 60 * 1000;
 

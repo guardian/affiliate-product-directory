@@ -85,17 +85,6 @@ export function createPolicies(
 		},
 	);
 
-	// Just the stage's out of stock products, which the prices CSV lambda writes alongside
-	// the CSV. The key is outOfStockFileKey's, in common/src/out-of-stock.ts.
-	const outOfStockS3PutPolicy = new GuPutS3ObjectsPolicy(
-		scope,
-		'PutS3OutOfStockObjectPolicy',
-		{
-			bucketName: reportBucketName,
-			paths: [`out-of-stock/${stage}.json`],
-		},
-	);
-
 	const reportS3GetPolicy = new GuGetS3ObjectsPolicy(
 		scope,
 		'GetS3ReportBucketObjectsPolicy',
@@ -117,7 +106,6 @@ export function createPolicies(
 		parameterStoreReadPolicy,
 		s3PutPolicy,
 		reportS3PutPolicy,
-		outOfStockS3PutPolicy,
 		reportS3GetPolicy,
 		metricPutPolicy,
 	};

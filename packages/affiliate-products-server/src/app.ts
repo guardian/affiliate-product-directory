@@ -377,12 +377,12 @@ export function createApp({
 		}
 	});
 
-	// Every product in the directory that's out of stock, as of the pricing table's last
-	// change, with the articles each is in.
+	// Every product in the directory that's out of stock, as of the day's price update, with
+	// the articles each is in.
 	app.get('/api/out-of-stock', async (_req, res) => {
 		const outOfStock = await getOutOfStock();
 		if (outOfStock === notGenerated) {
-			// Until the prices CSV lambda first runs after a deploy, or a stage's file is lost.
+			// Until the price report lambda first runs after a deploy, or a stage's file is lost.
 			return res.status(404).json({ error: notGenerated });
 		}
 		if (!outOfStock) {
