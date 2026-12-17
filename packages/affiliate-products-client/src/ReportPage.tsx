@@ -1,4 +1,5 @@
-import type { QueryRecord } from '@common/price-report';
+import type { PriceReport } from '@common/price-report';
+import { affectedArticles, reportKeyDate } from '@common/price-report';
 import { css } from '@emotion/react';
 import {
 	semanticColors,
@@ -7,7 +8,6 @@ import {
 } from '@guardian/stand';
 import { Button } from '@guardian/stand/Button';
 import { InlineMessage } from '@guardian/stand/InlineMessage';
-import { Link } from '@guardian/stand/Link';
 import {
 	Table,
 	TableBody,
@@ -16,27 +16,31 @@ import {
 	TableHeader,
 	TableRow,
 } from '@guardian/stand/Table';
+import { Tabs } from '@guardian/stand/Tabs';
 import { convertTypographyToEmotionStringStyle } from '@guardian/stand/utils';
 import { useEffect, useState } from 'react';
 import { fetchReport, fetchReports } from './api/reports';
 import type { ReportsState } from './api/reports';
+import {
+	countOf,
+	ReportArticleGroups,
+	ReportProductTable,
+} from './ReportTables';
 
 const pageStyles = css`
 	padding: ${semanticSpacing.stackLg} ${semanticSpacing.stackMd};
 `;
 
 /**
- * Extract date from report key in format "STAGE/price-report-DD-MM-YYYY.json"
- * and format it as a readable date string
+ * The date in a report's key, such as "STAGE/price-report-DD-MM-YYYY.json", as a readable
+ * date, or the key if it hasn't one.
  */
 const extractDateFromReportKey = (key: string): string => {
-	const match = key.match(/price-report-(\d{2})-(\d{2})-(\d{4})\.json/);
-	if (!match) {
+	const date = reportKeyDate(key);
+	if (!date) {
 		return key;
 	}
-	const [, day, month, year] = match;
-	const date = new Date(`${year}-${month}-${day}`);
-	return date.toLocaleDateString('en-GB', {
+	return new Date(date).toLocaleDateString('en-GB', {
 		year: 'numeric',
 		month: 'long',
 		day: 'numeric',
@@ -67,29 +71,13 @@ const tableContainerStyles = css`
 	margin-bottom: ${semanticSpacing.stackLg};
 `;
 
-const recordTableStyles = css`
-	width: 100%;
-	min-width: 56rem;
-`;
-
-const numberColumnStyles = css`
-	text-align: right;
-	font-variant-numeric: tabular-nums;
-	white-space: nowrap;
-`;
-
-const productLinkStyles = css`
-	overflow-wrap: anywhere;
-	color: ${semanticColors.text.link};
-	text-decoration: none;
-
-	&:hover {
-		text-decoration: underline;
-	}
-`;
-
 const backButtonStyles = css`
 	margin-bottom: ${semanticSpacing.stackMd};
+`;
+
+const tabPanelStyles = css`
+	padding-top: ${semanticSpacing.stackMd};
+	padding-bottom: ${semanticSpacing.stackLg};
 `;
 
 type ReportsListProps = {
@@ -128,13 +116,41 @@ const ReportsList = ({ reports, onSelectReport }: ReportsListProps) => (
 	</>
 );
 
+const ArticlesPanel = ({ report }: { report: PriceReport }) => {
+	if (!report.articlesByProduct) {
+		return (
+			<div css={messageStyles}>
+				<InlineMessage level="error">
+					The articles couldn’t be loaded. Please try again later.
+				</InlineMessage>
+			</div>
+		);
+	}
+	const articles = affectedArticles(report);
+	if (articles.length === 0) {
+		return (
+			<div css={messageStyles}>
+				<InlineMessage level="information">
+					None of this report’s products are in an article.
+				</InlineMessage>
+			</div>
+		);
+	}
+	return (
+		<ReportArticleGroups
+			articles={articles}
+			composerUrls={report.composerUrls}
+		/>
+	);
+};
+
 type ReportDetailsProps = {
 	reportKey: string;
-	records: QueryRecord[];
+	report: PriceReport;
 	onBack: () => void;
 };
 
-const ReportDetails = ({ reportKey, records, onBack }: ReportDetailsProps) => (
+const ReportDetails = ({ reportKey, report, onBack }: ReportDetailsProps) => (
 	<>
 		<Button
 			css={backButtonStyles}
@@ -146,67 +162,28 @@ const ReportDetails = ({ reportKey, records, onBack }: ReportDetailsProps) => (
 		</Button>
 		<p css={descriptionStyles}>
 			Report: <strong>{extractDateFromReportKey(reportKey)}</strong> (
-			{records.length} records)
+			{countOf(report.records.length, 'record')}
+			{report.articlesByProduct &&
+				`, ${countOf(affectedArticles(report).length, 'article')}`}
+			)
 		</p>
-		<div css={tableContainerStyles}>
-			<Table
-				aria-label="Product price and availability changes"
-				css={recordTableStyles}
-				columns={{ sm: '1fr repeat(5, minmax(auto, 10rem))' }}
-			>
-				<TableHeader>
-					<TableColumnHeader isRowHeader>Product</TableColumnHeader>
-					<TableColumnHeader cssOverrides={numberColumnStyles}>
-						Previous price
-					</TableColumnHeader>
-					<TableColumnHeader cssOverrides={numberColumnStyles}>
-						Current price
-					</TableColumnHeader>
-					<TableColumnHeader cssOverrides={numberColumnStyles}>
-						Previous availability
-					</TableColumnHeader>
-					<TableColumnHeader cssOverrides={numberColumnStyles}>
-						Current availability
-					</TableColumnHeader>
-					<TableColumnHeader cssOverrides={numberColumnStyles}>
-						Sync date
-					</TableColumnHeader>
-				</TableHeader>
-				<TableBody>
-					{records.map((item, index) => (
-						<TableRow key={`${reportKey}-${index}`}>
-							<TableCell>
-								<Link
-									css={productLinkStyles}
-									href={item.productMerchantUrl}
-									target="_blank"
-									rel="noreferrer"
-								>
-									{item.productMerchantUrl}
-								</Link>
-							</TableCell>
-							<TableCell cssOverrides={numberColumnStyles}>
-								{item.previous_price}
-							</TableCell>
-							<TableCell cssOverrides={numberColumnStyles}>
-								{item.current_price}
-							</TableCell>
-							<TableCell cssOverrides={numberColumnStyles}>
-								{item.previous_availability}
-							</TableCell>
-							<TableCell cssOverrides={numberColumnStyles}>
-								{item.current_availability}
-							</TableCell>
-							<TableCell cssOverrides={numberColumnStyles}>
-								{typeof item.syncDate === 'string'
-									? new Date(item.syncDate).toLocaleString()
-									: new Date(item.syncDate).toLocaleString()}
-							</TableCell>
-						</TableRow>
-					))}
-				</TableBody>
-			</Table>
-		</div>
+		<Tabs>
+			<Tabs.TabList aria-label="Report view">
+				<Tabs.Tab id="products">Products</Tabs.Tab>
+				<Tabs.Tab id="articles">Articles</Tabs.Tab>
+			</Tabs.TabList>
+			<Tabs.TabPanels>
+				<Tabs.TabPanel id="products" cssOverrides={tabPanelStyles}>
+					<ReportProductTable
+						records={report.records}
+						articlesByProduct={report.articlesByProduct}
+					/>
+				</Tabs.TabPanel>
+				<Tabs.TabPanel id="articles" cssOverrides={tabPanelStyles}>
+					<ArticlesPanel report={report} />
+				</Tabs.TabPanel>
+			</Tabs.TabPanels>
+		</Tabs>
 	</>
 );
 
@@ -218,7 +195,7 @@ export const ReportPage = () => {
 		string | undefined
 	>();
 	const [selectedReportData, setSelectedReportData] = useState<
-		QueryRecord[] | undefined
+		PriceReport | undefined
 	>();
 	const [loadingReport, setLoadingReport] = useState(false);
 
@@ -233,7 +210,7 @@ export const ReportPage = () => {
 		setSelectedReportKey(key);
 		const report = await fetchReport(key, new AbortController().signal);
 		if (report) {
-			setSelectedReportData(report.records);
+			setSelectedReportData(report);
 		}
 		setLoadingReport(false);
 	};
@@ -252,7 +229,7 @@ export const ReportPage = () => {
 			{selectedReportKey && selectedReportData ? (
 				<ReportDetails
 					reportKey={selectedReportKey}
-					records={selectedReportData}
+					report={selectedReportData}
 					onBack={handleBackToList}
 				/>
 			) : (

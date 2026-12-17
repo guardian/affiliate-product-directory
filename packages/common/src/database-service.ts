@@ -17,6 +17,7 @@ import { dynamoConfig } from '@directory-update/aws-config';
 import { chunk } from '@common/chunk';
 import type { Product } from '@common/models';
 import {
+	type ArticleProduct,
 	type ExtractedDirectoryProduct,
 	getArticleProductFromDynamoRecord,
 } from './models';
@@ -294,6 +295,15 @@ export class DynamoService {
 	}
 
 	async getArticlesForProduct(productMerchantUrl: string): Promise<string[]> {
+		const articles =
+			await this.getArticleProductsForProduct(productMerchantUrl);
+		return articles.map((article) => article.articleUrl);
+	}
+
+	/** The articles a product is in, with their Composer IDs, leaving out any it was removed from. */
+	async getArticleProductsForProduct(
+		productMerchantUrl: string,
+	): Promise<ArticleProduct[]> {
 		const req = new QueryCommand({
 			TableName: this.articleTableName,
 			KeyConditionExpression: 'productMerchantUrl = :productMerchantUrl',
@@ -303,14 +313,9 @@ export class DynamoService {
 		});
 
 		const response = await this.client.send(req);
-		if (response.Items && response.Items.length > 0) {
-			const articles = response.Items.map(getArticleProductFromDynamoRecord);
-			return articles
-				.filter((article) => !article.removed)
-				.map((article) => article.articleUrl);
-		} else {
-			return [];
-		}
+		return (response.Items ?? [])
+			.map(getArticleProductFromDynamoRecord)
+			.filter((article) => !article.removed);
 	}
 
 	async markPricingProductAsRemoved(productMerchantUrl: string): Promise<void> {
