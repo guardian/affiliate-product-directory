@@ -81,6 +81,7 @@ async function processRecord({
 						break;
 					}
 					case 'content': {
+						console.log('received kind content');
 						return await handleContentUpdate({
 							content: evt.payload.content,
 							dynamoService,
