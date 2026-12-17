@@ -21,6 +21,8 @@ import {
 	handleOverrideDeleteRequest,
 	handleOverrideRequest,
 } from './manual-override/manualOverrideHandlers';
+import type { GetOutOfStockProducts } from './out-of-stock';
+import { notGenerated } from './out-of-stock';
 import { handlePreviewRequest } from './preview/previewRequestHandler';
 import type { GetPriceReport, ListPriceReports } from './price-reports';
 import {
@@ -142,6 +144,7 @@ export function createApp({
 	readSkimlinksDomains,
 	getReport,
 	listReports,
+	getOutOfStock,
 }: {
 	clientDir: string;
 	auth: Auth;
@@ -153,6 +156,8 @@ export function createApp({
 	readSkimlinksDomains: ReadSkimlinksDomains; /** Function to get a price report by key */
 	getReport: GetPriceReport;
 	listReports: ListPriceReports;
+	/** Every product that's out of stock now, with the articles each is in. */
+	getOutOfStock: GetOutOfStockProducts;
 }) {
 	const productsUpdater = new ProductsUpdater(dynamoService);
 
@@ -370,6 +375,22 @@ export function createApp({
 			console.error('Error getting price report:', error);
 			return res.status(500).json({ error: 'Failed to get price report' });
 		}
+	});
+
+	// Every product in the directory that's out of stock, as of the day's price update, with
+	// the articles each is in.
+	app.get('/api/out-of-stock', async (_req, res) => {
+		const outOfStock = await getOutOfStock();
+		if (outOfStock === notGenerated) {
+			// Until the price report lambda first runs after a deploy, or a stage's file is lost.
+			return res.status(404).json({ error: notGenerated });
+		}
+		if (!outOfStock) {
+			return res
+				.status(500)
+				.json({ error: 'Failed to read the out of stock products' });
+		}
+		return res.json(outOfStock);
 	});
 
 	// Unknown API paths shouldn't fall through to the SPA's index.html.

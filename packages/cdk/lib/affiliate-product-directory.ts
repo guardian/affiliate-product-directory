@@ -117,7 +117,10 @@ export class AffiliateProductDirectory extends GuStack {
 			metricPutPolicy,
 		]);
 
+		// The out of stock products are read from the pricing table, and written to the
+		// report bucket with the day's report.
 		attachPoliciesToLambda(priceReportLambda, [
+			productPricingDynamoDBReadPolicy,
 			parameterStoreReadPolicy,
 			metricPutPolicy,
 			reportS3PutPolicy,
