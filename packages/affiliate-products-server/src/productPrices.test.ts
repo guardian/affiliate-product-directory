@@ -18,6 +18,8 @@ const pricedItem: Product = {
 	updatedBy: 'skimlinks',
 };
 
+const wrappedProductUrl = `https://go.skimresources.com/?id=114047X1781228&url=${encodeURIComponent(pricedItem.productMerchantUrl)}&sref=https://www.theguardian.com/thefilter/an-article`;
+
 describe('createProductPrices', () => {
 	const getProductsByUrl = jest.fn<(urls: string[]) => Promise<Product[]>>();
 
@@ -41,7 +43,15 @@ describe('createProductPrices', () => {
 		]);
 	});
 
-	it("returns each product's price by its URL, without the item's other fields", async () => {
+	it('extracts retail URL from skimlinks and looks it up', async () => {
+		await createProductPrices(getProductsByUrl)([wrappedProductUrl]);
+
+		expect(getProductsByUrl).toHaveBeenCalledWith([
+			pricedItem.productMerchantUrl,
+		]);
+	});
+
+	it("returns each product's price by its URL", async () => {
 		const prices = await createProductPrices(getProductsByUrl)([
 			'https://shop.example/a',
 		]);
@@ -79,7 +89,6 @@ describe('createProductPrices', () => {
 			productMerchantUrl: 'https://shop.example/b',
 			removed: 'true',
 		};
-		// As the directory adds a product, before any provider has priced it.
 		const unpriced: Product = {
 			productMerchantUrl: 'https://shop.example/c',
 			region: 'US',
@@ -225,6 +234,46 @@ describe('attachProductPrices', () => {
 		]);
 	});
 
+	it('extracts retail URL from skimlinks and looks up prices', async () => {
+		const wrappedPage: ArticlesPage = {
+			...page,
+			articles: page.articles.map((article) => ({
+				...article,
+				products: [
+					{ links: [{ url: wrappedProductUrl, label: 'Buy at Shop' }] },
+				],
+			})),
+		};
+		const getProductsByUrl = jest
+			.fn<(urls: string[]) => Promise<Product[]>>()
+			.mockImplementation((urls) =>
+				Promise.resolve(
+					[pricedItem].filter((product) =>
+						urls.includes(product.productMerchantUrl),
+					),
+				),
+			);
+		const directoryPrices = await createProductPrices(getProductsByUrl)(
+			productUrls(wrappedPage),
+		);
+
+		const result = attachProductPrices(wrappedPage, directoryPrices);
+
+		const expectedLink = {
+			url: wrappedProductUrl,
+			label: 'Buy at Shop',
+			...prices.get(pricedItem.productMerchantUrl),
+		};
+		expect(getProductsByUrl).toHaveBeenCalledWith([
+			pricedItem.productMerchantUrl,
+		]);
+		expect(result.articles[0]?.products[0]?.links[0]).toEqual(expectedLink);
+		expect(wrappedPage.articles[0]?.products[0]?.links[0]).toEqual({
+			url: wrappedProductUrl,
+			label: 'Buy at Shop',
+		});
+	});
+
 	it('leaves the rest of the page as it was', () => {
 		const { articles, ...paging } = attachProductPrices(page, prices);
 
@@ -236,7 +285,6 @@ describe('attachProductPrices', () => {
 	});
 
 	it('returns a page the client accepts', () => {
-		// As the client receives it, once sent as JSON.
 		const sent: unknown = JSON.parse(
 			JSON.stringify(attachProductPrices(page, prices)),
 		);

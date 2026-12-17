@@ -1,14 +1,15 @@
-import type { Product, Region } from '@common/models';
+import type { Region } from '@common/models';
 import { z } from 'zod';
 
 export const REGIONS: Region[] = ['GB', 'US'];
 
-export const groupByRegion = (
-	products: Product[],
-): Record<Region, Product[]> => {
-	const byRegion: Record<Region, Product[]> = { GB: [], US: [] };
-	for (const product of products) {
-		byRegion[product.region].push(product);
+export const groupByRegion = <T>(
+	items: T[],
+	regionOf: (item: T) => Region,
+): Record<Region, T[]> => {
+	const byRegion: Record<Region, T[]> = { GB: [], US: [] };
+	for (const item of items) {
+		byRegion[regionOf(item)].push(item);
 	}
 	return byRegion;
 };
