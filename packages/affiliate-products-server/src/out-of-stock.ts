@@ -1,10 +1,10 @@
-import { GetObjectCommand, NoSuchKey, S3Client } from '@aws-sdk/client-s3';
 import type { OutOfStockFile, OutOfStockProducts } from '@common/out-of-stock';
 import {
 	outOfStockFileKey,
 	OutOfStockFileSchema,
 	sortByArticleCount,
 } from '@common/out-of-stock';
+import { S3Service } from '@common/s3-service';
 import type { GetArticlesForProduct } from './price-reports';
 import { readArticles, reportBucket } from './price-reports';
 
@@ -21,23 +21,15 @@ export const notGenerated = 'not-generated';
  * table changes. Undefined if the file isn't there yet. Throws if it can't be read.
  */
 export const readOutOfStockFile =
-	(stage: string, s3Client = new S3Client({ region: 'eu-west-1' })) =>
+	(stage: string, s3 = new S3Service()) =>
 	async (): Promise<OutOfStockFile | undefined> => {
-		try {
-			const response = await s3Client.send(
-				new GetObjectCommand({
-					Bucket: reportBucket,
-					Key: outOfStockFileKey(stage),
-				}),
-			);
-			const content = await response.Body?.transformToString();
-			return OutOfStockFileSchema.parse(JSON.parse(content ?? ''));
-		} catch (error) {
-			if (error instanceof NoSuchKey) {
-				return undefined;
-			}
-			throw error;
-		}
+		const content = await s3.getObjectText(
+			reportBucket,
+			outOfStockFileKey(stage),
+		);
+		return content === undefined
+			? undefined
+			: OutOfStockFileSchema.parse(JSON.parse(content));
 	};
 
 /**

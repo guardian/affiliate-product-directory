@@ -1,12 +1,9 @@
-import {
-	GetObjectCommand,
-	ListObjectsV2Command,
-	S3Client,
-} from '@aws-sdk/client-s3';
 import { chunk } from '@common/chunk';
 import type { DynamoService } from '@common/database-service';
 import type { PriceReport, QueryRecord } from '@common/price-report';
 import { QueryRecordSchema, reportKeyDate } from '@common/price-report';
+import type { S3ObjectSummary } from '@common/s3-service';
+import { S3Service } from '@common/s3-service';
 import { getComposerBaseUrl } from './capi';
 
 /** The price reports, and the out of stock products the prices CSV lambda writes. */
@@ -82,7 +79,7 @@ export const readArticles = async (
  */
 export const getPriceReport = (
 	getArticlesForProduct: GetArticlesForProduct,
-	s3Client = new S3Client({ region: 'eu-west-1' }),
+	s3 = new S3Service(),
 	now = Date.now,
 ) => {
 	const cached: Map<string, { report: PriceReport; readAt: number }> =
@@ -95,10 +92,7 @@ export const getPriceReport = (
 		}
 
 		try {
-			const response = await s3Client.send(
-				new GetObjectCommand({ Bucket: reportBucket, Key: key }),
-			);
-			const content = await response.Body?.transformToString();
+			const content = await s3.getObjectText(reportBucket, key);
 			if (!content) {
 				return undefined;
 			}
@@ -133,11 +127,7 @@ export const getPriceReport = (
 
 export type GetPriceReport = ReturnType<typeof getPriceReport>;
 
-type PriceReportFile = {
-	key: string;
-	size?: number;
-	modified?: Date;
-};
+type PriceReportFile = S3ObjectSummary;
 
 /** The date a file is sorted by: the one in its key, or when it was written if there isn't one. */
 const sortDate = (file: PriceReportFile) =>
@@ -148,7 +138,7 @@ const sortDate = (file: PriceReportFile) =>
  * Cached for one hour
  */
 export const listPriceReports = (
-	s3Client = new S3Client({ region: 'eu-west-1' }),
+	s3 = new S3Service(),
 	bucketName = reportBucket,
 	now = Date.now,
 ) => {
@@ -160,19 +150,12 @@ export const listPriceReports = (
 		}
 
 		try {
-			const response = await s3Client.send(
-				new ListObjectsV2Command({ Bucket: bucketName, Prefix: `${stage}/` }),
-			);
 			// Newest first. S3 lists the keys alphabetically, which puts them in order of the day
 			// of the month in their dates.
 			const keys = new Set(
-				(response.Contents ?? [])
-					.map((object) => ({
-						key: object.Key ?? '',
-						size: object.Size,
-						modified: object.LastModified,
-					}))
-					.sort((a, b) => sortDate(b).localeCompare(sortDate(a))),
+				(await s3.listObjects(bucketName, `${stage}/`)).sort((a, b) =>
+					sortDate(b).localeCompare(sortDate(a)),
+				),
 			);
 			cached = { keys, readAt: now() };
 			return keys;

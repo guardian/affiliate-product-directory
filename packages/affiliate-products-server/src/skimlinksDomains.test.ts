@@ -1,4 +1,5 @@
 import type { S3Client } from '@aws-sdk/client-s3';
+import { S3Service } from '@common/s3-service';
 import { jest } from '@jest/globals';
 import {
 	createSkimlinksDomains,
@@ -24,7 +25,7 @@ describe('createSkimlinksDomains', () => {
 						Body: { transformToString: () => Promise.resolve(answer) },
 					});
 		});
-		return { client: { send } as unknown as S3Client, send };
+		return { client: new S3Service({ send } as unknown as S3Client), send };
 	};
 
 	let time = 0;

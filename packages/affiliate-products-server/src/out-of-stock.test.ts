@@ -1,6 +1,7 @@
 import type { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { NoSuchKey } from '@aws-sdk/client-s3';
 import type { OutOfStockFile } from '@common/out-of-stock';
+import { S3Service } from '@common/s3-service';
 import { jest } from '@jest/globals';
 import { getOutOfStockProducts, readOutOfStockFile } from './out-of-stock';
 import type { GetArticlesForProduct } from './price-reports';
@@ -24,7 +25,10 @@ const file = (...urls: string[]): OutOfStockFile => ({
 
 describe('readOutOfStockFile', () => {
 	const send = jest.fn<(command: GetObjectCommand) => Promise<unknown>>();
-	const read = readOutOfStockFile('CODE', { send } as unknown as S3Client);
+	const read = readOutOfStockFile(
+		'CODE',
+		new S3Service({ send } as unknown as S3Client),
+	);
 	const body = (content: string) => ({
 		Body: { transformToString: () => Promise.resolve(content) },
 	});
