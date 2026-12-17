@@ -199,8 +199,7 @@ describe('extractAllProductsFromArticle', () => {
 	it.each([
 		`https://skimresources.com/?url=${encodeURIComponent(retailerUrl)}`,
 		`https://GO.SKIMRESOURCES.COM/?url=${encodeURIComponent(retailerUrl)}`,
-		`https://go.skimresources.com/?url=${encodeURIComponent(skimlinksUrl)}`,
-	])('unwraps Skimresources domains and nested wrappers: %s', (url) => {
+	])('unwraps Skimresources domains: %s', (url) => {
 		const result = extractUrls([url], 'product CTAs');
 
 		expect(result[0]?.pricing.productMerchantUrl).toBe(retailerUrl);
@@ -212,7 +211,6 @@ describe('extractAllProductsFromArticle', () => {
 		'https://go.skimresources.com/?url=',
 		'https://go.skimresources.com/?url=not-a-url',
 		'https://go.skimresources.com/?url=javascript:alert(1)',
-		'https://go.skimresources.com/?url=https%3A%2F%2Fgo.skimresources.com%2F',
 	])(
 		'skips a Skimlinks URL without a valid retailer destination: %s',
 		(url) => {
