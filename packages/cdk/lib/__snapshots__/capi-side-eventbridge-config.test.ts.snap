@@ -15,6 +15,65 @@ exports[`The FrontendAccountEventbridgeConnection stack matches the snapshot 1`]
     },
   },
   "Resources": {
+    "CrierRelayRole22E5B434": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "events.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "RoleName": "affiliate-product-directory-crier-relay-TEST",
+        "Tags": [
+          {
+            "Key": "gu:cdk:version",
+            "Value": "TEST",
+          },
+          {
+            "Key": "gu:repo",
+            "Value": "guardian/affiliate-product-directory",
+          },
+          {
+            "Key": "Stack",
+            "Value": "content-api",
+          },
+          {
+            "Key": "Stage",
+            "Value": "TEST",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "CrierRelayRoleDefaultPolicyB161C419": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": "events:PutEvents",
+              "Effect": "Allow",
+              "Resource": {
+                "Ref": "FrontendEBParam",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "CrierRelayRoleDefaultPolicyB161C419",
+        "Roles": [
+          {
+            "Ref": "CrierRelayRole22E5B434",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
     "FrontendBusConnection5CAF1D4C": {
       "Properties": {
         "Description": "Relay Crier events to the Frontend account event bus TEST",
@@ -51,7 +110,7 @@ exports[`The FrontendAccountEventbridgeConnection stack matches the snapshot 1`]
             "Id": "Target0",
             "RoleArn": {
               "Fn::GetAtt": [
-                "FrontendBusConnectionEventsRole42A4E407",
+                "CrierRelayRole22E5B434",
                 "Arn",
               ],
             },
@@ -59,64 +118,6 @@ exports[`The FrontendAccountEventbridgeConnection stack matches the snapshot 1`]
         ],
       },
       "Type": "AWS::Events::Rule",
-    },
-    "FrontendBusConnectionEventsRole42A4E407": {
-      "Properties": {
-        "AssumeRolePolicyDocument": {
-          "Statement": [
-            {
-              "Action": "sts:AssumeRole",
-              "Effect": "Allow",
-              "Principal": {
-                "Service": "events.amazonaws.com",
-              },
-            },
-          ],
-          "Version": "2012-10-17",
-        },
-        "Tags": [
-          {
-            "Key": "gu:cdk:version",
-            "Value": "TEST",
-          },
-          {
-            "Key": "gu:repo",
-            "Value": "guardian/affiliate-product-directory",
-          },
-          {
-            "Key": "Stack",
-            "Value": "content-api",
-          },
-          {
-            "Key": "Stage",
-            "Value": "TEST",
-          },
-        ],
-      },
-      "Type": "AWS::IAM::Role",
-    },
-    "FrontendBusConnectionEventsRoleDefaultPolicy8B975780": {
-      "Properties": {
-        "PolicyDocument": {
-          "Statement": [
-            {
-              "Action": "events:PutEvents",
-              "Effect": "Allow",
-              "Resource": {
-                "Ref": "FrontendEBParam",
-              },
-            },
-          ],
-          "Version": "2012-10-17",
-        },
-        "PolicyName": "FrontendBusConnectionEventsRoleDefaultPolicy8B975780",
-        "Roles": [
-          {
-            "Ref": "FrontendBusConnectionEventsRole42A4E407",
-          },
-        ],
-      },
-      "Type": "AWS::IAM::Policy",
     },
   },
 }

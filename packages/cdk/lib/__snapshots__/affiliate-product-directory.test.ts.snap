@@ -3065,7 +3065,7 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
       },
       "Type": "AWS::Events::EventBus",
     },
-    "CrierEventscdkCdkBasedAccountAllowTESTD9F73361": {
+    "CrierEventscdkCrierRelayAllowTEST6236F975": {
       "Properties": {
         "EventBusName": {
           "Ref": "CrierEventsA6BB2CDA",
@@ -3086,7 +3086,7 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
                   {
                     "Ref": "CapiAcctParam",
                   },
-                  ":root",
+                  ":role/affiliate-product-directory-crier-relay-TEST",
                 ],
               ],
             },
@@ -3097,9 +3097,55 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
               "Arn",
             ],
           },
-          "Sid": "cdk-CdkBasedAccountAllowTEST",
+          "Sid": "cdk-CrierRelayAllowTEST",
         },
-        "StatementId": "cdk-CdkBasedAccountAllowTEST",
+        "StatementId": "cdk-CrierRelayAllowTEST",
+      },
+      "Type": "AWS::Events::EventBusPolicy",
+    },
+    "CrierEventscdkDenyOtherCrierPublishersTESTB6FA3063": {
+      "Properties": {
+        "EventBusName": {
+          "Ref": "CrierEventsA6BB2CDA",
+        },
+        "Statement": {
+          "Action": "events:PutEvents",
+          "Condition": {
+            "ArnNotEquals": {
+              "aws:PrincipalArn": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition",
+                    },
+                    ":iam::",
+                    {
+                      "Ref": "CapiAcctParam",
+                    },
+                    ":role/affiliate-product-directory-crier-relay-TEST",
+                  ],
+                ],
+              },
+            },
+            "StringEquals": {
+              "events:source": "crier",
+            },
+          },
+          "Effect": "Deny",
+          "Principal": {
+            "AWS": "*",
+          },
+          "Resource": {
+            "Fn::GetAtt": [
+              "CrierEventsA6BB2CDA",
+              "Arn",
+            ],
+          },
+          "Sid": "cdk-DenyOtherCrierPublishersTEST",
+        },
+        "StatementId": "cdk-DenyOtherCrierPublishersTEST",
       },
       "Type": "AWS::Events::EventBusPolicy",
     },
