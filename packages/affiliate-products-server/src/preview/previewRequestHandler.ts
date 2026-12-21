@@ -1,4 +1,5 @@
 import type { Product } from '@common/models';
+import { getRetailerUrl } from '@common/retailer-url';
 import type { ProductsUpdater } from '@price-update/ProductsUpdater';
 import { PreviewRequestSchema } from './requestSchema';
 
@@ -18,11 +19,28 @@ export async function handlePreviewRequest(
 
 	const { products } = parsedRequest.data;
 
+	// Map incoming URLs to retail URLs (extract if they're Skimlinks URLs)
+	const urlMapping = new Map<string, string>(
+		products.map((p) => [
+			p.productMerchantUrl,
+			getRetailerUrl(p.productMerchantUrl) ?? p.productMerchantUrl,
+		]),
+	);
+
 	products.forEach((p) => {
-		console.log(`Fetching preview price for ${p.productMerchantUrl}`);
+		const retailUrl = urlMapping.get(p.productMerchantUrl)!;
+		console.log(`Fetching preview price for ${retailUrl}`);
 	});
 
-	const productsWithPrices = await productsUpdater.getPreviewPrices(products);
+	// Create products with retail URLs for price fetching
+	const productsWithRetailUrls = products.map((p) => ({
+		...p,
+		productMerchantUrl: urlMapping.get(p.productMerchantUrl)!,
+	}));
+
+	const productsWithPrices = await productsUpdater.getPreviewPrices(
+		productsWithRetailUrls,
+	);
 
 	const priceByProductKey = new Map(
 		productsWithPrices.map((product) => [product.productMerchantUrl, product]),
@@ -30,12 +48,14 @@ export async function handlePreviewRequest(
 
 	return {
 		ok: true,
-		products: products.map(
-			(product) =>
-				priceByProductKey.get(product.productMerchantUrl) ?? {
+		products: products.map((product) => {
+			const retailUrl = urlMapping.get(product.productMerchantUrl)!;
+			return (
+				priceByProductKey.get(retailUrl) ?? {
 					...product,
 					message: 'No live price available',
-				},
-		),
+				}
+			);
+		}),
 	};
 }

@@ -1,3 +1,4 @@
+import { getRetailerUrl } from '@common/retailer-url';
 import type { DynamoService } from '../../../common/src/database-service';
 import {
 	ManualOverrideDeleteRequestSchema,
@@ -19,25 +20,28 @@ export async function handleOverrideRequest(
 	const { currency, price, expiryDate, productMerchantUrl, region } =
 		parsedRequest.data;
 
+	// Extract retail URL if this is a Skimlinks URL
+	const retailUrl = getRetailerUrl(productMerchantUrl) ?? productMerchantUrl;
+
 	// A price kept until a moment already past would be replaced by the next price update.
 	if (expiryDate && expiryDate.getTime() <= Date.now()) {
 		return { ok: false, status: 400, error: 'The expiry date has passed' };
 	}
 
-	const storedProduct = await dynamoService.getProductPrice(productMerchantUrl);
+	const storedProduct = await dynamoService.getProductPrice(retailUrl);
 	const activeProduct =
 		storedProduct?.removed === 'true' ? undefined : storedProduct;
 	// A draft's product is added to the directory with its price. When the article is
 	// published, the directory keeps the product as it is, so the price stays.
 	const productDatabaseEntry =
-		activeProduct ?? (region && { productMerchantUrl, region });
+		activeProduct ?? (region && { productMerchantUrl: retailUrl, region });
 
 	if (!productDatabaseEntry) {
 		return { ok: false, status: 404, error: 'Product not found' };
 	}
 
 	console.log(
-		`Setting manual override for product ${productMerchantUrl} with ${currency}${price} ${expiryDate ? `with expiry date ${expiryDate.toDateString()}` : ''}`,
+		`Setting manual override for product ${retailUrl} with ${currency}${price} ${expiryDate ? `with expiry date ${expiryDate.toDateString()}` : ''}`,
 	);
 	await dynamoService.updateProducts({
 		items: [
@@ -65,15 +69,18 @@ export async function handleOverrideDeleteRequest(
 	}
 
 	const { productMerchantUrl } = parsedRequest.data;
-	const productDatabaseEntry =
-		await dynamoService.getProductPrice(productMerchantUrl);
+
+	// Extract retail URL if this is a Skimlinks URL
+	const retailUrl = getRetailerUrl(productMerchantUrl) ?? productMerchantUrl;
+
+	const productDatabaseEntry = await dynamoService.getProductPrice(retailUrl);
 
 	if (productDatabaseEntry === undefined) {
 		return { ok: false, status: 404, error: 'Product not found' };
 	}
 
 	if (productDatabaseEntry.updatedBy !== 'manualOverride') {
-		const errorMessage = `Tried to remove manualOverride of product ${productMerchantUrl} but it was last updated by something else`;
+		const errorMessage = `Tried to remove manualOverride of product ${retailUrl} but it was last updated by something else`;
 		console.error(errorMessage);
 		return {
 			ok: false,
@@ -82,7 +89,7 @@ export async function handleOverrideDeleteRequest(
 		};
 	}
 
-	console.log(`Removing manual override for product ${productMerchantUrl}`);
+	console.log(`Removing manual override for product ${retailUrl}`);
 	await dynamoService.updateProducts({
 		items: [
 			{

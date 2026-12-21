@@ -5,6 +5,7 @@ import '@mocks/ConfigMock';
 import { mockGetParametersFromParameterStore } from '@mocks/ParameterStoreMock';
 import { buildProduct } from '@mocks/ProductFixtures';
 import { ZodError } from 'zod';
+import type { PriceRequest } from '@price-update/price-providers/PriceProvider';
 import type * as SkimlinksAuthModule from './skimlinksAuth';
 import type * as SkimlinksPriceProviderModule from './SkimlinksPriceProvider';
 
@@ -71,8 +72,25 @@ afterEach(() => {
 	jest.useRealTimers();
 });
 
+/**
+ * Tests price each product from its stored URL, so the retailer URL is the same
+ * as the stored one unless a test passes an explicit request.
+ */
 function provider() {
-	return new SkimlinksPriceProvider();
+	const skimlinks = new SkimlinksPriceProvider();
+	return {
+		async refreshPrices(products: Product[]) {
+			const result = await skimlinks.refreshPrices(products.map(request));
+			return {
+				updated: result.updated,
+				notUpdated: result.notUpdated.map(({ product }) => product),
+			};
+		},
+	};
+}
+
+function request(product: Product): PriceRequest {
+	return { product, retailerUrl: product.productMerchantUrl };
 }
 
 /** Refreshes prices, advancing past the rate limit wait after each request without waiting in real time. */
@@ -169,6 +187,46 @@ describe('refreshPrices', () => {
 			2,
 		);
 		expect(result).toEqual({ updated: [matched], notUpdated: [unmatched] });
+	});
+
+	it('extracts retail URL from Skimlinks URL and stores price against Skimlinks URL', async () => {
+		const skimlinksUrl =
+			'https://go.skimresources.com/?id=123&url=https%3A%2F%2Fjohnlewis.com%2Fp%2F1';
+		const product = buildProduct({
+			productMerchantUrl: skimlinksUrl,
+			region: 'GB',
+			price: 10,
+			currency: 'GBP',
+		});
+		mockFetch.mockResolvedValue(
+			jsonResponse({
+				results: {
+					'https://johnlewis.com/p/1': [match(24.5, 'GBP')],
+				},
+			}),
+		);
+
+		const pending = new SkimlinksPriceProvider().refreshPrices([
+			{ product, retailerUrl: 'https://johnlewis.com/p/1' },
+		]);
+		await jest.advanceTimersByTimeAsync(4000);
+		const {
+			updated: [updated],
+		} = await pending;
+		expect(mockFetch).toHaveBeenCalledTimes(1);
+		const body = JSON.parse(
+			(mockFetch.mock.calls[0]![1] as RequestInit).body as string,
+		) as { product_urls: string[] };
+		expect(body.product_urls).toEqual(['https://johnlewis.com/p/1']);
+
+		// Verify the product is returned with the original Skimlinks URL
+		expect(updated).toMatchObject({
+			productMerchantUrl: skimlinksUrl,
+			region: 'GB',
+			price: 24.5,
+			currency: 'GBP',
+			updatedBy: 'skimlinks',
+		});
 	});
 
 	it("does not update a product priced in another region's currency", async () => {
