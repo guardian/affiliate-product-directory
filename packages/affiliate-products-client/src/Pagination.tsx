@@ -1,13 +1,13 @@
 import { articlesPageSize } from '@common/tool-models';
 import type { ArticlesPage } from '@common/tool-models';
 import { css } from '@emotion/react';
-import { semanticSpacing } from '@guardian/stand';
+import { semantic } from '@guardian/stand';
 import { Pagination as StandPagination } from '@guardian/stand/Pagination';
 import { headlineInset } from './ArticleRow';
 
 // Lined up with the headlines above, and clear of the last row.
 const paginationStyles = css`
-	padding: ${semanticSpacing.stackLg} ${semanticSpacing.stackMd};
+	padding: ${semantic.spacing.stackLg} ${semantic.spacing.stackMd};
 	padding-left: ${headlineInset};
 `;
 
@@ -27,6 +27,6 @@ export const Pagination = ({
 			`Articles ${startItem}–${endItem} of ${totalItems}`
 		}
 		labels={{ nav: 'Pages' }}
-		cssOverrides={paginationStyles}
+		dangerouslyOverrideCss={paginationStyles}
 	/>
 );

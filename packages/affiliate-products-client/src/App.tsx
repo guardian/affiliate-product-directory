@@ -1,19 +1,12 @@
 import type { Article, User } from '@common/tool-models';
 import { css, Global } from '@emotion/react';
-import {
-	semanticColors,
-	semanticSpacing,
-	semanticTypography,
-} from '@guardian/stand';
+import { semantic } from '@guardian/stand';
 import { AlertBanner } from '@guardian/stand/AlertBanner';
 import { Button } from '@guardian/stand/Button';
 import { InlineMessage } from '@guardian/stand/InlineMessage';
 import { Layout } from '@guardian/stand/Layout';
 import { LinkButton } from '@guardian/stand/LinkButton';
-import {
-	convertTypographyToEmotionStringStyle,
-	GlobalResetStyles,
-} from '@guardian/stand/utils';
+import { convertTypographyToEmotionStringStyle } from '@guardian/stand/utils';
 import type { ReactNode } from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { fetchArticles } from './api/articles';
@@ -42,45 +35,38 @@ import { TopToolbar } from './TopToolbar';
 import type { ArticlesState, ListParams } from './types';
 
 export const globalStyles = css`
-	${GlobalResetStyles};
-
-	/* Stand's title typography is set in the bold Guardian Headline. */
-	@font-face {
-		font-family: 'GH Guardian Headline';
-		src: url('https://assets.guim.co.uk/static/frontend/fonts/guardian-headline/full-not-hinted/GHGuardianHeadline-Bold.woff2')
-			format('woff2');
-		font-weight: 700;
-		font-style: normal;
-		font-display: swap;
+	body {
+		${convertTypographyToEmotionStringStyle(semantic.typography.bodyMd)};
+		margin: 0;
+		color: ${semantic.colors.text.strong};
+		background-color: ${semantic.colors.bg.base};
 	}
 
-	body {
-		${convertTypographyToEmotionStringStyle(semanticTypography.bodyMd)};
-		margin: 0;
-		color: ${semanticColors.text.strong};
-		background-color: ${semanticColors.bg.base};
+	.price-modal-overlay.price-modal-overlay {
+		position: fixed;
+		overflow: auto;
 	}
 `;
 
 const messageStyles = css`
 	display: grid;
 	justify-items: start;
-	gap: ${semanticSpacing.stackMd};
+	gap: ${semantic.spacing.stackMd};
 	max-width: 40rem;
-	padding: ${semanticSpacing.stackLg} ${semanticSpacing.stackMd};
+	padding: ${semantic.spacing.stackLg} ${semantic.spacing.stackMd};
 	padding-left: ${headlineInset};
 `;
 
 const forbiddenPageStyles = css`
 	box-sizing: border-box;
 	min-height: 100vh;
-	padding: ${semanticSpacing.stackLg} ${semanticSpacing.stackMd};
-	background-color: #f6f6f6;
+	padding: ${semantic.spacing.stackLg} ${semantic.spacing.stackMd};
+	background-color: ${semantic.colors.bg.base};
 `;
 
 // Below a found article, where the pagination is below the list.
 const afterFoundStyles = css`
-	padding: ${semanticSpacing.stackLg} ${semanticSpacing.stackMd};
+	padding: ${semantic.spacing.stackLg} ${semantic.spacing.stackMd};
 	padding-left: ${headlineInset};
 `;
 
@@ -380,7 +366,7 @@ export const App = () => {
 					livePricing={livePricing}
 					onLivePricingChange={setLivePricing}
 				/>
-				<Layout.Main paddingTop={false} cssOverrides={mainStyles}>
+				<Layout.Main paddingTop={false} dangerouslyOverrideCss={mainStyles}>
 					{view === 'report' ? (
 						<ReportPage />
 					) : (

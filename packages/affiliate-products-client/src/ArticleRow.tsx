@@ -1,10 +1,6 @@
 import type { Article } from '@common/tool-models';
 import { css } from '@emotion/react';
-import {
-	semanticColors,
-	semanticSpacing,
-	semanticTypography,
-} from '@guardian/stand';
+import { semantic } from '@guardian/stand';
 import { Badge } from '@guardian/stand/Badge';
 import { Icon } from '@guardian/stand/Icon';
 import { IconButton } from '@guardian/stand/IconButton';
@@ -41,7 +37,7 @@ const rowStyles = (expanded: boolean) => css`
 	border-bottom: ${
 		expanded
 			? `2px solid ${accent.strong}`
-			: `1px solid ${semanticColors.border.weak}`
+			: `1px solid ${semantic.colors.border.weak}`
 	};
 `;
 
@@ -67,8 +63,8 @@ export const articleColumnsStyles = css`
 		${toggleColumnWidth} minmax(0, 1fr)
 		10rem 5.5rem 7rem 7rem;
 	align-items: center;
-	column-gap: ${semanticSpacing.stackSm};
-	padding: 0 ${semanticSpacing.stackXs};
+	column-gap: ${semantic.spacing.stackSm};
+	padding: 0 ${semantic.spacing.stackXs};
 
 	& [data-when] {
 		display: none;
@@ -103,16 +99,16 @@ export const articleColumnsStyles = css`
 `;
 
 /** How far the headline column is from the row's left edge, for lining other things up with it. */
-export const headlineInset = `calc(${semanticSpacing.stackXs} + ${toggleColumnWidth} + ${semanticSpacing.stackSm})`;
+export const headlineInset = `calc(${semantic.spacing.stackXs} + ${toggleColumnWidth} + ${semantic.spacing.stackSm})`;
 
 // Links whose Current price is far from the article's, under the counts.
 const gapTagStyles = css`
-	${convertTypographyToEmotionStringStyle(semanticTypography.bodyBoldXs)};
+	${convertTypographyToEmotionStringStyle(semantic.typography.bodyBoldXs)};
 	display: inline-flex;
 	align-items: center;
 	gap: 2px;
 	margin-top: 2px;
-	padding: 0 ${semanticSpacing.stackXxs} 0 2px;
+	padding: 0 ${semantic.spacing.stackXxs} 0 2px;
 	background-color: ${priceGapAccent.tint};
 	color: ${priceGapAccent.text};
 `;
@@ -131,13 +127,13 @@ const summaryStyles = (
 	livePricing: boolean,
 ) => css`
 	${articleColumnsStyles};
-	${convertTypographyToEmotionStringStyle(semanticTypography.bodySm)};
-	padding-top: ${semanticSpacing.stackXs};
-	padding-bottom: ${semanticSpacing.stackXs};
+	${convertTypographyToEmotionStringStyle(semantic.typography.bodySm)};
+	padding-top: ${semantic.spacing.stackXs};
+	padding-bottom: ${semantic.spacing.stackXs};
 	cursor: pointer;
 	background-color: ${
 		expanded
-			? semanticColors.bg.raisedLevel2
+			? semantic.colors.bg.raisedLevel2
 			: draft
 				? draftAccent.tint
 				: livePricing
@@ -155,18 +151,18 @@ const summaryStyles = (
 	&:hover {
 		background-color: ${
 			expanded
-				? semanticColors.bg.raisedLevel2
+				? semantic.colors.bg.raisedLevel2
 				: draft
 					? draftAccent.tintHover
 					: livePricing
 						? livePricingAccent.tintHover
-						: semanticColors.bg.raisedLevel1
+						: semantic.colors.bg.raisedLevel1
 		};
 	}
 `;
 
 const draftBadgeStyles = css`
-	margin-right: ${semanticSpacing.stackXs};
+	margin-right: ${semantic.spacing.stackXs};
 	vertical-align: text-bottom;
 `;
 
@@ -179,7 +175,7 @@ const toggleStyles = (expanded: boolean) => css`
 
 // Gold when starred, and faint until then so the headlines stay the first thing read.
 const starTheme = (starred: boolean) => {
-	const color = starred ? starColour : semanticColors.text.disabled;
+	const color = starred ? starColour : semantic.colors.text.disabled;
 	const plain = { border: 'none', backgroundColor: 'transparent' };
 	return {
 		tertiary: {
@@ -204,8 +200,8 @@ const starStyles = css`
 `;
 
 const titleStyles = css`
-	${convertTypographyToEmotionStringStyle(semanticTypography.bodyBoldSm)};
-	color: ${semanticColors.text.link};
+	${convertTypographyToEmotionStringStyle(semantic.typography.bodyBoldSm)};
+	color: ${semantic.colors.text.link};
 `;
 
 const ellipsisStyles = css`
@@ -231,7 +227,7 @@ const iconLinkStyles = (available: boolean) => css`
 	height: 14px;
 	box-sizing: content-box;
 	padding: ${iconPadding};
-	color: ${available ? semanticColors.text.weak : semanticColors.text.disabled};
+	color: ${available ? semantic.colors.text.weak : semantic.colors.text.disabled};
 
 	svg {
 		width: 100%;
@@ -240,7 +236,7 @@ const iconLinkStyles = (available: boolean) => css`
 	}
 
 	&:hover {
-		color: ${available ? accent.strong : semanticColors.text.disabled};
+		color: ${available ? accent.strong : semantic.colors.text.disabled};
 	}
 `;
 
@@ -304,10 +300,10 @@ const ArticleLinks = ({ article }: { article: Article }) => (
 	</div>
 );
 
-const weakText = { color: semanticColors.text.weak };
+const weakText = { color: semantic.colors.text.weak };
 
 const weakTextStyles = css`
-	color: ${semanticColors.text.weak};
+	color: ${semantic.colors.text.weak};
 `;
 
 /** When the article was published, or for a draft, when it was last modified. */
@@ -368,7 +364,7 @@ export const ArticleRow = ({
 					aria-expanded={expanded}
 					aria-controls={panelId}
 					onPress={() => setExpanded(!expanded)}
-					cssOverrides={toggleStyles(expanded)}
+					dangerouslyOverrideCss={toggleStyles(expanded)}
 				/>
 				<div>
 					<div css={titleStyles}>
@@ -377,13 +373,17 @@ export const ArticleRow = ({
 							variant="tertiary"
 							size="xs"
 							theme={starTheme(starred)}
-							cssOverrides={starStyles}
+							dangerouslyOverrideCss={starStyles}
 							ariaLabel={`${starred ? 'Unstar' : 'Star'} ${article.webTitle}`}
 							aria-pressed={starred}
 							onPress={() => toggleStar(article.id)}
 						/>
 						{draft && (
-							<Badge size="xs" color="yellow" cssOverrides={draftBadgeStyles}>
+							<Badge
+								size="xs"
+								color="yellow"
+								dangerouslyOverrideCss={draftBadgeStyles}
+							>
 								Draft
 							</Badge>
 						)}
@@ -397,9 +397,12 @@ export const ArticleRow = ({
 						element="div"
 						variant="bodyXs"
 						theme={weakText}
-						cssOverrides={ellipsisStyles}
+						dangerouslyOverrideCss={ellipsisStyles}
 					>
-						<Badge size="xs" cssOverrides={sectionBadgeStyles(section.colour)}>
+						<Badge
+							size="xs"
+							dangerouslyOverrideCss={sectionBadgeStyles(section.colour)}
+						>
 							{section.name}
 						</Badge>
 						/{article.id}

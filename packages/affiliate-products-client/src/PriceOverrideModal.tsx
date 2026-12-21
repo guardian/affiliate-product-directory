@@ -1,6 +1,6 @@
 import type { ProductLink } from '@common/tool-models';
 import { css } from '@emotion/react';
-import { semanticColors, semanticSpacing } from '@guardian/stand';
+import { semantic } from '@guardian/stand';
 import { AlertBanner } from '@guardian/stand/AlertBanner';
 import { Button } from '@guardian/stand/Button';
 import { DatePicker } from '@guardian/stand/DatePicker';
@@ -24,7 +24,7 @@ import {
 import { formatDate } from './formatDate';
 import { formatPrice } from './formatPrice';
 import { PriceEditingContext } from './PriceEditing';
-import { wrappingBannerTheme } from './style';
+import { wrappingBannerStyles, wrappingBannerTheme } from './style';
 
 /** The link's current currency, or else the one its base price is written in. */
 const defaultCurrency = ({ currency, basePrice }: ProductLink): Currency =>
@@ -57,20 +57,20 @@ const endOfDay = ({ year, month, day }: DateValue) =>
 
 const fieldsStyles = css`
 	display: grid;
-	gap: ${semanticSpacing.stackMd};
+	gap: ${semantic.spacing.stackMd};
 `;
 
 const priceRowStyles = css`
 	display: grid;
 	grid-template-columns: 7rem minmax(0, 1fr);
-	gap: ${semanticSpacing.stackSm};
+	gap: ${semantic.spacing.stackSm};
 	align-items: start;
 `;
 
 const summaryStyles = css`
-	margin: 0 0 ${semanticSpacing.stackMd};
-	padding: ${semanticSpacing.stackSm};
-	background-color: ${semanticColors.bg.raisedLevel1};
+	margin: 0 0 ${semantic.spacing.stackMd};
+	padding: ${semantic.spacing.stackSm};
+	background-color: ${semantic.colors.bg.raisedLevel1};
 	overflow-wrap: anywhere;
 `;
 
@@ -78,14 +78,7 @@ const removeStyles = css`
 	margin-right: auto;
 `;
 
-const weakText = { color: semanticColors.text.weak };
-
-// Stand's overlay is sized to the page's body, which here is only as tall as the window,
-// so on a scrolled page the dialog was drawn above the view and cut off. Fixed to the
-// window instead, it covers whatever is on screen.
-const modalTheme = {
-	overlay: { position: 'fixed', overflow: 'auto' },
-};
+const weakText = { color: semantic.colors.text.weak };
 
 // The embed's iframe is as tall as its list, so Stand's centring would squeeze the modal into
 // a short list, or put it halfway down a long one. It opens beside the edit button instead, at
@@ -212,8 +205,8 @@ export const PriceOverrideModal = ({
 			isOpen={isOpen}
 			onOpenChange={onOpenChange}
 			isDismissable={!saving}
-			theme={modalTheme}
-			cssOverrides={onModalBottom && embedModalStyles(anchorTop)}
+			className="price-modal-overlay"
+			dangerouslyOverrideCss={onModalBottom && embedModalStyles(anchorTop)}
 		>
 			<Dialog>
 				<Dialog.Dismiss ariaLabel="Close" />
@@ -285,6 +278,7 @@ export const PriceOverrideModal = ({
 									showIcon={true}
 									icon="warning"
 									theme={wrappingBannerTheme}
+									dangerouslyOverrideCss={wrappingBannerStyles}
 								>
 									This article is in {sectionNames[articleCurrency]}, where
 									prices are in {currencySymbols[articleCurrency]}. Check the
@@ -309,7 +303,7 @@ export const PriceOverrideModal = ({
 							variant="secondary"
 							onPress={() => void remove()}
 							isDisabled={saving}
-							cssOverrides={removeStyles}
+							dangerouslyOverrideCss={removeStyles}
 						>
 							Remove manual price
 						</Button>

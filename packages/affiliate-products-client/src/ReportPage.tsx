@@ -1,11 +1,7 @@
 import type { PriceReport } from '@common/price-report';
 import { affectedArticles, reportKeyDate } from '@common/price-report';
 import { css } from '@emotion/react';
-import {
-	semanticColors,
-	semanticSpacing,
-	semanticTypography,
-} from '@guardian/stand';
+import { semantic } from '@guardian/stand';
 import { Button } from '@guardian/stand/Button';
 import { InlineMessage } from '@guardian/stand/InlineMessage';
 import {
@@ -28,7 +24,7 @@ import {
 } from './ReportTables';
 
 const pageStyles = css`
-	padding: ${semanticSpacing.stackLg} ${semanticSpacing.stackMd};
+	padding: ${semantic.spacing.stackLg} ${semantic.spacing.stackMd};
 `;
 
 /**
@@ -48,36 +44,36 @@ const extractDateFromReportKey = (key: string): string => {
 };
 
 const titleStyles = css`
-	${convertTypographyToEmotionStringStyle(semanticTypography.headingCompactMd)};
+	${convertTypographyToEmotionStringStyle(semantic.typography.headingMd)};
 	margin: 0;
 `;
 
 const descriptionStyles = css`
-	${convertTypographyToEmotionStringStyle(semanticTypography.bodySm)};
-	margin: ${semanticSpacing.stackXxs} 0 ${semanticSpacing.stackLg};
-	color: ${semanticColors.text.weak};
+	${convertTypographyToEmotionStringStyle(semantic.typography.bodySm)};
+	margin: ${semantic.spacing.stackXxs} 0 ${semantic.spacing.stackLg};
+	color: ${semantic.colors.text.weak};
 `;
 
 const messageStyles = css`
 	display: grid;
 	justify-items: start;
-	gap: ${semanticSpacing.stackMd};
+	gap: ${semantic.spacing.stackMd};
 	max-width: 40rem;
-	padding: ${semanticSpacing.stackMd} 0;
+	padding: ${semantic.spacing.stackMd} 0;
 `;
 
 const tableContainerStyles = css`
 	overflow-x: auto;
-	margin-bottom: ${semanticSpacing.stackLg};
+	margin-bottom: ${semantic.spacing.stackLg};
 `;
 
 const backButtonStyles = css`
-	margin-bottom: ${semanticSpacing.stackMd};
+	margin-bottom: ${semantic.spacing.stackMd};
 `;
 
 const tabPanelStyles = css`
-	padding-top: ${semanticSpacing.stackMd};
-	padding-bottom: ${semanticSpacing.stackLg};
+	padding-top: ${semantic.spacing.stackMd};
+	padding-bottom: ${semantic.spacing.stackLg};
 `;
 
 type ReportsListProps = {
@@ -173,13 +169,13 @@ const ReportDetails = ({ reportKey, report, onBack }: ReportDetailsProps) => (
 				<Tabs.Tab id="articles">Articles</Tabs.Tab>
 			</Tabs.TabList>
 			<Tabs.TabPanels>
-				<Tabs.TabPanel id="products" cssOverrides={tabPanelStyles}>
+				<Tabs.TabPanel id="products" dangerouslyOverrideCss={tabPanelStyles}>
 					<ReportProductTable
 						records={report.records}
 						articlesByProduct={report.articlesByProduct}
 					/>
 				</Tabs.TabPanel>
-				<Tabs.TabPanel id="articles" cssOverrides={tabPanelStyles}>
+				<Tabs.TabPanel id="articles" dangerouslyOverrideCss={tabPanelStyles}>
 					<ArticlesPanel report={report} />
 				</Tabs.TabPanel>
 			</Tabs.TabPanels>

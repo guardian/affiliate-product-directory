@@ -1,7 +1,7 @@
 import { SectionSchema } from '@common/tool-models';
 import type { ArticleStatus, Section } from '@common/tool-models';
 import { css } from '@emotion/react';
-import { semanticColors, semanticTypography } from '@guardian/stand';
+import { semantic } from '@guardian/stand';
 import { Icon } from '@guardian/stand/Icon';
 import { Layout } from '@guardian/stand/Layout';
 import {
@@ -15,21 +15,21 @@ import type { ToolView } from './types';
 
 // Below md the sidebar sits above the list, rather than beside it.
 const sidebarStyles = css`
-	background-color: ${semanticColors.bg.raisedLevel1};
+	background-color: ${semantic.colors.bg.raisedLevel1};
 
 	${from.md} {
-		border-right: 1px solid ${semanticColors.border.weak};
+		border-right: 1px solid ${semantic.colors.border.weak};
 	}
 
 	${until.md} {
-		border-bottom: 1px solid ${semanticColors.border.weak};
+		border-bottom: 1px solid ${semantic.colors.border.weak};
 	}
 `;
 
 const buttonReset = css`
 	border: none;
 	border-radius: 0;
-	color: ${semanticColors.text.strong};
+	color: ${semantic.colors.text.strong};
 	cursor: pointer;
 	text-align: left;
 `;
@@ -37,17 +37,17 @@ const buttonReset = css`
 const headerStyles = css`
 	display: flex;
 	min-height: 28px;
-	border-top: 1px solid ${semanticColors.bg.base};
-	background-color: ${semanticColors.bg.raisedLevel2};
+	border-top: 1px solid ${semantic.colors.bg.base};
+	background-color: ${semantic.colors.bg.raisedLevel2};
 
 	&:hover {
-		background-color: ${semanticColors.bg.raisedLevel3};
+		background-color: ${semantic.colors.bg.raisedLevel3};
 	}
 `;
 
 const navigationStyles = css`
 	padding: 8px 0;
-	border-bottom: 1px solid ${semanticColors.border.weaker};
+	border-bottom: 1px solid ${semantic.colors.border.weaker};
 `;
 
 const navigationItemStyles = (selected: boolean) => css`
@@ -58,7 +58,7 @@ const navigationItemStyles = (selected: boolean) => css`
 
 const headingStyles = css`
 	${buttonReset};
-	${convertTypographyToEmotionStringStyle(semanticTypography.headingXs)};
+	${convertTypographyToEmotionStringStyle(semantic.typography.headingXs)};
 	display: flex;
 	flex: 1 1 auto;
 	align-items: center;
@@ -75,22 +75,22 @@ const chevronStyles = (open: boolean) => css`
 
 const filterStyles = (selected: boolean) => css`
 	${buttonReset};
-	${convertTypographyToEmotionStringStyle(semanticTypography.bodySm)};
+	${convertTypographyToEmotionStringStyle(semantic.typography.bodySm)};
 	display: block;
 	width: 100%;
 	background-color: ${
 		selected
-			? semanticColors.fill.selectedWeaker
-			: semanticColors.bg.raisedLevel1
+			? semantic.colors.fill.selectedWeaker
+			: semantic.colors.bg.raisedLevel1
 	};
 	border-left: 3px solid
-		${selected ? semanticColors.border.selected : 'transparent'};
+		${selected ? semantic.colors.border.selected : 'transparent'};
 
 	&:hover {
 		background-color: ${
 			selected
-				? semanticColors.fill.selectedHoverWeaker
-				: semanticColors.bg.raisedLevel2
+				? semantic.colors.fill.selectedHoverWeaker
+				: semantic.colors.bg.raisedLevel2
 		};
 	}
 `;
@@ -100,12 +100,12 @@ const defaultFilterStyles = (selected: boolean) => css`
 	${filterStyles(selected)};
 	width: auto;
 	padding: 6px 12px;
-	border-left: 1px solid ${semanticColors.bg.base};
+	border-left: 1px solid ${semantic.colors.bg.base};
 	background-color: ${
-		selected ? semanticColors.fill.selectedWeaker : 'transparent'
+		selected ? semantic.colors.fill.selectedWeaker : 'transparent'
 	};
 	box-shadow: ${
-		selected ? `inset 3px 0 ${semanticColors.border.selected}` : 'none'
+		selected ? `inset 3px 0 ${semantic.colors.border.selected}` : 'none'
 	};
 `;
 
@@ -116,7 +116,7 @@ const listStyles = css`
 `;
 
 const listItemStyles = css`
-	border-bottom: 1px solid ${semanticColors.border.weaker};
+	border-bottom: 1px solid ${semantic.colors.border.weaker};
 `;
 
 const optionStyles = (selected: boolean) => css`
@@ -145,7 +145,7 @@ const FilterHeading = ({
 		<Icon
 			symbol="keyboard_arrow_down"
 			size="sm"
-			cssOverrides={chevronStyles(open)}
+			dangerouslyOverrideCss={chevronStyles(open)}
 		/>
 		{name}
 	</button>
@@ -242,7 +242,7 @@ export const Sidebar = ({
 		as="nav"
 		aria-label="Tool navigation and filters"
 		layoutSmBreakpoint="above-grid"
-		cssOverrides={sidebarStyles}
+		dangerouslyOverrideCss={sidebarStyles}
 	>
 		<div css={navigationStyles}>
 			{(['articles', 'report'] as const).map((destination) => (
