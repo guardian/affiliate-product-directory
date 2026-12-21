@@ -1,11 +1,6 @@
 import { articlePath } from '@common/articlePath';
 import { css } from '@emotion/react';
-import {
-	semanticColors,
-	semanticRadius,
-	semanticShadow,
-	semanticSpacing,
-} from '@guardian/stand';
+import { semantic } from '@guardian/stand';
 import { InlineMessage } from '@guardian/stand/InlineMessage';
 import { SearchInput } from '@guardian/stand/SearchInput';
 import { useState } from 'react';
@@ -22,14 +17,14 @@ const inputTheme = { shared: { marginTop: '0' } };
 
 const errorStyles = css`
 	position: absolute;
-	top: calc(100% + ${semanticSpacing.stackXxs});
+	top: calc(100% + ${semantic.spacing.stackXxs});
 	left: 0;
 	right: 0;
 	z-index: 1;
-	padding: ${semanticSpacing.stackXs} ${semanticSpacing.stackSm};
-	border-radius: ${semanticRadius.cornerSm};
-	background-color: ${semanticColors.bg.base};
-	box-shadow: ${semanticShadow.raised};
+	padding: ${semantic.spacing.stackXs} ${semantic.spacing.stackSm};
+	border-radius: ${semantic.radius.cornerSm};
+	background-color: ${semantic.colors.bg.base};
+	box-shadow: ${semantic.shadow.raised};
 `;
 
 /**

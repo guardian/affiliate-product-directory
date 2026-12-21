@@ -1,30 +1,21 @@
-import { baseColors, semanticColors } from '@guardian/stand';
+import { semantic } from '@guardian/stand';
 import { Avatar } from '@guardian/stand/Avatar';
-import type { FaviconTheme } from '@guardian/stand/Favicon';
 import {
 	TopBar,
 	TopBarContainerLeft,
 	TopBarItem,
 	TopBarToolName,
 } from '@guardian/stand/TopBar';
-import type { TopBarTheme } from '@guardian/stand/TopBar';
 import type { ReactNode } from 'react';
 import type { User } from '../../common/src/tool-models';
 
-const topBarTheme: TopBarTheme = {
-	backgroundColor: baseColors.orange[200],
-	toolName: {
-		color: semanticColors.text.strongerInverse,
-		hoverLink: {
-			color: semanticColors.text.strongerInverse,
-			backgroundColor: baseColors.orange[100],
-			pressed: { backgroundColor: baseColors.orange[100] },
-		},
-	},
+const topBarTheme = {
+	backgroundColor: semantic.colors.bg.accentStrong,
+	toolName: { color: semantic.colors.text.strongerInverse },
 };
 
-const faviconTheme: FaviconTheme = {
-	color: { background: baseColors.orange[400] },
+const faviconTheme = {
+	color: { background: semantic.colors.fill.accentProminent },
 };
 
 export const TopToolbar = ({

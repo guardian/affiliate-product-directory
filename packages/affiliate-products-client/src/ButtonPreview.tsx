@@ -1,13 +1,7 @@
 import { productButtonLabel } from '@common/productButtonLabel';
 import type { ProductLink } from '@common/tool-models';
 import { css } from '@emotion/react';
-import {
-	semanticColors,
-	semanticRadius,
-	semanticShadow,
-	semanticSpacing,
-	semanticTypography,
-} from '@guardian/stand';
+import { semantic } from '@guardian/stand';
 import { convertTypographyToEmotionStringStyle } from '@guardian/stand/utils';
 import {
 	cloneElement,
@@ -21,23 +15,23 @@ import { Tooltip, TooltipTriggerStateContext } from 'react-aria-components';
 
 const tooltipStyles = css`
 	max-width: 24rem;
-	padding: ${semanticSpacing.stackSm};
-	border: 1px solid ${semanticColors.border.weak};
-	border-radius: ${semanticRadius.cornerMd};
-	background-color: ${semanticColors.bg.base};
-	box-shadow: ${semanticShadow.raised};
+	padding: ${semantic.spacing.stackSm};
+	border: 1px solid ${semantic.colors.border.weak};
+	border-radius: ${semantic.radius.cornerMd};
+	background-color: ${semantic.colors.bg.base};
+	box-shadow: ${semantic.shadow.raised};
 `;
 
 // The tooltip takes no id, so its content is wrapped in one the link is described by.
 const contentStyles = css`
 	display: grid;
-	gap: ${semanticSpacing.stackXs};
+	gap: ${semantic.spacing.stackXs};
 `;
 
 const captionStyles = css`
-	${convertTypographyToEmotionStringStyle(semanticTypography.bodyXs)};
+	${convertTypographyToEmotionStringStyle(semantic.typography.bodyXs)};
 	margin: 0;
-	color: ${semanticColors.text.weak};
+	color: ${semantic.colors.text.weak};
 `;
 
 // The site's product button: Source's primary LinkButton in the lifestyle palette, as

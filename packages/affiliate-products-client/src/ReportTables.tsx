@@ -1,11 +1,7 @@
 import type { AffectedArticle, QueryRecord } from '@common/price-report';
 import { countProducts } from '@common/price-report';
 import { css, Global } from '@emotion/react';
-import {
-	semanticColors,
-	semanticSpacing,
-	semanticTypography,
-} from '@guardian/stand';
+import { semantic } from '@guardian/stand';
 import { Badge } from '@guardian/stand/Badge';
 import { Favicon } from '@guardian/stand/Favicon';
 import type { FaviconTheme } from '@guardian/stand/Favicon';
@@ -29,7 +25,7 @@ import { accent, sectionBadgeStyles } from './style';
 export const countOf = (count: number, noun: string) =>
 	`${count} ${noun}${count === 1 ? '' : 's'}`;
 
-const weakText = { color: semanticColors.text.weak };
+const weakText = { color: semantic.colors.text.weak };
 
 const tableContainerStyles = css`
 	overflow-x: auto;
@@ -65,7 +61,7 @@ const numberStyles = css`
 
 const linkStyles = css`
 	overflow-wrap: anywhere;
-	color: ${semanticColors.text.link};
+	color: ${semantic.colors.text.link};
 	text-decoration: none;
 
 	&:hover {
@@ -75,10 +71,10 @@ const linkStyles = css`
 
 // The articles under a product, or the products under an article.
 const relatedListStyles = css`
-	${convertTypographyToEmotionStringStyle(semanticTypography.bodySm)};
+	${convertTypographyToEmotionStringStyle(semantic.typography.bodySm)};
 	display: grid;
-	gap: ${semanticSpacing.stackXxs};
-	margin: ${semanticSpacing.stackXs} 0 0;
+	gap: ${semantic.spacing.stackXxs};
+	margin: ${semantic.spacing.stackXs} 0 0;
 	padding: 0;
 	list-style: none;
 `;
@@ -86,7 +82,7 @@ const relatedListStyles = css`
 // Each article is its heading over its table of products, as each product is over its
 // retailers in an article's ProductList. The space between them tells one from the next.
 const articleStyles = css`
-	margin-bottom: ${semanticSpacing.stackLg};
+	margin-bottom: ${semantic.spacing.stackLg};
 `;
 
 // The article, its links to other tools, then how many of its products changed.
@@ -94,24 +90,32 @@ const articleHeaderStyles = css`
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	column-gap: ${semanticSpacing.stackSm};
-	row-gap: ${semanticSpacing.stackXxs};
-	margin-bottom: ${semanticSpacing.stackXs};
+	column-gap: ${semantic.spacing.stackSm};
+	row-gap: ${semantic.spacing.stackXxs};
+	margin-bottom: ${semantic.spacing.stackXs};
 `;
 
 // Bigger and bolder than the rows below, so each article stands out from its table.
 // Jumped to from the index, it stops a little below the top of the page.
 const articleHeadingStyles = css`
-	${convertTypographyToEmotionStringStyle(semanticTypography.bodyBoldMd)};
+	${convertTypographyToEmotionStringStyle(semantic.typography.bodyBoldMd)};
 	margin: 0;
-	scroll-margin-top: ${semanticSpacing.stackMd};
+	scroll-margin-top: ${semantic.spacing.stackMd};
 `;
 
 // The tool's favicon, sized to the link beside it and in the other icons' colour.
 const toolIconTheme: FaviconTheme = {
 	size: '100%',
-	color: { background: semanticColors.text.weak },
-	typography: { font: "normal 700 0.625rem/1 'GH Guardian Headline'" },
+	color: { background: semantic.colors.text.weak },
+	typography: {
+		font: {
+			fontFamily: "'GH Guardian Headline'",
+			fontWeight: '700',
+			fontSize: '0.625rem',
+			fontStyle: 'normal',
+			lineHeight: '1',
+		},
+	},
 };
 
 // Like the other icons, it turns the accent colour when its link is hovered.
@@ -122,13 +126,13 @@ const toolIconStyles = css`
 `;
 
 const backToIndexStyles = css`
-	${convertTypographyToEmotionStringStyle(semanticTypography.bodySm)};
+	${convertTypographyToEmotionStringStyle(semantic.typography.bodySm)};
 	margin-left: auto;
 `;
 
 const indexStyles = css`
-	margin-bottom: ${semanticSpacing.stackLg};
-	scroll-margin-top: ${semanticSpacing.stackMd};
+	margin-bottom: ${semantic.spacing.stackLg};
+	scroll-margin-top: ${semantic.spacing.stackMd};
 `;
 
 /** An article on the live site, from its CAPI ID. */
@@ -161,7 +165,10 @@ const ReportArticleLink = ({
 	const section = describeSection(articleUrl.split('/')[0] ?? '');
 	return (
 		<span>
-			<Badge size="xs" cssOverrides={sectionBadgeStyles(section.colour)}>
+			<Badge
+				size="xs"
+				dangerouslyOverrideCss={sectionBadgeStyles(section.colour)}
+			>
 				{section.name}
 			</Badge>
 			{anchorId ? (
@@ -211,19 +218,19 @@ export const ReportProductTable = ({
 		>
 			<TableHeader>
 				<TableColumnHeader isRowHeader>Product</TableColumnHeader>
-				<TableColumnHeader cssOverrides={numberStyles}>
+				<TableColumnHeader dangerouslyOverrideCss={numberStyles}>
 					Previous price
 				</TableColumnHeader>
-				<TableColumnHeader cssOverrides={numberStyles}>
+				<TableColumnHeader dangerouslyOverrideCss={numberStyles}>
 					Current price
 				</TableColumnHeader>
-				<TableColumnHeader cssOverrides={numberStyles}>
+				<TableColumnHeader dangerouslyOverrideCss={numberStyles}>
 					Previous availability
 				</TableColumnHeader>
-				<TableColumnHeader cssOverrides={numberStyles}>
+				<TableColumnHeader dangerouslyOverrideCss={numberStyles}>
 					Current availability
 				</TableColumnHeader>
-				<TableColumnHeader cssOverrides={numberStyles}>
+				<TableColumnHeader dangerouslyOverrideCss={numberStyles}>
 					Sync date
 				</TableColumnHeader>
 			</TableHeader>
@@ -232,7 +239,11 @@ export const ReportProductTable = ({
 					const articleUrls = articlesByProduct?.[record.productMerchantUrl];
 					return (
 						// By index, as a product can be in a report more than once.
-						<TableRow key={index} id={index} cssOverrides={productRowStyles}>
+						<TableRow
+							key={index}
+							id={index}
+							dangerouslyOverrideCss={productRowStyles}
+						>
 							<TableCell>
 								<ProductLink url={record.productMerchantUrl} />
 								{articleUrls &&
@@ -250,19 +261,19 @@ export const ReportProductTable = ({
 										</Typography>
 									))}
 							</TableCell>
-							<TableCell cssOverrides={numberStyles}>
+							<TableCell dangerouslyOverrideCss={numberStyles}>
 								{record.previous_price}
 							</TableCell>
-							<TableCell cssOverrides={numberStyles}>
+							<TableCell dangerouslyOverrideCss={numberStyles}>
 								{record.current_price}
 							</TableCell>
-							<TableCell cssOverrides={numberStyles}>
+							<TableCell dangerouslyOverrideCss={numberStyles}>
 								{record.previous_availability}
 							</TableCell>
-							<TableCell cssOverrides={numberStyles}>
+							<TableCell dangerouslyOverrideCss={numberStyles}>
 								{record.current_availability}
 							</TableCell>
-							<TableCell cssOverrides={numberStyles}>
+							<TableCell dangerouslyOverrideCss={numberStyles}>
 								{/* As the lists show a date, with its time on hover. */}
 								<time
 									dateTime={record.syncDate}
@@ -292,7 +303,7 @@ const ReportArticleIndex = ({ articles }: { articles: AffectedArticle[] }) => (
 		>
 			<TableHeader>
 				<TableColumnHeader isRowHeader>Article</TableColumnHeader>
-				<TableColumnHeader cssOverrides={numberStyles}>
+				<TableColumnHeader dangerouslyOverrideCss={numberStyles}>
 					Changed products
 				</TableColumnHeader>
 			</TableHeader>
@@ -305,7 +316,7 @@ const ReportArticleIndex = ({ articles }: { articles: AffectedArticle[] }) => (
 								anchorId={articleAnchorId(index)}
 							/>
 						</TableCell>
-						<TableCell cssOverrides={numberStyles}>
+						<TableCell dangerouslyOverrideCss={numberStyles}>
 							{countProducts(records)}
 						</TableCell>
 					</TableRow>
@@ -355,7 +366,7 @@ export const ReportArticleGroups = ({
 								<Favicon
 									letter="F"
 									theme={toolIconTheme}
-									cssOverrides={toolIconStyles}
+									dangerouslyOverrideCss={toolIconStyles}
 								/>
 							}
 						/>
@@ -363,7 +374,7 @@ export const ReportArticleGroups = ({
 					<Typography variant="bodySm" theme={weakText}>
 						{countOf(countProducts(records), 'changed product')}
 					</Typography>
-					<Link href={`#${indexId}`} cssOverrides={backToIndexStyles}>
+					<Link href={`#${indexId}`} dangerouslyOverrideCss={backToIndexStyles}>
 						↑ Back to index
 					</Link>
 				</div>
