@@ -1,4 +1,49 @@
+import { AlertBanner } from '@guardian/stand/AlertBanner';
+import { Button } from '@guardian/stand/Button';
+import { Layout } from '@guardian/stand/Layout';
 import { useEffect } from 'react';
+import type { PressEvent } from 'react-aria-components';
+
+const snowPreferenceKey = 'affiliate-products:snow:enabled';
+
+export const readSnowPreference = () => {
+	try {
+		return localStorage.getItem(snowPreferenceKey) !== 'false';
+	} catch {
+		return true;
+	}
+};
+
+export const writeSnowPreference = (enabled: boolean) => {
+	try {
+		localStorage.setItem(snowPreferenceKey, String(enabled));
+	} catch {
+		// The preference still applies until the page is reloaded.
+	}
+};
+
+export const SnowBanner = ({
+	snowEnabled,
+	toggleSnow,
+}: {
+	snowEnabled: boolean;
+	toggleSnow: (e: PressEvent) => void;
+}) =>
+	isChristmasWeek(new Date()) && (
+		<Layout.AlertBanner>
+			<AlertBanner level="success" showIcon={true}>
+				Merry Christmas from the Filter dev team!{' '}
+				<Button
+					variant="secondary"
+					size="xs"
+					aria-pressed={snowEnabled}
+					onPress={toggleSnow}
+				>
+					Snow: {snowEnabled ? 'on' : 'off'}
+				</Button>
+			</AlertBanner>
+		</Layout.AlertBanner>
+	);
 
 export function isChristmasWeek(date: Date): boolean {
 	const christmas = new Date(date.getFullYear(), 11, 25);
@@ -94,14 +139,15 @@ function startSnow(): () => void {
 	};
 }
 
-export function Snow() {
+export function Snow({ enabled }: { enabled: boolean }) {
 	useEffect(() => {
 		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 		let stopSnow: (() => void) | undefined;
 		let timer: ReturnType<typeof setTimeout>;
 
 		function updateSnow() {
-			const letItSnow = isChristmasWeek(new Date()) && !reducedMotion.matches;
+			const letItSnow =
+				enabled && isChristmasWeek(new Date()) && !reducedMotion.matches;
 			if (letItSnow && !stopSnow) {
 				stopSnow = startSnow();
 			} else if (!letItSnow && stopSnow) {
@@ -129,7 +175,7 @@ export function Snow() {
 			reducedMotion.removeEventListener('change', updateSnow);
 			stopSnow?.();
 		};
-	}, []);
+	}, [enabled]);
 
 	return null;
 }
