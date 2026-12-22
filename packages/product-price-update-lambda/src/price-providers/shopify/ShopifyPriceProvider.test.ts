@@ -1,8 +1,10 @@
+import type { Product } from '@common/models';
 import { jest } from '@jest/globals';
 import { mockRegisterMetric } from '@mocks/CloudwatchMock';
 import '@mocks/ConfigMock';
 import { mockGetParametersFromParameterStore } from '@mocks/ParameterStoreMock';
 import { buildProduct } from '@mocks/ProductFixtures';
+import type { PriceRequest } from '@price-update/price-providers/PriceProvider';
 import type * as ShopifyPriceProviderModule from './ShopifyPriceProvider';
 
 let ShopifyPriceProvider: typeof ShopifyPriceProviderModule.ShopifyPriceProvider;
@@ -51,8 +53,25 @@ afterEach(() => {
 	jest.useRealTimers();
 });
 
+/**
+ * Tests price each product from its stored URL, so the retailer URL is the same
+ * as the stored one unless a test passes an explicit request.
+ */
 function provider() {
-	return new ShopifyPriceProvider();
+	const shopify = new ShopifyPriceProvider();
+	return {
+		async refreshPrices(products: Product[]) {
+			const result = await shopify.refreshPrices(products.map(request));
+			return {
+				updated: result.updated,
+				notUpdated: result.notUpdated.map(({ product }) => product),
+			};
+		},
+	};
+}
+
+function request(product: Product): PriceRequest {
+	return { product, retailerUrl: product.productMerchantUrl };
 }
 
 describe('refreshPrices', () => {
@@ -208,6 +227,31 @@ describe('refreshPrices', () => {
 			notUpdated: [product],
 		});
 		expect(mockFetch).not.toHaveBeenCalled();
+	});
+});
+
+describe('wrapped links', () => {
+	it('fetches the retailer product JSON but keeps the stored URL', async () => {
+		const wrappedUrl =
+			'https://go.skimresources.com/?id=123&url=https%3A%2F%2Fshop.example.com%2Fproducts%2Fthing';
+		const product = buildProduct({
+			productMerchantUrl: wrappedUrl,
+			region: 'US',
+			price: 10,
+			currency: 'USD',
+			updatedAt: Date.now() - 60_000,
+		});
+		mockFetch.mockResolvedValue(jsonResponse(shopifyProduct(['24.50'], 'USD')));
+
+		const result = await new ShopifyPriceProvider().refreshPrices([
+			{ product, retailerUrl: 'https://shop.example.com/products/thing' },
+		]);
+
+		expect(requestedUrl()).toBe('https://shop.example.com/products/thing.json');
+		expect(result.updated[0]).toMatchObject({
+			productMerchantUrl: wrappedUrl,
+			price: 24.5,
+		});
 	});
 });
 

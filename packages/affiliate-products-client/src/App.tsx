@@ -31,6 +31,12 @@ import { PriceEditingContext } from './PriceEditing';
 import { stage } from './ProdData';
 import { ReportPage } from './ReportPage';
 import { Sidebar } from './Sidebar';
+import {
+	readSnowPreference,
+	Snow,
+	SnowBanner,
+	writeSnowPreference,
+} from './Snow';
 import { StarredContext } from './Starred';
 import { stageBannerTheme } from './style';
 import { TopToolbar } from './TopToolbar';
@@ -136,6 +142,7 @@ const publishedGroup = (
 
 export const App = () => {
 	const [userData, setUserData] = useState<User>();
+	const [snowEnabled, setSnowEnabled] = useState(readSnowPreference);
 	const {
 		view,
 		page,
@@ -150,6 +157,11 @@ export const App = () => {
 		setLivePricing,
 		setPath,
 	} = useListParams();
+	const toggleSnow = () => {
+		const enabled = !snowEnabled;
+		writeSnowPreference(enabled);
+		setSnowEnabled(enabled);
+	};
 	const [fetched, setFetched] = useState<{
 		params: ListParams;
 		state: ArticlesState;
@@ -331,7 +343,9 @@ export const App = () => {
 	return (
 		<>
 			<Global styles={globalStyles} />
+			<Snow enabled={snowEnabled} />
 			<Layout>
+				<SnowBanner snowEnabled={snowEnabled} toggleSnow={toggleSnow} />
 				{stage !== 'PROD' && (
 					<Layout.AlertBanner>
 						<AlertBanner

@@ -9,7 +9,10 @@ import {
 	AmazonGetItemsResponseSchema,
 	type AmazonItem,
 } from '@price-update/price-providers/amazon/amazonModels';
-import { PriceProvider } from '@price-update/price-providers/PriceProvider';
+import {
+	PriceProvider,
+	type PriceRequest,
+} from '@price-update/price-providers/PriceProvider';
 
 const AMAZON_CREATORS_API_BASE_URL = 'https://creatorsapi.amazon/catalog/v1';
 const MARKETPLACE: Record<Region, string> = {
@@ -32,9 +35,9 @@ export class AmazonPriceProvider extends PriceProvider {
 		super('amazon');
 	}
 
-	protected async fetchPrices(products: Product[]): Promise<Product[]> {
-		console.log(`Fetching Amazon prices for ${products.length} products`);
-		const withAsin = this.extractAsins(products);
+	protected async fetchPrices(requests: PriceRequest[]): Promise<Product[]> {
+		console.log(`Fetching Amazon prices for ${requests.length} products`);
+		const withAsin = this.extractAsins(requests);
 		const itemsByKey = await this.fetchItemData(withAsin);
 		return this.updateProducts(withAsin, itemsByKey);
 	}
@@ -45,13 +48,11 @@ export class AmazonPriceProvider extends PriceProvider {
 		return `${region}:${asin}`;
 	}
 
-	private extractAsins(products: Product[]): ProductWithAsin[] {
+	private extractAsins(requests: PriceRequest[]): ProductWithAsin[] {
 		const withAsin: ProductWithAsin[] = [];
 
-		for (const product of products) {
-			const match = AmazonPriceProvider.ASIN_REGEX.exec(
-				product.productMerchantUrl,
-			);
+		for (const { product, retailerUrl } of requests) {
+			const match = AmazonPriceProvider.ASIN_REGEX.exec(retailerUrl);
 
 			if (!match) {
 				console.log('AmazonAsinExtractionFailed', product.productMerchantUrl);
