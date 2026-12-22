@@ -18,12 +18,16 @@ export function createCrier(
 	{
 		appName,
 		stage,
+		crierRelayRoleName,
 	}: {
 		appName: string;
 		stage: string;
+		crierRelayRoleName: string;
 	},
 ) {
-	const crierEventBridge = new CrierEventbridge(scope, 'Crier');
+	const crierEventBridge = new CrierEventbridge(scope, 'Crier', {
+		crierRelayRoleName,
+	});
 
 	const crierEventBus = EventBus.fromEventBusName(
 		scope,

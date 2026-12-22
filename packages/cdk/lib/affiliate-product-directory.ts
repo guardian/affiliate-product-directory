@@ -15,6 +15,7 @@ import { createTool } from './tool';
 
 interface AffiliateProductDirectoryProps extends GuStackProps {
 	toolDomainName: string;
+	crierRelayRoleName: string;
 }
 
 export class AffiliateProductDirectory extends GuStack {
@@ -140,6 +141,7 @@ export class AffiliateProductDirectory extends GuStack {
 		const { crierEventBus, crierDlq } = createCrier(this, {
 			appName,
 			stage,
+			crierRelayRoleName: props.crierRelayRoleName,
 		});
 
 		connectDirectoryUpdateLambdaToCrier(this, {

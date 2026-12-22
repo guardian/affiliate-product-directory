@@ -2,6 +2,8 @@
 
 This script was used to create the initial backfill of products into the product directory DB.
 
+**Note:** Recent changes limit who can send Crier events. This backfill is not blocked by those changes, but the credentials below may need separate permission before the command will work.
+
 To execute the backfill you need to run two commands: a script and an AWS CLI command.
 
 ### Prerequisites

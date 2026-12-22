@@ -8,6 +8,8 @@ import { FrontendAccountEventbridgeConnection } from '../lib/capi-side-eventbrid
  * @see https://github.com/guardian/cdk/blob/main/src/experimental/riff-raff-yaml-file/README.md
  */
 const app = new GuRoot();
+const codeCrierRelayRoleName = 'affiliate-product-directory-crier-relay-CODE';
+const prodCrierRelayRoleName = 'affiliate-product-directory-crier-relay-PROD';
 
 new AffiliateProductDirectory(app, 'AffiliateProductDirectoryLambda-CODE', {
 	stack: 'frontend',
@@ -17,6 +19,7 @@ new AffiliateProductDirectory(app, 'AffiliateProductDirectoryLambda-CODE', {
 	},
 	app: 'affiliate-product-directory',
 	toolDomainName: 'affiliate-products.code.dev-gutools.co.uk',
+	crierRelayRoleName: codeCrierRelayRoleName,
 });
 new AffiliateProductDirectory(app, 'AffiliateProductDirectoryLambda-PROD', {
 	stack: 'frontend',
@@ -26,6 +29,7 @@ new AffiliateProductDirectory(app, 'AffiliateProductDirectoryLambda-PROD', {
 	},
 	app: 'affiliate-product-directory',
 	toolDomainName: 'affiliate-products.gutools.co.uk',
+	crierRelayRoleName: prodCrierRelayRoleName,
 });
 
 new FrontendAccountEventbridgeConnection(
@@ -36,6 +40,7 @@ new FrontendAccountEventbridgeConnection(
 		stage: 'CODE',
 		env: { region: 'eu-west-1' },
 		app: 'frontend-crier-infra',
+		crierRelayRoleName: codeCrierRelayRoleName,
 	},
 );
 new FrontendAccountEventbridgeConnection(
@@ -46,5 +51,6 @@ new FrontendAccountEventbridgeConnection(
 		stage: 'PROD',
 		env: { region: 'eu-west-1' },
 		app: 'frontend-crier-infra',
+		crierRelayRoleName: prodCrierRelayRoleName,
 	},
 );
