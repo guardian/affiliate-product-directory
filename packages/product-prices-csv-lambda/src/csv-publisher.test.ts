@@ -32,7 +32,7 @@ describe('publishPricesCsv', () => {
 		await publishPricesCsv();
 
 		expect(mockGetAllProducts).toHaveBeenCalledTimes(1);
-		expect(mockGetAllProducts).toHaveBeenCalledWith({});
+		expect(mockGetAllProducts).toHaveBeenCalledWith();
 	});
 
 	it('writes every product still in the directory that has a price', async () => {

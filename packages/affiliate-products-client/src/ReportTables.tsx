@@ -21,8 +21,9 @@ import {
 import { Typography } from '@guardian/stand/Typography';
 import { convertTypographyToEmotionStringStyle } from '@guardian/stand/utils';
 import { ArticleLink, articleLinksStyles } from './ArticleRow';
-import { formatDate, formatDateTime } from './formatDate';
+import { DateWithTime } from './DateWithTime';
 import { ComposerIcon, LiveSiteIcon } from './icons';
+import { AvailabilityCells, PriceCells } from './ReportChanges';
 import { describeSection } from './sections';
 import { accent, sectionBadgeStyles } from './style';
 
@@ -31,18 +32,18 @@ export const countOf = (count: number, noun: string) =>
 
 const weakText = { color: semanticColors.text.weak };
 
-const tableContainerStyles = css`
+export const tableContainerStyles = css`
 	overflow-x: auto;
 `;
 
-const tableStyles = css`
+export const tableStyles = css`
 	width: 100%;
 	min-width: 56rem;
 `;
 
 // Stand centres a row's cells. A product's articles make its row taller, so its cells are
 // lined up with the first line instead, level with the product's link.
-const productRowStyles = css`
+export const productRowStyles = css`
 	align-items: baseline;
 `;
 
@@ -57,7 +58,7 @@ const smoothScrollStyles = css`
 	}
 `;
 
-const numberStyles = css`
+export const numberStyles = css`
 	text-align: right;
 	font-variant-numeric: tabular-nums;
 	white-space: nowrap;
@@ -132,7 +133,7 @@ const indexStyles = css`
 `;
 
 /** An article on the live site, from its CAPI ID. */
-const liveUrl = (articleUrl: string) =>
+export const liveUrl = (articleUrl: string) =>
 	`https://www.theguardian.com/${articleUrl}`;
 
 /** The tool's article list, showing just this article, as a search for it does. */
@@ -189,6 +190,36 @@ const ProductLink = ({ url }: { url: string }) => (
 );
 
 /**
+ * A product's link, for a table's first cell, over the articles it's in, if they're
+ * given: undefined if they couldn't be read, or where it's clear which article it's in.
+ */
+export const ProductWithArticles = ({
+	url,
+	articleUrls,
+}: {
+	url: string;
+	articleUrls?: string[];
+}) => (
+	<>
+		<ProductLink url={url} />
+		{articleUrls &&
+			(articleUrls.length > 0 ? (
+				<ul css={relatedListStyles}>
+					{articleUrls.map((articleUrl) => (
+						<li key={articleUrl}>
+							<ReportArticleLink articleUrl={articleUrl} />
+						</li>
+					))}
+				</ul>
+			) : (
+				<Typography element="div" variant="bodyXs" theme={weakText}>
+					In no articles
+				</Typography>
+			))}
+	</>
+);
+
+/**
  * A report's records in Stand's table, a row for each. Given the articles each product is
  * in, they're listed under the product.
  */
@@ -228,52 +259,22 @@ export const ReportProductTable = ({
 				</TableColumnHeader>
 			</TableHeader>
 			<TableBody>
-				{records.map((record, index) => {
-					const articleUrls = articlesByProduct?.[record.productMerchantUrl];
-					return (
-						// By index, as a product can be in a report more than once.
-						<TableRow key={index} id={index} cssOverrides={productRowStyles}>
-							<TableCell>
-								<ProductLink url={record.productMerchantUrl} />
-								{articleUrls &&
-									(articleUrls.length > 0 ? (
-										<ul css={relatedListStyles}>
-											{articleUrls.map((articleUrl) => (
-												<li key={articleUrl}>
-													<ReportArticleLink articleUrl={articleUrl} />
-												</li>
-											))}
-										</ul>
-									) : (
-										<Typography element="div" variant="bodyXs" theme={weakText}>
-											In no articles
-										</Typography>
-									))}
-							</TableCell>
-							<TableCell cssOverrides={numberStyles}>
-								{record.previous_price}
-							</TableCell>
-							<TableCell cssOverrides={numberStyles}>
-								{record.current_price}
-							</TableCell>
-							<TableCell cssOverrides={numberStyles}>
-								{record.previous_availability}
-							</TableCell>
-							<TableCell cssOverrides={numberStyles}>
-								{record.current_availability}
-							</TableCell>
-							<TableCell cssOverrides={numberStyles}>
-								{/* As the lists show a date, with its time on hover. */}
-								<time
-									dateTime={record.syncDate}
-									title={formatDateTime(record.syncDate)}
-								>
-									{formatDate(record.syncDate)}
-								</time>
-							</TableCell>
-						</TableRow>
-					);
-				})}
+				{records.map((record, index) => (
+					// By index, as a product can be in a report more than once.
+					<TableRow key={index} id={index} cssOverrides={productRowStyles}>
+						<TableCell>
+							<ProductWithArticles
+								url={record.productMerchantUrl}
+								articleUrls={articlesByProduct?.[record.productMerchantUrl]}
+							/>
+						</TableCell>
+						<PriceCells record={record} />
+						<AvailabilityCells record={record} />
+						<TableCell cssOverrides={numberStyles}>
+							<DateWithTime date={record.syncDate} />
+						</TableCell>
+					</TableRow>
+				))}
 			</TableBody>
 		</Table>
 	</div>

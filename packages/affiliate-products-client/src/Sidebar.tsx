@@ -12,6 +12,7 @@ import {
 import { useId, useState } from 'react';
 import { sections } from './sections';
 import type { ToolView } from './types';
+import { toolViews } from './types';
 
 // Below md the sidebar sits above the list, rather than beside it.
 const sidebarStyles = css`
@@ -245,7 +246,7 @@ export const Sidebar = ({
 		cssOverrides={sidebarStyles}
 	>
 		<div css={navigationStyles}>
-			{(['articles', 'report'] as const).map((destination) => (
+			{toolViews.map(({ view: destination, name }) => (
 				<button
 					key={destination}
 					type="button"
@@ -253,7 +254,7 @@ export const Sidebar = ({
 					aria-current={view === destination ? 'page' : undefined}
 					onClick={() => onViewChange(destination)}
 				>
-					{destination === 'articles' ? 'Articles' : 'Report'}
+					{name}
 				</button>
 			))}
 		</div>
