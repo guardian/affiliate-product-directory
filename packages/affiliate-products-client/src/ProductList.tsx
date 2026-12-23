@@ -18,19 +18,22 @@ import {
 } from '@guardian/stand/Table';
 import { Typography } from '@guardian/stand/Typography';
 import { convertTypographyToEmotionStringStyle } from '@guardian/stand/utils';
-import { useState } from 'react';
+import { useContext, useState } from 'react';
+import { disablePrice, enablePrice } from './api/disabledPrice';
 import { ButtonPreview } from './ButtonPreview';
 import { type Currency, currencySymbol } from './currency';
 import { formatDate, formatDateTime } from './formatDate';
 import { formatPrice } from './formatPrice';
+import { PriceEditingContext } from './PriceEditing';
 import { PriceOverrideModal } from './PriceOverrideModal';
 import { hasPriceGap, priceDifference } from './productStats';
-import { priceGapAccent } from './style';
+import { disabledAccent, priceGapAccent } from './style';
 
 // The columns are fixed so that a long URL is cut short rather than stretching its column.
-const columns = { sm: 'minmax(0, 1fr) 5.5rem 7rem 6.5rem 30%' };
+// The last fits its Disable heading, and takes that room from the retailer.
+const columns = { sm: 'minmax(0, 1fr) 5.5rem 7rem 6.5rem 30% 4.5rem' };
 // Composer's narrow panel has room for just the prices, so the rest goes under the retailer.
-const compactColumns = { sm: 'minmax(0, 1fr) 5.5rem 5.5rem' };
+const compactColumns = { sm: 'minmax(0, 1fr) 5.5rem 5.5rem 4.5rem' };
 
 const weakText = { color: semanticColors.text.weak };
 
@@ -150,6 +153,22 @@ const plainIconStyles = css`
 	}
 `;
 
+// The disable button of a product that's disabled, in the row's red.
+const disabledIconTheme = {
+	tertiary: {
+		shared: {
+			...plainIconTheme.tertiary.shared,
+			color: disabledAccent.text,
+		},
+	},
+};
+
+const disabledRowStyles = css`
+	background-color: ${disabledAccent.tint};
+`;
+
+const disabledTextTheme = { color: disabledAccent.text };
+
 /** A link's price in the directory, with a button to set it by hand where that's allowed. */
 const CurrentPrice = ({
 	link,
@@ -163,7 +182,7 @@ const CurrentPrice = ({
 	const [editing, setEditing] = useState(false);
 	// Where the edit button was when pressed, so the embed can open the modal beside it.
 	const [anchorTop, setAnchorTop] = useState<number>();
-	const { currency, price, updatedBy } = link;
+	const { currency, price, updatedBy, disabled } = link;
 	const shown =
 		currency !== undefined && price !== undefined ? (
 			formatCurrentPrice(currency, price)
@@ -180,7 +199,13 @@ const CurrentPrice = ({
 				size="xs"
 				theme={plainIconTheme}
 				cssOverrides={plainIconStyles}
-				ariaLabel={`${updatedBy === 'manualOverride' ? 'Change' : 'Set'} the price at ${link.retailer ?? link.url} by hand`}
+				ariaLabel={
+					disabled
+						? `Enable the price at ${link.retailer ?? link.url} to set it by hand`
+						: `${updatedBy === 'manualOverride' ? 'Change' : 'Set'} the price at ${link.retailer ?? link.url} by hand`
+				}
+				// A disabled product's price isn't used, so it isn't set by hand either.
+				isDisabled={disabled}
 				onPress={(event) => {
 					setAnchorTop(event.target.getBoundingClientRect().top);
 					setEditing(true);
@@ -197,6 +222,70 @@ const CurrentPrice = ({
 				/>
 			)}
 		</span>
+	);
+};
+
+/**
+ * A button to stop a link's price being used in articles, which then show the price
+ * written in them, or to let them use it again. Its eye is open while articles use the
+ * price. It changes every article that links to the URL, and disabling removes any manual
+ * price, which its label says: Stand shows the label as the button's tooltip.
+ */
+const DisableToggle = ({ link }: { link: ProductLink }) => {
+	const { onPriceEdit, draftRegion } = useContext(PriceEditingContext);
+	const [saving, setSaving] = useState(false);
+	const [error, setError] = useState<string>();
+	const { currency, price, updatedBy, disabled } = link;
+	const where = link.retailer ?? link.url;
+	const manualPrice =
+		updatedBy === 'manualOverride' &&
+		currency !== undefined &&
+		price !== undefined
+			? `, and remove its manual price of ${formatCurrentPrice(currency, price)}`
+			: '';
+	const action = disabled
+		? `Use the price at ${where} in articles again`
+		: `Stop using the price at ${where} in articles${manualPrice}`;
+
+	const toggle = async () => {
+		setSaving(true);
+		setError(undefined);
+		const result = await (
+			disabled ? enablePrice(link.url) : disablePrice(link.url, draftRegion)
+		).catch(() => ({
+			error: `The price couldn’t be ${disabled ? 'enabled' : 'disabled'}.`,
+		}));
+		setSaving(false);
+		if (result) {
+			setError(result.error);
+			return;
+		}
+		onPriceEdit();
+	};
+
+	return (
+		<div>
+			<IconButton
+				symbol={disabled ? 'visibility_off' : 'visibility'}
+				variant="tertiary"
+				size="xs"
+				theme={disabled ? disabledIconTheme : plainIconTheme}
+				cssOverrides={disabled ? undefined : plainIconStyles}
+				ariaLabel={action}
+				isDisabled={saving}
+				onPress={() => void toggle()}
+			/>
+			{error && (
+				<Typography
+					element="div"
+					variant="bodyXs"
+					theme={disabledTextTheme}
+					role="alert"
+				>
+					{error}
+				</Typography>
+			)}
+		</div>
 	);
 };
 
@@ -226,7 +315,11 @@ const renderLinkRow = (
 	const difference = priceDifference(link);
 	const gap = hasPriceGap(link);
 	return (
-		<TableRow key={url} id={url}>
+		<TableRow
+			key={url}
+			id={url}
+			cssOverrides={link.disabled ? disabledRowStyles : undefined}
+		>
 			<TableCell>
 				<div css={compact && compactRetailerStyles}>
 					<ButtonPreview link={link}>
@@ -311,6 +404,9 @@ const renderLinkRow = (
 				)}
 			</TableCell>
 			{!compact && renderDetailCells(link)}
+			<TableCell>
+				<DisableToggle link={link} />
+			</TableCell>
 		</TableRow>
 	);
 };
@@ -397,6 +493,7 @@ const ProductTable = ({
 				</TableColumnHeader>
 				{!compact && <TableColumnHeader>Updated</TableColumnHeader>}
 				{!compact && <TableColumnHeader>Link</TableColumnHeader>}
+				<TableColumnHeader>Disable</TableColumnHeader>
 			</TableHeader>
 			<TableBody>
 				{links.map((link) =>

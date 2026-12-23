@@ -73,6 +73,13 @@ export const priceGapAccent = {
 	text: semanticColors.text.warning,
 };
 
+// A product whose price an editor has disabled, so that articles don't use it, is marked in
+// Stand's red: a tinted row in the product list.
+export const disabledAccent = {
+	tint: baseColors.red[900],
+	text: semanticColors.text.error,
+};
+
 // A starred article's star, in Stand's yellow.
 export const starColour = baseColors.yellow[500];
 
