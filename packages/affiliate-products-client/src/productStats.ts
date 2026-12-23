@@ -65,8 +65,12 @@ export const priceDifference = ({
 // point is a little under 0.3, so it's compared with this much room.
 const tolerance = 1e-9;
 
-/** Whether a link's Current price is far enough from the article's to be checked. */
+/**
+ * Whether a link's Current price is far enough from the article's to be checked. Never for
+ * a disabled link, as articles don't use its price.
+ */
 export const hasPriceGap = (link: ProductLink): boolean =>
+	!link.disabled &&
 	Math.abs(priceDifference(link) ?? 0) >= priceGapThreshold - tolerance;
 
 /** How many of an article's links have a Current price far from the article's. */

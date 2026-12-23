@@ -25,6 +25,8 @@ Each link has its URL, its label, its retailer (from a product card, or the end 
 
 Each product link also carries the directory's latest price for its URL: `currency`, `price`, `updatedAt` and `updatedBy` (the price provider that set it). They are missing if the directory doesn't have the URL as an active product, or has it but hasn't priced it yet. On every request the server looks up the page's product URLs in the stage's pricing table, with strongly consistent reads, so the tool always shows the table as it is, including a change made just before. Nothing is cached between requests. If the table can't be read, `/api/articles` fails.
 
+A link's `disabled` is `true` when an editor has stopped its product's price being used in articles, with the Disable column's button. `POST /api/disabledPrice` with `{ productMerchantUrl }` disables it, and `DELETE /api/disabledPrice` enables it again. A disabled product is left out of the prices CSV, so articles show the price written in them, but the price providers keep pricing it, so the tool still shows its latest price, in a red row. Disabling removes any manual price, and a disabled product's price can't be set by hand. The flag belongs to the URL, so it applies in every article that links to it. In Composer's embed, `region` is sent too, so a draft's link that the directory doesn't have yet is added to it, disabled.
+
 The tool also has a Report view, linked from the sidebar. Its product price, availability and sync-date rows are illustrative stub data until a reporting data source is connected.
 
 ## Link counts
