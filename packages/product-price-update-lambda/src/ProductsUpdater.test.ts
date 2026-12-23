@@ -4,6 +4,7 @@ import { jest } from '@jest/globals';
 import { mockAmazonRefreshPrices } from '@mocks/AmazonPriceProviderMock';
 import {
 	mockGetAllProducts,
+	mockGetProductPrice,
 	mockUpdateProducts,
 } from '@mocks/DatabaseServiceMock';
 import { buildProduct } from '@mocks/ProductFixtures';
@@ -499,5 +500,31 @@ describe('getPreviewPrices', () => {
 		expect(mockSkimlinksRefreshPrices).not.toHaveBeenCalled();
 		expect(results).toEqual([product]);
 		expect(mockUpdateProducts).toHaveBeenCalledWith({ items: [] });
+	});
+
+	it('returns the product as it is in the table if it was disabled while being previewed', async () => {
+		const product = buildProduct({
+			productMerchantUrl: 'https://amazon.com/dp/1',
+		});
+		const disabled: Product = {
+			productMerchantUrl: product.productMerchantUrl,
+			region: 'GB',
+			disabled: 'true',
+		};
+		// Not in the directory when read, then added, disabled, before the preview is saved.
+		mockGetProductPrice
+			.mockResolvedValueOnce(undefined)
+			.mockResolvedValueOnce(disabled);
+		mockAmazonRefreshPrices.mockResolvedValueOnce({
+			updated: [product],
+			notUpdated: [],
+		});
+		mockUpdateProducts.mockResolvedValueOnce({
+			skipped: [product.productMerchantUrl],
+		});
+
+		const results = await updater().getPreviewPrices([product]);
+
+		expect(results).toEqual([disabled]);
 	});
 });

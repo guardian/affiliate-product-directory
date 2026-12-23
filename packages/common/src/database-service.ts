@@ -22,6 +22,12 @@ import {
 	getArticleProductFromDynamoRecord,
 } from './models';
 
+/** That the item in the table is still disabled, or still not, as this item is. */
+const disabledCondition = (item: Product) =>
+	item.disabled === 'true'
+		? 'disabled = :disabled'
+		: 'attribute_not_exists(disabled)';
+
 export class DynamoService {
 	constructor(
 		stage: string,
@@ -148,10 +154,10 @@ export class DynamoService {
 	 * Writes the items to the table, replacing each whole item. Each is written on its own,
 	 * 25 at a time.
 	 *
-	 * With `updatedAtCutoff`, an item is only written if the one in the table was last
-	 * updated before the cutoff (or never has been), isn't marked removed, and is still
-	 * disabled or not as the item says, so that a product disabled or enabled since it was
-	 * read isn't changed back. The URLs of those left alone are returned.
+	 * An item is only written if the one in the table is still disabled or not as the item
+	 * says, so that a product disabled or enabled since it was read isn't changed back. With
+	 * `updatedAtCutoff`, it must also have been last updated before the cutoff (or never have
+	 * been) and not be marked removed. The URLs of those left alone are returned.
 	 */
 	async updateProducts({
 		items,
@@ -190,13 +196,63 @@ export class DynamoService {
 				new PutCommand({
 					TableName: this.pricingTableName,
 					Item: item,
-					...(updatedAtCutoff !== undefined && {
-						ConditionExpression: `(attribute_not_exists(updatedAt) OR updatedAt < :updatedAtCutoff) AND (attribute_not_exists(removed) OR removed <> :removed) AND ${item.disabled === 'true' ? 'disabled = :disabled' : 'attribute_not_exists(disabled)'}`,
-						ExpressionAttributeValues: {
-							':updatedAtCutoff': updatedAtCutoff,
-							':removed': 'true',
-							...(item.disabled === 'true' && { ':disabled': 'true' }),
-						},
+					...(updatedAtCutoff === undefined
+						? {
+								ConditionExpression: disabledCondition(item),
+								...(item.disabled === 'true' && {
+									ExpressionAttributeValues: { ':disabled': 'true' },
+								}),
+							}
+						: {
+								ConditionExpression: `(attribute_not_exists(updatedAt) OR updatedAt < :updatedAtCutoff) AND (attribute_not_exists(removed) OR removed <> :removed) AND ${disabledCondition(item)}`,
+								ExpressionAttributeValues: {
+									':updatedAtCutoff': updatedAtCutoff,
+									':removed': 'true',
+									...(item.disabled === 'true' && { ':disabled': 'true' }),
+								},
+							}),
+				}),
+			);
+			return true;
+		} catch (err) {
+			if (err instanceof ConditionalCheckFailedException) {
+				return false;
+			}
+			throw err;
+		}
+	}
+
+	/**
+	 * Writes the item, replacing the whole item, only if the one in the table is still as it
+	 * was read: its `updatedAt`, `disabled` and `removed` unchanged, or, if it wasn't there,
+	 * still not there. Returns whether it was written, so a change made since the read, such
+	 * as a price update or a product being disabled, is never overwritten.
+	 */
+	async replaceProduct(
+		item: Product,
+		read: Product | undefined,
+	): Promise<boolean> {
+		const fields = ['updatedAt', 'disabled', 'removed'] as const;
+		const conditions = read
+			? fields.map((field) =>
+					read[field] === undefined
+						? `attribute_not_exists(${field})`
+						: `${field} = :${field}`,
+				)
+			: ['attribute_not_exists(productMerchantUrl)'];
+		const values = Object.fromEntries(
+			fields.flatMap((field) =>
+				read?.[field] === undefined ? [] : [[`:${field}`, read[field]]],
+			),
+		);
+		try {
+			await this.docClient.send(
+				new PutCommand({
+					TableName: this.pricingTableName,
+					Item: item,
+					ConditionExpression: conditions.join(' AND '),
+					...(Object.keys(values).length > 0 && {
+						ExpressionAttributeValues: values,
 					}),
 				}),
 			);

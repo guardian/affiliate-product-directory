@@ -89,11 +89,23 @@ export class ProductsUpdater {
 		]);
 
 		const allProducts = [...amazon.updated, ...other.updated];
-		await this.dynamoService.updateProducts({
+		const { skipped } = await this.dynamoService.updateProducts({
 			items: allProducts,
 		});
+		// A product disabled or enabled since it was read is left as it is in the table, so
+		// that's what is returned for it.
+		const skippedUrls = new Set(skipped);
+		const current = await Promise.all(
+			allProducts.map(async (product) =>
+				skippedUrls.has(product.productMerchantUrl)
+					? ((await this.dynamoService.getProductPrice(
+							product.productMerchantUrl,
+						)) ?? product)
+					: product,
+			),
+		);
 
-		return [...manualOverrides, ...allProducts];
+		return [...manualOverrides, ...current];
 	}
 
 	/** Tries each provider in turn, passing on only the products the previous ones couldn't price. */
