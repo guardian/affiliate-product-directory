@@ -61,6 +61,7 @@ export const EmbedProductsResponseSchema = z.object({
 			updatedBy: true,
 			expiresAt: true,
 			availability: true,
+			disabled: true,
 			notInDirectory: true,
 		}),
 	),

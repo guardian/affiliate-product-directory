@@ -62,6 +62,43 @@ describe('embedProducts', () => {
 		});
 	});
 
+	it('marks disabled products, with their price if they have one', async () => {
+		const getProductsByUrl = pricingTable([
+			{
+				productMerchantUrl: amazonUrl,
+				region: 'GB',
+				price: 499,
+				currency: 'GBP',
+				updatedAt: 1,
+				updatedBy: 'amazon',
+				disabled: true,
+			},
+			{ productMerchantUrl: johnLewisUrl, region: 'GB', disabled: true },
+		]);
+
+		const result = await embedProducts(
+			{ region: 'GB', urls: [amazonUrl, johnLewisUrl] },
+			getProductsByUrl,
+			noPreviewPrices,
+		);
+
+		expect(result).toEqual({
+			ok: true,
+			body: {
+				prices: {
+					[amazonUrl]: {
+						price: 499,
+						currency: 'GBP',
+						updatedAt: 1,
+						updatedBy: 'amazon',
+						disabled: true,
+					},
+					[johnLewisUrl]: { disabled: true },
+				},
+			},
+		});
+	});
+
 	it('previews and adds URLs missing from the directory', async () => {
 		const getPreviewPrices = jest.fn<
 			(products: StoredProduct[]) => Promise<StoredProduct[]>

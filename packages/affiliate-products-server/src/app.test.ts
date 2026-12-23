@@ -848,6 +848,157 @@ describe('createApp', () => {
 		expect(mockUpdateProducts).not.toHaveBeenCalled();
 	});
 
+	it("doesn't set a manual price on a disabled product", async () => {
+		mockGetProductPrice.mockResolvedValueOnce({
+			productMerchantUrl: 'https://shop.example.com/products/123',
+			region: 'GB',
+			disabled: true,
+		});
+
+		const response = await request(app()).post('/api/manualOverride').send({
+			productMerchantUrl: 'https://shop.example.com/products/123',
+			currency: 'GBP',
+			price: 12,
+		});
+
+		expect(response.status).toBe(409);
+		expect(mockUpdateProducts).not.toHaveBeenCalled();
+	});
+
+	it("disables a product, keeping the price providers' price", async () => {
+		const product = {
+			productMerchantUrl: 'https://shop.example.com/products/123',
+			currency: 'GBP',
+			price: 10,
+			region: 'GB',
+			updatedAt: 1,
+			updatedBy: 'shopify',
+		};
+		mockGetProductPrice.mockResolvedValueOnce(product);
+		mockUpdateProducts.mockResolvedValueOnce({ skipped: [] });
+
+		const response = await request(app())
+			.post('/api/disabledPrice')
+			.send({ productMerchantUrl: product.productMerchantUrl });
+
+		expect(response.status).toBe(204);
+		expect(mockUpdateProducts).toHaveBeenCalledWith({
+			items: [{ ...product, disabled: true }],
+		});
+	});
+
+	it("removes a product's manual price when disabling it", async () => {
+		mockGetProductPrice.mockResolvedValueOnce({
+			productMerchantUrl: 'https://shop.example.com/products/123',
+			currency: 'GBP',
+			price: 12,
+			region: 'GB',
+			expiresAt: Date.parse('2030-01-01T00:00:00.000Z'),
+			updatedAt: 1,
+			updatedBy: 'manualOverride',
+		});
+		mockUpdateProducts.mockResolvedValueOnce({ skipped: [] });
+		const now = Date.parse('2026-12-15T12:00:00.000Z');
+		const dateNow = jest.spyOn(Date, 'now').mockReturnValue(now);
+
+		try {
+			const response = await request(app()).post('/api/disabledPrice').send({
+				productMerchantUrl: 'https://shop.example.com/products/123',
+			});
+
+			expect(response.status).toBe(204);
+			const saved = mockUpdateProducts.mock.calls[0]?.[0].items[0];
+			expect(saved).toEqual({
+				productMerchantUrl: 'https://shop.example.com/products/123',
+				region: 'GB',
+				updatedAt: now,
+				updatedBy: 'manualOverrideRemoved',
+				disabled: true,
+			});
+		} finally {
+			dateNow.mockRestore();
+		}
+	});
+
+	it("adds a draft's product to the directory, disabled", async () => {
+		mockGetProductPrice.mockResolvedValueOnce(undefined);
+		mockUpdateProducts.mockResolvedValueOnce({ skipped: [] });
+
+		const response = await request(app()).post('/api/disabledPrice').send({
+			productMerchantUrl: 'https://shop.example.com/products/new',
+			region: 'US',
+		});
+
+		expect(response.status).toBe(204);
+		expect(mockUpdateProducts).toHaveBeenCalledWith({
+			items: [
+				{
+					productMerchantUrl: 'https://shop.example.com/products/new',
+					region: 'US',
+					disabled: true,
+				},
+			],
+		});
+	});
+
+	it("doesn't disable a product the directory doesn't have, without its region", async () => {
+		mockGetProductPrice.mockResolvedValueOnce(undefined);
+
+		const response = await request(app())
+			.post('/api/disabledPrice')
+			.send({ productMerchantUrl: 'https://shop.example.com/products/new' });
+
+		expect(response.status).toBe(404);
+		expect(mockUpdateProducts).not.toHaveBeenCalled();
+	});
+
+	it("enables a disabled product, keeping the price providers' price", async () => {
+		const product = {
+			productMerchantUrl: 'https://shop.example.com/products/123',
+			currency: 'GBP',
+			price: 10,
+			region: 'GB',
+			updatedAt: 1,
+			updatedBy: 'shopify',
+		};
+		mockGetProductPrice.mockResolvedValueOnce({ ...product, disabled: true });
+		mockUpdateProducts.mockResolvedValueOnce({ skipped: [] });
+
+		const response = await request(app())
+			.delete('/api/disabledPrice')
+			.send({ productMerchantUrl: product.productMerchantUrl });
+
+		expect(response.status).toBe(204);
+		const saved = mockUpdateProducts.mock.calls[0]?.[0].items[0];
+		expect(saved).toEqual(product);
+		expect(saved?.disabled).toBeUndefined();
+	});
+
+	it("doesn't enable a removed product", async () => {
+		mockGetProductPrice.mockResolvedValueOnce({
+			productMerchantUrl: 'https://shop.example.com/products/123',
+			region: 'GB',
+			removed: 'true',
+			disabled: true,
+		});
+
+		const response = await request(app())
+			.delete('/api/disabledPrice')
+			.send({ productMerchantUrl: 'https://shop.example.com/products/123' });
+
+		expect(response.status).toBe(404);
+		expect(mockUpdateProducts).not.toHaveBeenCalled();
+	});
+
+	it('rejects a malformed disable request', async () => {
+		const response = await request(app())
+			.post('/api/disabledPrice')
+			.send({ productMerchantUrl: 123 });
+
+		expect(response.status).toBe(400);
+		expect(mockGetProductPrice).not.toHaveBeenCalled();
+	});
+
 	const previewRequest = {
 		products: [
 			{

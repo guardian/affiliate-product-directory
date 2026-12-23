@@ -144,8 +144,9 @@ export class DynamoService {
 	 * 25 at a time.
 	 *
 	 * With `updatedAtCutoff`, an item is only written if the one in the table was last
-	 * updated before the cutoff (or never has been) and isn't marked removed. The URLs of
-	 * those left alone are returned.
+	 * updated before the cutoff (or never has been), isn't marked removed, and is still
+	 * disabled or not as the item says, so that a product disabled or enabled since it was
+	 * read isn't changed back. The URLs of those left alone are returned.
 	 */
 	async updateProducts({
 		items,
@@ -185,11 +186,11 @@ export class DynamoService {
 					TableName: this.pricingTableName,
 					Item: item,
 					...(updatedAtCutoff !== undefined && {
-						ConditionExpression:
-							'(attribute_not_exists(updatedAt) OR updatedAt < :updatedAtCutoff) AND (attribute_not_exists(removed) OR removed <> :removed)',
+						ConditionExpression: `(attribute_not_exists(updatedAt) OR updatedAt < :updatedAtCutoff) AND (attribute_not_exists(removed) OR removed <> :removed) AND ${item.disabled ? 'disabled = :disabled' : 'attribute_not_exists(disabled)'}`,
 						ExpressionAttributeValues: {
 							':updatedAtCutoff': updatedAtCutoff,
 							':removed': 'true',
+							...(item.disabled && { ':disabled': true }),
 						},
 					}),
 				}),

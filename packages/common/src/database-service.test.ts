@@ -429,7 +429,7 @@ describe('DynamoService', () => {
 			]);
 		});
 
-		it('only writes items updated before the cutoff and not removed, given a cutoff', async () => {
+		it('only writes items updated before the cutoff, not removed and still enabled, given a cutoff', async () => {
 			const items = [
 				buildProduct({ productMerchantUrl: 'https://example.com/1' }),
 				buildProduct({ productMerchantUrl: 'https://example.com/2' }),
@@ -449,13 +449,39 @@ describe('DynamoService', () => {
 					TableName: 'affiliate-product-directory-pricing-TEST',
 					Item: item,
 					ConditionExpression:
-						'(attribute_not_exists(updatedAt) OR updatedAt < :updatedAtCutoff) AND (attribute_not_exists(removed) OR removed <> :removed)',
+						'(attribute_not_exists(updatedAt) OR updatedAt < :updatedAtCutoff) AND (attribute_not_exists(removed) OR removed <> :removed) AND attribute_not_exists(disabled)',
 					ExpressionAttributeValues: {
 						':updatedAtCutoff': updatedAtCutoff,
 						':removed': 'true',
 					},
 				})),
 			);
+		});
+
+		it('only writes a disabled item if it is still disabled, given a cutoff', async () => {
+			const item = buildProduct({ disabled: true });
+			const send = jest
+				.fn<(command: PutCommand) => Promise<object>>()
+				.mockResolvedValue({});
+
+			await serviceWithSend(send).updateProducts({
+				items: [item],
+				updatedAtCutoff,
+			});
+
+			expect(send.mock.calls.map(([command]) => command.input)).toEqual([
+				{
+					TableName: 'affiliate-product-directory-pricing-TEST',
+					Item: item,
+					ConditionExpression:
+						'(attribute_not_exists(updatedAt) OR updatedAt < :updatedAtCutoff) AND (attribute_not_exists(removed) OR removed <> :removed) AND disabled = :disabled',
+					ExpressionAttributeValues: {
+						':updatedAtCutoff': updatedAtCutoff,
+						':removed': 'true',
+						':disabled': true,
+					},
+				},
+			]);
 		});
 
 		it('returns the items whose condition failed, still writing the rest', async () => {

@@ -27,6 +27,14 @@ export async function handleOverrideRequest(
 	const storedProduct = await dynamoService.getProductPrice(productMerchantUrl);
 	const activeProduct =
 		storedProduct?.removed === 'true' ? undefined : storedProduct;
+	// A disabled product's price isn't used in articles, so it isn't set by hand either.
+	if (activeProduct?.disabled) {
+		return {
+			ok: false,
+			status: 409,
+			error: "Enable this product's price before setting it by hand",
+		};
+	}
 	// A draft's product is added to the directory with its price. When the article is
 	// published, the directory keeps the product as it is, so the price stays.
 	const productDatabaseEntry =

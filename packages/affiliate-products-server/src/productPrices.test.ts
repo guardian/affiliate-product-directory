@@ -97,6 +97,35 @@ describe('createProductPrices', () => {
 		expect([...prices.keys()]).toEqual(['https://shop.example/a']);
 	});
 
+	it('marks disabled products, including one not priced yet', async () => {
+		const disabled: Product = { ...pricedItem, disabled: true };
+		const disabledUnpriced: Product = {
+			productMerchantUrl: 'https://shop.example/b',
+			region: 'GB',
+			disabled: true,
+		};
+		getProductsByUrl.mockResolvedValue([disabled, disabledUnpriced]);
+
+		const prices = await createProductPrices(getProductsByUrl)([
+			'https://shop.example/a',
+			'https://shop.example/b',
+		]);
+
+		expect([...prices]).toEqual([
+			[
+				'https://shop.example/a',
+				{
+					currency: 'GBP',
+					price: 24.5,
+					updatedAt: 1760000000000,
+					updatedBy: 'skimlinks',
+					disabled: true,
+				},
+			],
+			['https://shop.example/b', { disabled: true }],
+		]);
+	});
+
 	it('fails when the pricing table cannot be read', async () => {
 		getProductsByUrl.mockRejectedValue(new Error('DynamoDB is unavailable'));
 

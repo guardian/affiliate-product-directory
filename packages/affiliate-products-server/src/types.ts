@@ -51,10 +51,14 @@ export type ProductPrices = Map<
 		| 'updatedBy'
 		| 'expiresAt'
 		| 'availability'
+		| 'disabled'
 	>
 >;
 
-/** Returns the directory's price for each of these URLs that is an active product with one. */
+/**
+ * Returns the directory's price for each of these URLs that is an active product with one,
+ * or that has been disabled.
+ */
 export type GetProductPrices = (urls: string[]) => Promise<ProductPrices>;
 
 /** Gets one article by its CAPI ID, or undefined if there isn't one. */

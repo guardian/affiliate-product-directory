@@ -35,6 +35,9 @@ export const ProductLinkSchema = z.object({
 	// Whether the product is in stock, as reported by the price provider that last priced
 	// it. Missing if that provider doesn't report stock.
 	availability: z.enum(['in-stock', 'out-of-stock', 'pre-order']).optional(),
+	// True if an editor has stopped the product's price being used in articles, which then
+	// show the price written in them. The price providers keep pricing it. Missing otherwise.
+	disabled: z.boolean().optional(),
 	// Only set in Composer's embed, for a draft's link that the directory doesn't have yet.
 	notInDirectory: z.boolean().optional(),
 	// Whether the link goes to Amazon, through Skimlinks, or elsewhere, as the article's link

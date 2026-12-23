@@ -111,6 +111,7 @@ export function createTool(
 		{ path: '/api/articles', methods: ['GET'] },
 		{ path: '/api/links.csv', methods: ['GET'] },
 		{ path: '/api/manualOverride', methods: ['POST', 'DELETE'] },
+		{ path: '/api/disabledPrice', methods: ['POST', 'DELETE'] },
 		{ path: '/api/preview', methods: ['POST'] },
 		{ path: '/api/embed/products', methods: ['POST'] },
 		{ path: '/api/price-reports', methods: ['GET'] },
