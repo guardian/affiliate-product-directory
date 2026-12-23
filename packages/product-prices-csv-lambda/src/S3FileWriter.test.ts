@@ -1,4 +1,5 @@
 import type { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { S3Service } from '@common/s3-service';
 import { jest } from '@jest/globals';
 import { buildProduct } from '../../mocks/ProductFixtures';
 import type * as S3FileWriterModule from './S3FileWriter';
@@ -36,7 +37,9 @@ describe('writeProductsToS3File', () => {
 	const s3Send = jest.fn<(command: PutObjectCommand) => Promise<unknown>>();
 
 	function fileWriterWithFakeS3() {
-		return new S3FileWriter({ send: s3Send } as unknown as S3Client);
+		return new S3FileWriter(
+			new S3Service({ send: s3Send } as unknown as S3Client),
+		);
 	}
 
 	const pricedInThisRun = buildProduct({

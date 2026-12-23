@@ -1,4 +1,5 @@
 import type * as DatabaseServiceModule from '@common/database-service';
+import type { Product } from '@common/models';
 import { jest } from '@jest/globals';
 import { mockAmazonRefreshPrices } from '@mocks/AmazonPriceProviderMock';
 import {
@@ -8,7 +9,14 @@ import {
 import { buildProduct } from '@mocks/ProductFixtures';
 import { mockShopifyRefreshPrices } from '@mocks/ShopifyPriceProviderMock';
 import { mockSkimlinksRefreshPrices } from '@mocks/SkimlinksPriceProviderMock';
+import type { PriceRequest } from './price-providers/PriceProvider';
 import type * as ProductsUpdaterModule from './ProductsUpdater';
+
+const request = (product: Product): PriceRequest => ({
+	product,
+	retailerUrl: product.productMerchantUrl,
+});
+const requests = (...products: Product[]) => products.map(request);
 
 let ProductsUpdater: typeof ProductsUpdaterModule.ProductsUpdater;
 let DynamoService: typeof DatabaseServiceModule.DynamoService;
@@ -35,8 +43,8 @@ beforeEach(() => {
 		mockShopifyRefreshPrices,
 		mockSkimlinksRefreshPrices,
 	].forEach((mock) =>
-		mock.mockImplementation((products) =>
-			Promise.resolve({ updated: [], notUpdated: products }),
+		mock.mockImplementation((reqs) =>
+			Promise.resolve({ updated: [], notUpdated: reqs }),
 		),
 	);
 });
@@ -93,7 +101,7 @@ describe('getProductsFromDB', () => {
 		await expect(updater().getProductsFromDB()).resolves.toEqual(
 			products.slice(0, 2),
 		);
-		expect(mockGetAllProducts).toHaveBeenCalledWith({});
+		expect(mockGetAllProducts).toHaveBeenCalledWith();
 	});
 });
 
@@ -126,14 +134,12 @@ describe('refreshPrices', () => {
 
 		await updater().refreshPrices();
 
-		expect(mockShopifyRefreshPrices).toHaveBeenCalledWith([
-			expiredManualOverride,
-			noManualOverride,
-		]);
-		expect(mockSkimlinksRefreshPrices).toHaveBeenCalledWith([
-			expiredManualOverride,
-			noManualOverride,
-		]);
+		expect(mockShopifyRefreshPrices).toHaveBeenCalledWith(
+			requests(expiredManualOverride, noManualOverride),
+		);
+		expect(mockSkimlinksRefreshPrices).toHaveBeenCalledWith(
+			requests(expiredManualOverride, noManualOverride),
+		);
 	});
 
 	it('does not offer removed products to any provider', async () => {
@@ -153,8 +159,8 @@ describe('refreshPrices', () => {
 		await updater().refreshPrices();
 
 		expect(mockAmazonRefreshPrices).not.toHaveBeenCalled();
-		expect(mockShopifyRefreshPrices).toHaveBeenCalledWith([active]);
-		expect(mockSkimlinksRefreshPrices).toHaveBeenCalledWith([active]);
+		expect(mockShopifyRefreshPrices).toHaveBeenCalledWith(requests(active));
+		expect(mockSkimlinksRefreshPrices).toHaveBeenCalledWith(requests(active));
 	});
 
 	it('routes amazon products to the amazon provider and the rest to shopify then skimlinks', async () => {
@@ -171,12 +177,11 @@ describe('refreshPrices', () => {
 
 		await updater().refreshPrices();
 
-		expect(mockAmazonRefreshPrices).toHaveBeenCalledWith([
-			amazonCom,
-			amazonCoUk,
-		]);
-		expect(mockShopifyRefreshPrices).toHaveBeenCalledWith([other]);
-		expect(mockSkimlinksRefreshPrices).toHaveBeenCalledWith([other]);
+		expect(mockAmazonRefreshPrices).toHaveBeenCalledWith(
+			requests(amazonCom, amazonCoUk),
+		);
+		expect(mockShopifyRefreshPrices).toHaveBeenCalledWith(requests(other));
+		expect(mockSkimlinksRefreshPrices).toHaveBeenCalledWith(requests(other));
 	});
 
 	it('only passes products shopify could not price on to skimlinks', async () => {
@@ -189,7 +194,7 @@ describe('refreshPrices', () => {
 		mockGetAllProducts.mockResolvedValue([shopifyProduct, nonShopifyProduct]);
 		mockShopifyRefreshPrices.mockResolvedValue({
 			updated: [shopifyProduct],
-			notUpdated: [nonShopifyProduct],
+			notUpdated: requests(nonShopifyProduct),
 		});
 		mockSkimlinksRefreshPrices.mockResolvedValue({
 			updated: [nonShopifyProduct],
@@ -198,13 +203,12 @@ describe('refreshPrices', () => {
 
 		await updater().refreshPrices();
 
-		expect(mockShopifyRefreshPrices).toHaveBeenCalledWith([
-			shopifyProduct,
-			nonShopifyProduct,
-		]);
-		expect(mockSkimlinksRefreshPrices).toHaveBeenCalledWith([
-			nonShopifyProduct,
-		]);
+		expect(mockShopifyRefreshPrices).toHaveBeenCalledWith(
+			requests(shopifyProduct, nonShopifyProduct),
+		);
+		expect(mockSkimlinksRefreshPrices).toHaveBeenCalledWith(
+			requests(nonShopifyProduct),
+		);
 		expect(mockUpdateProducts).toHaveBeenCalledWith({
 			items: [shopifyProduct, nonShopifyProduct],
 			updatedAtCutoff: CUTOFF,
@@ -251,7 +255,7 @@ describe('refreshPrices', () => {
 		});
 		mockShopifyRefreshPrices.mockResolvedValue({
 			updated: [shopifyProduct],
-			notUpdated: [skimlinksProduct],
+			notUpdated: requests(skimlinksProduct),
 		});
 		mockSkimlinksRefreshPrices.mockResolvedValue({
 			updated: [skimlinksProduct],
@@ -365,7 +369,9 @@ describe('refreshPrices', () => {
 
 		await updater().refreshPrices();
 
-		expect(mockShopifyRefreshPrices).toHaveBeenCalledWith([refreshedProduct]);
+		expect(mockShopifyRefreshPrices).toHaveBeenCalledWith(
+			requests(refreshedProduct),
+		);
 		expect(mockSkimlinksRefreshPrices).not.toHaveBeenCalled();
 		expect(mockUpdateProducts).toHaveBeenCalledWith({
 			items: [refreshedProduct],
@@ -439,7 +445,7 @@ describe('getPreviewPrices', () => {
 		});
 		mockShopifyRefreshPrices.mockResolvedValueOnce({
 			updated: [shopifyProduct],
-			notUpdated: [skimlinksProduct],
+			notUpdated: requests(skimlinksProduct),
 		});
 		mockSkimlinksRefreshPrices.mockResolvedValueOnce({
 			updated: [skimlinksProduct],
@@ -452,12 +458,15 @@ describe('getPreviewPrices', () => {
 			skimlinksProduct,
 		]);
 
-		expect(mockAmazonRefreshPrices).toHaveBeenCalledWith([amazonProduct]);
-		expect(mockShopifyRefreshPrices).toHaveBeenCalledWith([
-			shopifyProduct,
-			skimlinksProduct,
-		]);
-		expect(mockSkimlinksRefreshPrices).toHaveBeenCalledWith([skimlinksProduct]);
+		expect(mockAmazonRefreshPrices).toHaveBeenCalledWith(
+			requests(amazonProduct),
+		);
+		expect(mockShopifyRefreshPrices).toHaveBeenCalledWith(
+			requests(shopifyProduct, skimlinksProduct),
+		);
+		expect(mockSkimlinksRefreshPrices).toHaveBeenCalledWith(
+			requests(skimlinksProduct),
+		);
 		expect(results).toEqual([amazonProduct, shopifyProduct, skimlinksProduct]);
 		expect(mockUpdateProducts).toHaveBeenCalledWith({
 			items: [amazonProduct, shopifyProduct, skimlinksProduct],
@@ -471,8 +480,8 @@ describe('getPreviewPrices', () => {
 
 		const results = await updater().getPreviewPrices([product]);
 
-		expect(mockShopifyRefreshPrices).toHaveBeenCalledWith([product]);
-		expect(mockSkimlinksRefreshPrices).toHaveBeenCalledWith([product]);
+		expect(mockShopifyRefreshPrices).toHaveBeenCalledWith(requests(product));
+		expect(mockSkimlinksRefreshPrices).toHaveBeenCalledWith(requests(product));
 		expect(results).toEqual([]);
 		expect(mockUpdateProducts).toHaveBeenCalledWith({ items: [] });
 	});

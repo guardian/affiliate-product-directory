@@ -90,3 +90,20 @@ export const sectionBadgeStyles = (colour: string) => css`
 	background-color: ${colour};
 	color: ${semanticColors.text.strongerInverse};
 `;
+
+// A price report's changes are marked in Stand's red where an editor may need to act, a
+// price gone up or a product gone out of stock, and in its green for the good news, a price
+// gone down or a product back in stock: a tinted cell for the current price or
+// availability, and the filter's button for that change.
+export const reportChangeAccents = {
+	worse: {
+		text: semanticColors.text.error,
+		tint: baseColors.red[900],
+		border: baseColors.red[700],
+	},
+	better: {
+		text: semanticColors.text.success,
+		tint: baseColors.green[900],
+		border: baseColors.green[700],
+	},
+};

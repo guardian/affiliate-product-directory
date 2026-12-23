@@ -34,8 +34,8 @@ describe('createApp', () => {
 			mockShopifyRefreshPrices,
 			mockSkimlinksRefreshPrices,
 		].forEach((mock) =>
-			mock.mockImplementation((products) =>
-				Promise.resolve({ updated: [], notUpdated: products }),
+			mock.mockImplementation((requests) =>
+				Promise.resolve({ updated: [], notUpdated: requests }),
 			),
 		);
 	});
@@ -75,6 +75,7 @@ describe('createApp', () => {
 	const reportServices = {
 		getReport: () => Promise.resolve(undefined),
 		listReports: () => Promise.resolve(undefined),
+		getOutOfStock: () => Promise.resolve(undefined),
 	};
 
 	// CAPI's answer to a search, with one article that has one product button.
@@ -236,6 +237,55 @@ describe('createApp', () => {
 		expect(search?.origin).toBe('https://content.code.dev-guardianapis.com');
 		expect(search?.searchParams.get('api-key')).toBe('code-key');
 		expect(search?.searchParams.get('page')).toBe('2');
+	});
+
+	describe('out of stock products', () => {
+		const outOfStockApp = (getOutOfStock: () => Promise<unknown>) =>
+			createApp({
+				clientDir,
+				auth: loggedIn,
+				stage: 'CODE',
+				dynamoService: pricingTable(),
+				readSkimlinksDomains,
+				...reportServices,
+				getOutOfStock: getOutOfStock as never,
+			});
+
+		it('returns the out of stock products', async () => {
+			const outOfStock = {
+				products: [
+					{ productMerchantUrl: 'https://shop.example/kettle', region: 'GB' },
+				],
+				articlesByProduct: {
+					'https://shop.example/kettle': ['thefilter/kettles'],
+				},
+				composerUrls: {},
+				readAt: 0,
+			};
+			const response = await request(
+				outOfStockApp(() => Promise.resolve(outOfStock)),
+			).get('/api/out-of-stock');
+
+			expect(response.status).toBe(200);
+			expect(response.body).toEqual(outOfStock);
+		});
+
+		it("is not found when they haven't been written yet", async () => {
+			const response = await request(
+				outOfStockApp(() => Promise.resolve('not-generated')),
+			).get('/api/out-of-stock');
+
+			expect(response.status).toBe(404);
+			expect(response.body).toEqual({ error: 'not-generated' });
+		});
+
+		it("is an error when they can't be read", async () => {
+			const response = await request(
+				outOfStockApp(() => Promise.resolve(undefined)),
+			).get('/api/out-of-stock');
+
+			expect(response.status).toBe(500);
+		});
 	});
 
 	describe('finding an article by its URL', () => {
@@ -1029,7 +1079,10 @@ describe('createApp', () => {
 		expect(response.status).toBe(200);
 		expect(response.body).toEqual([pricedProduct]);
 		expect(mockAmazonRefreshPrices).toHaveBeenCalledWith(
-			previewRequest.products,
+			previewRequest.products.map((product) => ({
+				product,
+				retailerUrl: product.productMerchantUrl,
+			})),
 		);
 		expect(mockUpdateProducts).toHaveBeenCalledWith({
 			items: [pricedProduct],
@@ -1062,11 +1115,11 @@ describe('createApp', () => {
 				updatedAt: 1760000000000,
 				updatedBy: 'amazon',
 			};
-			mockAmazonRefreshPrices.mockImplementationOnce((products) =>
+			mockAmazonRefreshPrices.mockImplementationOnce((requests) =>
 				Promise.resolve({
 					updated: [
 						{
-							...products[0]!,
+							...requests[0]!.product,
 							price: previewedAmazon.price,
 							currency: previewedAmazon.currency,
 							updatedAt: previewedAmazon.updatedAt,
@@ -1083,7 +1136,10 @@ describe('createApp', () => {
 
 			expect(response.status).toBe(200);
 			expect(mockAmazonRefreshPrices).toHaveBeenCalledWith([
-				{ productMerchantUrl: amazonUrl, region: 'GB' },
+				{
+					product: { productMerchantUrl: amazonUrl, region: 'GB' },
+					retailerUrl: amazonUrl,
+				},
 			]);
 			expect(mockUpdateProducts).toHaveBeenCalledWith({
 				items: [previewedAmazon],

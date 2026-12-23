@@ -25,11 +25,18 @@ import { ArticleSearch } from './ArticleSearch';
 import { useListParams } from './hooks/useListParams';
 import { useStarred } from './hooks/useStarred';
 import { useStarredArticles } from './hooks/useStarredArticles';
+import { OutOfStockPage } from './OutOfStockPage';
 import { Pagination } from './Pagination';
 import { PriceEditingContext } from './PriceEditing';
 import { stage } from './ProdData';
 import { ReportPage } from './ReportPage';
 import { Sidebar } from './Sidebar';
+import {
+	readSnowPreference,
+	Snow,
+	SnowBanner,
+	writeSnowPreference,
+} from './Snow';
 import { StarredContext } from './Starred';
 import { stageBannerTheme } from './style';
 import { TopToolbar } from './TopToolbar';
@@ -135,6 +142,7 @@ const publishedGroup = (
 
 export const App = () => {
 	const [userData, setUserData] = useState<User>();
+	const [snowEnabled, setSnowEnabled] = useState(readSnowPreference);
 	const {
 		view,
 		page,
@@ -149,6 +157,11 @@ export const App = () => {
 		setLivePricing,
 		setPath,
 	} = useListParams();
+	const toggleSnow = () => {
+		const enabled = !snowEnabled;
+		writeSnowPreference(enabled);
+		setSnowEnabled(enabled);
+	};
 	const [fetched, setFetched] = useState<{
 		params: ListParams;
 		state: ArticlesState;
@@ -330,7 +343,9 @@ export const App = () => {
 	return (
 		<>
 			<Global styles={globalStyles} />
+			<Snow enabled={snowEnabled} />
 			<Layout>
+				<SnowBanner snowEnabled={snowEnabled} toggleSnow={toggleSnow} />
 				{stage !== 'PROD' && (
 					<Layout.AlertBanner>
 						<AlertBanner
@@ -369,6 +384,8 @@ export const App = () => {
 				<Layout.Main paddingTop={false} cssOverrides={mainStyles}>
 					{view === 'report' ? (
 						<ReportPage />
+					) : view === 'out-of-stock' ? (
+						<OutOfStockPage />
 					) : (
 						<PriceEditingContext.Provider value={priceEditing}>
 							<StarredContext.Provider value={starredContext}>

@@ -22,7 +22,7 @@ const isPublishable = (product: Product): product is PricedProduct =>
 /** Rewrites the prices CSV from the whole pricing table. */
 export async function publishPricesCsv(): Promise<void> {
 	const { stage } = getConfig();
-	const products = await new DynamoService(stage).getAllProducts({});
+	const products = await new DynamoService(stage).getAllProducts();
 	const publishable = products.filter(isPublishable);
 
 	await new S3FileWriter().writeProductsToS3File(publishable);

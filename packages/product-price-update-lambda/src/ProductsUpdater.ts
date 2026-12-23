@@ -4,12 +4,13 @@ import { AmazonPriceProvider } from '@price-update/price-providers/amazon/Amazon
 import type {
 	PriceProvider,
 	PriceRefreshResult,
+	PriceRequest,
 } from '@price-update/price-providers/PriceProvider';
 import { ShopifyPriceProvider } from '@price-update/price-providers/shopify/ShopifyPriceProvider';
 import { SkimlinksPriceProvider } from '@price-update/price-providers/skimlinks/SkimlinksPriceProvider';
 
 type Partner = 'amazon' | 'other';
-type CategorisedProducts = Record<Partner, Product[]>;
+type CategorisedRequests = Record<Partner, PriceRequest[]>;
 const IN_FLIGHT_WRITE_MARGIN_MS = 30_000;
 
 export class ProductsUpdater {
@@ -37,10 +38,9 @@ export class ProductsUpdater {
 		]);
 
 		// Any manual price left unpriced here has expired, as unexpired ones were left out above.
-		const cleared = this.clearExpiredManualPrices([
-			...amazon.notUpdated,
-			...other.notUpdated,
-		]);
+		const cleared = this.clearExpiredManualPrices(
+			[...amazon.notUpdated, ...other.notUpdated].map(({ product }) => product),
+		);
 		const allProducts = [...amazon.updated, ...other.updated, ...cleared];
 		const { skipped } = await this.dynamoService.updateProducts({
 			items: allProducts,
@@ -55,7 +55,7 @@ export class ProductsUpdater {
 
 	public async getProductsFromDB(): Promise<Product[]> {
 		// only update products that are active
-		return (await this.dynamoService.getAllProducts({})).filter(
+		return (await this.dynamoService.getAllProducts()).filter(
 			(v) => v.removed !== 'true',
 		);
 	}
@@ -98,11 +98,11 @@ export class ProductsUpdater {
 
 	/** Tries each provider in turn, passing on only the products the previous ones couldn't price. */
 	private async refreshWithFallback(
-		products: Product[],
+		requests: PriceRequest[],
 		providers: PriceProvider[],
 	): Promise<PriceRefreshResult> {
 		const updated: Product[] = [];
-		let remaining = products;
+		let remaining = requests;
 
 		for (const provider of providers) {
 			if (remaining.length === 0) {
@@ -149,38 +149,40 @@ export class ProductsUpdater {
 		);
 	}
 
-	private getPartner(product: Product): Partner {
+	private getPartner(retailerUrl: string): Partner {
 		const amazonHosts = new Set([
 			'amazon.com',
 			'www.amazon.com',
 			'amazon.co.uk',
 			'www.amazon.co.uk',
 		]);
-		const hostname = new URL(product.productMerchantUrl).hostname.toLowerCase();
+		const hostname = new URL(retailerUrl).hostname.toLowerCase();
 		return amazonHosts.has(hostname) ? 'amazon' : 'other';
 	}
 
-	private categoriseProducts(products: Product[]): CategorisedProducts {
-		const categorised: CategorisedProducts = {
+	/** Routes each product to a partner. Providers are given the stored URL as its retailer URL. */
+	private categoriseProducts(products: Product[]): CategorisedRequests {
+		const categorised: CategorisedRequests = {
 			amazon: [],
 			other: [],
 		};
 
 		products.forEach((product) => {
+			const retailerUrl = product.productMerchantUrl;
 			try {
 				if (this.shouldSkipManualPrice(product)) {
 					console.log(
 						`Skipping ${product.productMerchantUrl} as it has manual override ${product.expiresAt ? `until ${product.expiresAt}` : ''}`,
 					);
 				} else {
-					const partner = this.getPartner(product);
-					categorised[partner].push(product);
+					const partner = this.getPartner(retailerUrl);
+					categorised[partner].push({ product, retailerUrl });
 				}
 			} catch {
 				console.log(
 					`Received invalid URL ${product.productMerchantUrl} - could not determine best affiliate partner`,
 				);
-				categorised['other'].push(product);
+				categorised['other'].push({ product, retailerUrl });
 			}
 		});
 

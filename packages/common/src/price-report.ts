@@ -85,3 +85,115 @@ export const affectedArticles = (report: PriceReport): AffectedArticle[] => {
 				a.articleUrl.localeCompare(b.articleUrl),
 		);
 };
+
+/** The kinds of change a report's record can show, which the report can be filtered by. */
+export const reportChanges = [
+	'price-increase',
+	'price-decrease',
+	'now-in-stock',
+	'now-out-of-stock',
+] as const;
+
+export type ReportChange = (typeof reportChanges)[number];
+
+/**
+ * A record's previous and current prices as numbers, to compare them. Undefined if either
+ * is missing, as for a product's first price.
+ */
+const prices = (
+	record: QueryRecord,
+): { previous: number; current: number } | undefined =>
+	record.previous_price === null || record.current_price === null
+		? undefined
+		: {
+				previous: Number(record.previous_price),
+				current: Number(record.current_price),
+			};
+
+/**
+ * How much a record's price changed, as a fraction of its previous price: 0.25 for 25%
+ * higher. Undefined if either price is missing, or the previous price was zero.
+ */
+export const priceChangeFraction = (
+	record: QueryRecord,
+): number | undefined => {
+	const { previous, current } = prices(record) ?? {};
+	if (previous === undefined || current === undefined) {
+		return undefined;
+	}
+	if (previous === 0 || current === previous) {
+		return undefined;
+	}
+	return (current - previous) / previous;
+};
+
+/** Whether a record's price went up or down. Undefined if it didn't change, or either is missing. */
+export const priceChange = (
+	record: QueryRecord,
+): 'price-increase' | 'price-decrease' | undefined => {
+	const { previous, current } = prices(record) ?? {};
+	if (previous === undefined || current === undefined) {
+		return undefined;
+	}
+	if (current > previous) {
+		return 'price-increase';
+	}
+	if (current < previous) {
+		return 'price-decrease';
+	}
+	return undefined;
+};
+
+/**
+ * Whether a record's product came into stock or went out of it. Undefined for any other
+ * change, such as to pre-order, or if its previous availability is missing, as for a
+ * product's first price.
+ */
+export const availabilityChange = (
+	record: QueryRecord,
+): 'now-in-stock' | 'now-out-of-stock' | undefined => {
+	const { previous_availability: previous, current_availability: current } =
+		record;
+	if (previous === null || previous === current) {
+		return undefined;
+	}
+	if (current === 'in-stock') {
+		return 'now-in-stock';
+	}
+	if (current === 'out-of-stock') {
+		return 'now-out-of-stock';
+	}
+	return undefined;
+};
+
+/** The changes a record shows: up to one for its price and one for its availability. */
+export const recordChanges = (record: QueryRecord): ReportChange[] =>
+	[priceChange(record), availabilityChange(record)].filter(
+		(change): change is ReportChange => change !== undefined,
+	);
+
+/** The records showing any of the changes, or all the records if none are given. */
+export const filterRecords = (
+	records: QueryRecord[],
+	changes: readonly ReportChange[],
+): QueryRecord[] =>
+	changes.length === 0
+		? records
+		: records.filter((record) =>
+				recordChanges(record).some((change) => changes.includes(change)),
+			);
+
+/** How many of the records show each change. */
+export const countChanges = (
+	records: QueryRecord[],
+): Record<ReportChange, number> => {
+	const counts = Object.fromEntries(
+		reportChanges.map((change) => [change, 0]),
+	) as Record<ReportChange, number>;
+	for (const record of records) {
+		for (const change of recordChanges(record)) {
+			counts[change] += 1;
+		}
+	}
+	return counts;
+};

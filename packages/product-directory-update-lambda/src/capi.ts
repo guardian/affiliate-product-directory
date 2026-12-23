@@ -1,6 +1,7 @@
 /* Implementation from recipes-backend */
 /* eslint @typescript-eslint/naming-convention: "off"  -- PollingAction uses a more CAPI-like convention*/
 import { getCapiKey } from '@common/capiKey';
+import { getCapiBaseUrl, getConfig } from '@common/config';
 import type { Content } from '@guardian/content-api-models/v1/content';
 import { deserializeItemResponse } from './deserialize';
 
@@ -19,10 +20,17 @@ export interface PollingResult {
 	content?: Content;
 }
 
-async function addCapiKeyParam(capiUrl: string): Promise<string> {
+async function addCapiKeyParam(capiUrl: string): Promise<URL> {
 	const url = new URL(capiUrl);
+	// The URL can come from an event payload, so only ever send the key to this stage's CAPI.
+	const capiOrigin = new URL(getCapiBaseUrl(getConfig().stage)).origin;
+	if (url.origin !== capiOrigin) {
+		throw new Error(
+			`Refusing to send CAPI key to ${url.origin}, expected ${capiOrigin}`,
+		);
+	}
 	url.searchParams.set('api-key', await getCapiKey());
-	return url.toString();
+	return url;
 }
 
 /**
@@ -32,7 +40,9 @@ async function addCapiKeyParam(capiUrl: string): Promise<string> {
  the deserialised content if it does.
  */
 export async function callCAPI(capiUrl: string): Promise<PollingResult> {
-	const response = await fetch(await addCapiKeyParam(capiUrl));
+	const url = await addCapiKeyParam(capiUrl);
+	// CAPI isn't expected to redirect; don't follow one, as it would carry the key.
+	const response = await fetch(url, { redirect: 'manual' });
 
 	switch (response.status) {
 		case 200: {

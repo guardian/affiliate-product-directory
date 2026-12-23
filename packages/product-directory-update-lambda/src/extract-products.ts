@@ -1,4 +1,5 @@
 import type { ExtractedDirectoryProduct } from '@common/models';
+import { getRetailerUrl } from '@common/retailer-url';
 import type { Block } from '@guardian/content-api-models/v1/block';
 import type { BlockElement } from '@guardian/content-api-models/v1/blockElement';
 import type { Blocks } from '@guardian/content-api-models/v1/blocks';
@@ -39,6 +40,7 @@ export function extractAllProductsFromArticle(
 			productCTAUrls
 				.concat(buttonProductURLs)
 				.concat(nestedButtonProductUrls)
+				.map(getRetailerUrl)
 				.filter((url): url is string => url !== undefined && url.trim() !== ''),
 		);
 
