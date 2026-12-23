@@ -118,3 +118,10 @@ export const SearchResponseSchema = z.object({
 		results: z.array(SearchResultSchema),
 	}),
 });
+
+/** A change refused because the product changed between being read and being written. */
+export const changedWhileSaving = {
+	ok: false,
+	status: 409,
+	error: 'The product changed while this was being saved. Try again.',
+} as const;

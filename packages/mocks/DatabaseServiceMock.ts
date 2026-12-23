@@ -7,13 +7,14 @@ const mockGetAllProducts =
 	>();
 const mockGetProductPrice =
 	jest.fn<(args: { productMerchantUrl: string }) => Promise<unknown>>();
-const mockUpdateProducts =
-	jest.fn<
-		(args: {
-			items: Product[];
-			updatedAtCutoff?: number;
-		}) => Promise<{ skipped: string[] }>
-	>();
+const mockUpdateProducts = jest.fn<
+	(args: {
+		items: Product[];
+		updatedAtCutoff?: number;
+	}) => Promise<{ skipped: string[] }>
+>(() => Promise.resolve({ skipped: [] }));
+const mockReplaceProduct =
+	jest.fn<(item: Product, read: Product | undefined) => Promise<boolean>>();
 const mockSaveProduct = jest.fn<(product: unknown) => Promise<void>>();
 const mockGetProductsInArticle =
 	jest.fn<(articleUrl: string) => Promise<string[]>>();
@@ -28,6 +29,7 @@ jest.unstable_mockModule('@common/database-service', () => ({
 	DynamoService: jest.fn(() => ({
 		getAllProducts: mockGetAllProducts,
 		updateProducts: mockUpdateProducts,
+		replaceProduct: mockReplaceProduct,
 		getProductPrice: mockGetProductPrice,
 		saveProduct: mockSaveProduct,
 		getProductsInArticle: mockGetProductsInArticle,
@@ -41,6 +43,7 @@ export {
 	mockGetProductPrice,
 	mockGetAllProducts,
 	mockUpdateProducts,
+	mockReplaceProduct,
 	mockSaveProduct,
 	mockGetProductsInArticle,
 	mockGetArticlesForProduct,
