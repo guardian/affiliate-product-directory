@@ -231,7 +231,16 @@ const DisableToggle = ({ link }: { link: ProductLink }) => {
 	const { onPriceEdit, draftRegion } = useContext(PriceEditingContext);
 	const [saving, setSaving] = useState(false);
 	const [error, setError] = useState<string>();
-	const { currency, price, updatedBy, disabled } = link;
+	// What the last change set, shown until the list is fetched again with it, so that
+	// pressing the button again before then reverses the change rather than repeating it.
+	const [saved, setSaved] = useState<boolean>();
+	const [fetched, setFetched] = useState(link.disabled);
+	if (fetched !== link.disabled) {
+		setFetched(link.disabled);
+		setSaved(undefined);
+	}
+	const { currency, price, updatedBy } = link;
+	const disabled = saved ?? link.disabled === true;
 	const where = link.retailer ?? link.url;
 	const manualPrice =
 		updatedBy === 'manualOverride' &&
@@ -256,6 +265,7 @@ const DisableToggle = ({ link }: { link: ProductLink }) => {
 			setError(result.error);
 			return;
 		}
+		setSaved(!disabled);
 		onPriceEdit();
 	};
 
