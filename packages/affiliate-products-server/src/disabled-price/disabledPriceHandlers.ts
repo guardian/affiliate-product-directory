@@ -48,7 +48,7 @@ export async function handleDisableRequest(
 
 	console.log(`Disabling the price of product ${productMerchantUrl}`);
 	await dynamoService.updateProducts({
-		items: [{ ...withoutManualPrice(productDatabaseEntry), disabled: true }],
+		items: [{ ...withoutManualPrice(productDatabaseEntry), disabled: 'true' }],
 	});
 	return { ok: true };
 }

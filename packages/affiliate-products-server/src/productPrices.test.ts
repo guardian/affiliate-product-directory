@@ -107,11 +107,11 @@ describe('createProductPrices', () => {
 	});
 
 	it('marks disabled products, including one not priced yet', async () => {
-		const disabled: Product = { ...pricedItem, disabled: true };
+		const disabled: Product = { ...pricedItem, disabled: 'true' };
 		const disabledUnpriced: Product = {
 			productMerchantUrl: 'https://shop.example/b',
 			region: 'GB',
-			disabled: true,
+			disabled: 'true',
 		};
 		getProductsByUrl.mockResolvedValue([disabled, disabledUnpriced]);
 

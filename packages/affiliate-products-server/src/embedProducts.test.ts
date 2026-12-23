@@ -71,9 +71,9 @@ describe('embedProducts', () => {
 				currency: 'GBP',
 				updatedAt: 1,
 				updatedBy: 'amazon',
-				disabled: true,
+				disabled: 'true',
 			},
-			{ productMerchantUrl: johnLewisUrl, region: 'GB', disabled: true },
+			{ productMerchantUrl: johnLewisUrl, region: 'GB', disabled: 'true' },
 		]);
 
 		const result = await embedProducts(

@@ -191,11 +191,11 @@ export class DynamoService {
 					TableName: this.pricingTableName,
 					Item: item,
 					...(updatedAtCutoff !== undefined && {
-						ConditionExpression: `(attribute_not_exists(updatedAt) OR updatedAt < :updatedAtCutoff) AND (attribute_not_exists(removed) OR removed <> :removed) AND ${item.disabled ? 'disabled = :disabled' : 'attribute_not_exists(disabled)'}`,
+						ConditionExpression: `(attribute_not_exists(updatedAt) OR updatedAt < :updatedAtCutoff) AND (attribute_not_exists(removed) OR removed <> :removed) AND ${item.disabled === 'true' ? 'disabled = :disabled' : 'attribute_not_exists(disabled)'}`,
 						ExpressionAttributeValues: {
 							':updatedAtCutoff': updatedAtCutoff,
 							':removed': 'true',
-							...(item.disabled && { ':disabled': true }),
+							...(item.disabled === 'true' && { ':disabled': 'true' }),
 						},
 					}),
 				}),

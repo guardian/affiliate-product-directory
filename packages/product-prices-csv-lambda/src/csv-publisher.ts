@@ -15,7 +15,7 @@ const CLOCK_MARGIN_MS = 5_000;
  */
 const isPublishable = (product: Product): product is PricedProduct =>
 	product.removed !== 'true' &&
-	product.disabled !== true &&
+	product.disabled !== 'true' &&
 	product.price !== undefined &&
 	product.currency !== undefined;
 

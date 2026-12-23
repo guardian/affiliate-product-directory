@@ -459,7 +459,7 @@ describe('DynamoService', () => {
 		});
 
 		it('only writes a disabled item if it is still disabled, given a cutoff', async () => {
-			const item = buildProduct({ disabled: true });
+			const item = buildProduct({ disabled: 'true' });
 			const send = jest
 				.fn<(command: PutCommand) => Promise<object>>()
 				.mockResolvedValue({});
@@ -478,7 +478,7 @@ describe('DynamoService', () => {
 					ExpressionAttributeValues: {
 						':updatedAtCutoff': updatedAtCutoff,
 						':removed': 'true',
-						':disabled': true,
+						':disabled': 'true',
 					},
 				},
 			]);
