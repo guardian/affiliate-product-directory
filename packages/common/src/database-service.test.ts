@@ -365,7 +365,7 @@ describe('DynamoService', () => {
 			);
 		}
 
-		it('writes each item on its own, without a condition, when there is no cutoff', async () => {
+		it("writes each item on its own, only if it's still disabled or not as the item says, when there is no cutoff", async () => {
 			const items = [
 				buildProduct({ productMerchantUrl: 'https://example.com/1' }),
 				buildProduct({ productMerchantUrl: 'https://example.com/2' }),
@@ -381,8 +381,25 @@ describe('DynamoService', () => {
 				items.map((item) => ({
 					TableName: 'affiliate-product-directory-pricing-TEST',
 					Item: item,
+					ConditionExpression: 'attribute_not_exists(disabled)',
 				})),
 			);
+		});
+
+		it('only writes a disabled item without a cutoff if it is still disabled', async () => {
+			const item = buildProduct({ disabled: 'true' });
+			const send = jest
+				.fn<(command: PutCommand) => Promise<object>>()
+				.mockResolvedValue({});
+
+			await serviceWithSend(send).updateProducts({ items: [item] });
+
+			expect(send.mock.calls[0]?.[0].input).toEqual({
+				TableName: 'affiliate-product-directory-pricing-TEST',
+				Item: item,
+				ConditionExpression: 'disabled = :disabled',
+				ExpressionAttributeValues: { ':disabled': 'true' },
+			});
 		});
 
 		it('leaves attributes set to undefined out of the item it writes', async () => {
@@ -429,7 +446,7 @@ describe('DynamoService', () => {
 			]);
 		});
 
-		it('only writes items updated before the cutoff and not removed, given a cutoff', async () => {
+		it('only writes items updated before the cutoff, not removed and still enabled, given a cutoff', async () => {
 			const items = [
 				buildProduct({ productMerchantUrl: 'https://example.com/1' }),
 				buildProduct({ productMerchantUrl: 'https://example.com/2' }),
@@ -449,13 +466,39 @@ describe('DynamoService', () => {
 					TableName: 'affiliate-product-directory-pricing-TEST',
 					Item: item,
 					ConditionExpression:
-						'(attribute_not_exists(updatedAt) OR updatedAt < :updatedAtCutoff) AND (attribute_not_exists(removed) OR removed <> :removed)',
+						'(attribute_not_exists(updatedAt) OR updatedAt < :updatedAtCutoff) AND (attribute_not_exists(removed) OR removed <> :removed) AND attribute_not_exists(disabled)',
 					ExpressionAttributeValues: {
 						':updatedAtCutoff': updatedAtCutoff,
 						':removed': 'true',
 					},
 				})),
 			);
+		});
+
+		it('only writes a disabled item if it is still disabled, given a cutoff', async () => {
+			const item = buildProduct({ disabled: 'true' });
+			const send = jest
+				.fn<(command: PutCommand) => Promise<object>>()
+				.mockResolvedValue({});
+
+			await serviceWithSend(send).updateProducts({
+				items: [item],
+				updatedAtCutoff,
+			});
+
+			expect(send.mock.calls.map(([command]) => command.input)).toEqual([
+				{
+					TableName: 'affiliate-product-directory-pricing-TEST',
+					Item: item,
+					ConditionExpression:
+						'(attribute_not_exists(updatedAt) OR updatedAt < :updatedAtCutoff) AND (attribute_not_exists(removed) OR removed <> :removed) AND disabled = :disabled',
+					ExpressionAttributeValues: {
+						':updatedAtCutoff': updatedAtCutoff,
+						':removed': 'true',
+						':disabled': 'true',
+					},
+				},
+			]);
 		});
 
 		it('returns the items whose condition failed, still writing the rest', async () => {
@@ -479,6 +522,61 @@ describe('DynamoService', () => {
 
 			expect(result).toEqual({ skipped: ['https://example.com/2'] });
 			expect(send).toHaveBeenCalledTimes(3);
+		});
+
+		describe('replaceProduct', () => {
+			it("only adds a product that isn't in the table yet, when none was read", async () => {
+				const item = buildProduct();
+				const send = jest
+					.fn<(command: PutCommand) => Promise<object>>()
+					.mockResolvedValue({});
+
+				const written = await serviceWithSend(send).replaceProduct(
+					item,
+					undefined,
+				);
+
+				expect(written).toBe(true);
+				expect(send.mock.calls[0]?.[0].input).toEqual({
+					TableName: 'affiliate-product-directory-pricing-TEST',
+					Item: item,
+					ConditionExpression: 'attribute_not_exists(productMerchantUrl)',
+				});
+			});
+
+			it('only writes the product if it is still as it was read', async () => {
+				const read = buildProduct({ updatedAt: 1, disabled: 'true' });
+				const item = { ...read, disabled: undefined };
+				const send = jest
+					.fn<(command: PutCommand) => Promise<object>>()
+					.mockResolvedValue({});
+
+				await serviceWithSend(send).replaceProduct(item, read);
+
+				expect(send.mock.calls[0]?.[0].input).toEqual({
+					TableName: 'affiliate-product-directory-pricing-TEST',
+					Item: item,
+					ConditionExpression:
+						'updatedAt = :updatedAt AND disabled = :disabled AND attribute_not_exists(removed)',
+					ExpressionAttributeValues: {
+						':updatedAt': 1,
+						':disabled': 'true',
+					},
+				});
+			});
+
+			it('returns false, without writing, if the product changed since it was read', async () => {
+				const send = jest
+					.fn<(command: PutCommand) => Promise<object>>()
+					.mockRejectedValue(conditionFailed());
+
+				const written = await serviceWithSend(send).replaceProduct(
+					buildProduct(),
+					buildProduct(),
+				);
+
+				expect(written).toBe(false);
+			});
 		});
 
 		it('writes every item, at most 25 at once', async () => {

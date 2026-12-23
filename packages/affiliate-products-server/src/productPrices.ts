@@ -5,8 +5,9 @@ import type { GetProductPrices, ProductPrices } from './types';
 
 /**
  * Looks up the directory's prices in the pricing table on every call, so the tool always
- * shows the table as it is. Products that have been removed from the directory, or that
- * haven't been priced yet, are left out.
+ * shows the table as it is. Products that have been removed from the directory are left
+ * out, as are those that haven't been priced yet, unless they've been disabled, so that
+ * the tool shows them as disabled.
  */
 export const createProductPrices =
 	(
@@ -22,8 +23,8 @@ export const createProductPrices =
 				.filter(
 					(product) =>
 						product.removed !== 'true' &&
-						product.price !== undefined &&
-						product.currency !== undefined,
+						((product.price !== undefined && product.currency !== undefined) ||
+							product.disabled === 'true'),
 				)
 				.map(
 					({
@@ -34,6 +35,7 @@ export const createProductPrices =
 						updatedBy,
 						expiresAt,
 						availability,
+						disabled,
 					}) => [
 						productMerchantUrl,
 						{
@@ -43,6 +45,7 @@ export const createProductPrices =
 							updatedBy,
 							expiresAt,
 							availability,
+							...(disabled === 'true' && { disabled: true }),
 						},
 					],
 				),

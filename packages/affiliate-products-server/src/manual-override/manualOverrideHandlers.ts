@@ -1,5 +1,6 @@
 import { getRetailerUrl } from '@common/retailer-url';
 import type { DynamoService } from '../../../common/src/database-service';
+import { changedWhileSaving } from '../types';
 import {
 	ManualOverrideDeleteRequestSchema,
 	ManualOverrideRequestSchema,
@@ -31,6 +32,14 @@ export async function handleOverrideRequest(
 	const storedProduct = await dynamoService.getProductPrice(retailUrl);
 	const activeProduct =
 		storedProduct?.removed === 'true' ? undefined : storedProduct;
+	// A disabled product's price isn't used in articles, so it isn't set by hand either.
+	if (activeProduct?.disabled === 'true') {
+		return {
+			ok: false,
+			status: 409,
+			error: "Enable this product's price before setting it by hand",
+		};
+	}
 	// A draft's product is added to the directory with its price. When the article is
 	// published, the directory keeps the product as it is, so the price stays.
 	const productDatabaseEntry =
@@ -43,19 +52,19 @@ export async function handleOverrideRequest(
 	console.log(
 		`Setting manual override for product ${retailUrl} with ${currency}${price} ${expiryDate ? `with expiry date ${expiryDate.toDateString()}` : ''}`,
 	);
-	await dynamoService.updateProducts({
-		items: [
-			{
-				...productDatabaseEntry,
-				price,
-				currency,
-				expiresAt: expiryDate?.getTime(),
-				updatedBy: 'manualOverride',
-				updatedAt: Date.now(),
-			},
-		],
-	});
-	return { ok: true };
+	// Not written if the product changed since it was read, such as being disabled.
+	const written = await dynamoService.replaceProduct(
+		{
+			...productDatabaseEntry,
+			price,
+			currency,
+			expiresAt: expiryDate?.getTime(),
+			updatedBy: 'manualOverride',
+			updatedAt: Date.now(),
+		},
+		storedProduct,
+	);
+	return written ? { ok: true } : changedWhileSaving;
 }
 
 export async function handleOverrideDeleteRequest(
@@ -90,17 +99,16 @@ export async function handleOverrideDeleteRequest(
 	}
 
 	console.log(`Removing manual override for product ${retailUrl}`);
-	await dynamoService.updateProducts({
-		items: [
-			{
-				...productDatabaseEntry,
-				expiresAt: undefined,
-				price: undefined,
-				currency: undefined,
-				updatedBy: 'manualOverrideRemoved',
-				updatedAt: Date.now(),
-			},
-		],
-	});
-	return { ok: true };
+	const written = await dynamoService.replaceProduct(
+		{
+			...productDatabaseEntry,
+			expiresAt: undefined,
+			price: undefined,
+			currency: undefined,
+			updatedBy: 'manualOverrideRemoved',
+			updatedAt: Date.now(),
+		},
+		productDatabaseEntry,
+	);
+	return written ? { ok: true } : changedWhileSaving;
 }

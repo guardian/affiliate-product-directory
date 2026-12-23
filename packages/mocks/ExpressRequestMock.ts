@@ -58,6 +58,9 @@ class ExpressRequestMock implements PromiseLike<Response> {
 	send(body: unknown) {
 		this.body = JSON.stringify(body);
 		this.headers['Content-Type'] ??= 'application/json';
+		// Node only sends a DELETE's body chunked if asked, so without its length the server
+		// would read the body as the start of another request.
+		this.headers['Content-Length'] = String(Buffer.byteLength(this.body));
 		return this;
 	}
 

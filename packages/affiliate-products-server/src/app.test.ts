@@ -12,6 +12,7 @@ import { buildAuth, mockUser } from '@mocks/AuthMock';
 import { mockGetCapiKey } from '@mocks/CapiKeyMock';
 import {
 	mockGetProductPrice,
+	mockReplaceProduct,
 	mockUpdateProducts,
 } from '@mocks/DatabaseServiceMock';
 import { request } from '@mocks/ExpressRequestMock';
@@ -742,7 +743,7 @@ describe('createApp', () => {
 			updatedBy: 'shopify',
 		};
 		mockGetProductPrice.mockResolvedValueOnce(product);
-		mockUpdateProducts.mockResolvedValueOnce({ skipped: [] });
+		mockReplaceProduct.mockResolvedValueOnce(true);
 		const now = Date.parse('2026-10-13T12:00:00.000Z');
 		const dateNow = jest.spyOn(Date, 'now').mockReturnValue(now);
 
@@ -759,17 +760,15 @@ describe('createApp', () => {
 		);
 		try {
 			// Send the POST request and make the existing assertions.
-			expect(mockUpdateProducts).toHaveBeenCalledWith({
-				items: [
-					expect.objectContaining({
-						...product,
-						price: 12,
-						expiresAt: Date.parse('2030-01-01T00:00:00.000Z'),
-						updatedBy: 'manualOverride',
-						updatedAt: now,
-					}),
-				],
-			});
+			expect(mockReplaceProduct.mock.calls[0]?.[0]).toEqual(
+				expect.objectContaining({
+					...product,
+					price: 12,
+					expiresAt: Date.parse('2030-01-01T00:00:00.000Z'),
+					updatedBy: 'manualOverride',
+					updatedAt: now,
+				}),
+			);
 		} finally {
 			dateNow.mockRestore();
 		}
@@ -777,7 +776,7 @@ describe('createApp', () => {
 
 	it("adds a draft's product to the directory with the price set for it", async () => {
 		mockGetProductPrice.mockResolvedValueOnce(undefined);
-		mockUpdateProducts.mockResolvedValueOnce({ skipped: [] });
+		mockReplaceProduct.mockResolvedValueOnce(true);
 
 		const response = await request(app()).post('/api/manualOverride').send({
 			productMerchantUrl: 'https://shop.example.com/products/new',
@@ -787,17 +786,15 @@ describe('createApp', () => {
 		});
 
 		expect(response.status).toBe(204);
-		expect(mockUpdateProducts).toHaveBeenCalledWith({
-			items: [
-				expect.objectContaining({
-					productMerchantUrl: 'https://shop.example.com/products/new',
-					region: 'US',
-					price: 30,
-					currency: 'USD',
-					updatedBy: 'manualOverride',
-				}),
-			],
-		});
+		expect(mockReplaceProduct.mock.calls[0]?.[0]).toEqual(
+			expect.objectContaining({
+				productMerchantUrl: 'https://shop.example.com/products/new',
+				region: 'US',
+				price: 30,
+				currency: 'USD',
+				updatedBy: 'manualOverride',
+			}),
+		);
 	});
 
 	it("doesn't add a product without its region", async () => {
@@ -810,7 +807,7 @@ describe('createApp', () => {
 		});
 
 		expect(response.status).toBe(404);
-		expect(mockUpdateProducts).not.toHaveBeenCalled();
+		expect(mockReplaceProduct).not.toHaveBeenCalled();
 	});
 
 	it("keeps a stored product's region when a region is sent", async () => {
@@ -818,7 +815,7 @@ describe('createApp', () => {
 			productMerchantUrl: 'https://shop.example.com/products/123',
 			region: 'GB',
 		});
-		mockUpdateProducts.mockResolvedValueOnce({ skipped: [] });
+		mockReplaceProduct.mockResolvedValueOnce(true);
 
 		await request(app()).post('/api/manualOverride').send({
 			productMerchantUrl: 'https://shop.example.com/products/123',
@@ -827,9 +824,9 @@ describe('createApp', () => {
 			region: 'US',
 		});
 
-		expect(mockUpdateProducts).toHaveBeenCalledWith({
-			items: [expect.objectContaining({ region: 'GB', price: 30 })],
-		});
+		expect(mockReplaceProduct.mock.calls[0]?.[0]).toEqual(
+			expect.objectContaining({ region: 'GB', price: 30 }),
+		);
 	});
 
 	it('adds a removed product back when a draft sets its price', async () => {
@@ -839,7 +836,7 @@ describe('createApp', () => {
 			removed: 'true',
 			removedAt: 1,
 		});
-		mockUpdateProducts.mockResolvedValueOnce({ skipped: [] });
+		mockReplaceProduct.mockResolvedValueOnce(true);
 
 		const response = await request(app()).post('/api/manualOverride').send({
 			productMerchantUrl: 'https://shop.example.com/products/123',
@@ -849,7 +846,7 @@ describe('createApp', () => {
 		});
 
 		expect(response.status).toBe(204);
-		const saved = mockUpdateProducts.mock.calls[0]?.[0].items[0];
+		const saved = mockReplaceProduct.mock.calls[0]?.[0];
 		expect(saved).toMatchObject({ region: 'US', price: 30 });
 		expect(saved).not.toHaveProperty('removed');
 		expect(saved).not.toHaveProperty('removedAt');
@@ -869,7 +866,7 @@ describe('createApp', () => {
 		});
 
 		expect(response.status).toBe(404);
-		expect(mockUpdateProducts).not.toHaveBeenCalled();
+		expect(mockReplaceProduct).not.toHaveBeenCalled();
 	});
 
 	it('rejects malformed manual override input', async () => {
@@ -881,7 +878,7 @@ describe('createApp', () => {
 
 		expect(response.status).toBe(400);
 		expect(mockGetProductPrice).not.toHaveBeenCalled();
-		expect(mockUpdateProducts).not.toHaveBeenCalled();
+		expect(mockReplaceProduct).not.toHaveBeenCalled();
 	});
 
 	it('returns 401 for an unauthenticated manual override request', async () => {
@@ -895,8 +892,216 @@ describe('createApp', () => {
 
 		expect(response.status).toBe(401);
 		expect(mockGetProductPrice).not.toHaveBeenCalled();
-		expect(mockUpdateProducts).not.toHaveBeenCalled();
+		expect(mockReplaceProduct).not.toHaveBeenCalled();
 	});
+
+	it("doesn't set a manual price on a disabled product", async () => {
+		mockGetProductPrice.mockResolvedValueOnce({
+			productMerchantUrl: 'https://shop.example.com/products/123',
+			region: 'GB',
+			disabled: 'true',
+		});
+
+		const response = await request(app()).post('/api/manualOverride').send({
+			productMerchantUrl: 'https://shop.example.com/products/123',
+			currency: 'GBP',
+			price: 12,
+		});
+
+		expect(response.status).toBe(409);
+		expect(mockReplaceProduct).not.toHaveBeenCalled();
+	});
+
+	it("disables a product, keeping the price providers' price", async () => {
+		const product = {
+			productMerchantUrl: 'https://shop.example.com/products/123',
+			currency: 'GBP',
+			price: 10,
+			region: 'GB',
+			updatedAt: 1,
+			updatedBy: 'shopify',
+		};
+		mockGetProductPrice.mockResolvedValueOnce(product);
+		mockReplaceProduct.mockResolvedValueOnce(true);
+
+		const response = await request(app())
+			.post('/api/disabledPrice')
+			.send({ productMerchantUrl: product.productMerchantUrl });
+
+		expect(response.status).toBe(204);
+		expect(mockReplaceProduct.mock.calls[0]?.[0]).toEqual({
+			...product,
+			disabled: 'true',
+		});
+	});
+
+	it("removes a product's manual price when disabling it", async () => {
+		mockGetProductPrice.mockResolvedValueOnce({
+			productMerchantUrl: 'https://shop.example.com/products/123',
+			currency: 'GBP',
+			price: 12,
+			region: 'GB',
+			expiresAt: Date.parse('2030-01-01T00:00:00.000Z'),
+			updatedAt: 1,
+			updatedBy: 'manualOverride',
+		});
+		mockReplaceProduct.mockResolvedValueOnce(true);
+		const now = Date.parse('2026-12-15T12:00:00.000Z');
+		const dateNow = jest.spyOn(Date, 'now').mockReturnValue(now);
+
+		try {
+			const response = await request(app()).post('/api/disabledPrice').send({
+				productMerchantUrl: 'https://shop.example.com/products/123',
+			});
+
+			expect(response.status).toBe(204);
+			const saved = mockReplaceProduct.mock.calls[0]?.[0];
+			expect(saved).toEqual({
+				productMerchantUrl: 'https://shop.example.com/products/123',
+				region: 'GB',
+				updatedAt: now,
+				updatedBy: 'manualOverrideRemoved',
+				disabled: 'true',
+			});
+		} finally {
+			dateNow.mockRestore();
+		}
+	});
+
+	it("adds a draft's product to the directory, disabled", async () => {
+		mockGetProductPrice.mockResolvedValueOnce(undefined);
+		mockReplaceProduct.mockResolvedValueOnce(true);
+
+		const response = await request(app()).post('/api/disabledPrice').send({
+			productMerchantUrl: 'https://shop.example.com/products/new',
+			region: 'US',
+		});
+
+		expect(response.status).toBe(204);
+		expect(mockReplaceProduct.mock.calls[0]?.[0]).toEqual({
+			productMerchantUrl: 'https://shop.example.com/products/new',
+			region: 'US',
+			disabled: 'true',
+		});
+	});
+
+	it("doesn't disable a product the directory doesn't have, without its region", async () => {
+		mockGetProductPrice.mockResolvedValueOnce(undefined);
+
+		const response = await request(app())
+			.post('/api/disabledPrice')
+			.send({ productMerchantUrl: 'https://shop.example.com/products/new' });
+
+		expect(response.status).toBe(404);
+		expect(mockReplaceProduct).not.toHaveBeenCalled();
+	});
+
+	it("enables a disabled product, keeping the price providers' price", async () => {
+		const product = {
+			productMerchantUrl: 'https://shop.example.com/products/123',
+			currency: 'GBP',
+			price: 10,
+			region: 'GB',
+			updatedAt: 1,
+			updatedBy: 'shopify',
+		};
+		mockGetProductPrice.mockResolvedValueOnce({ ...product, disabled: 'true' });
+		mockReplaceProduct.mockResolvedValueOnce(true);
+
+		const response = await request(app())
+			.delete('/api/disabledPrice')
+			.send({ productMerchantUrl: product.productMerchantUrl });
+
+		expect(response.status).toBe(204);
+		const saved = mockReplaceProduct.mock.calls[0]?.[0];
+		expect(saved).toEqual(product);
+		expect(saved?.disabled).toBeUndefined();
+	});
+
+	it("doesn't enable a removed product", async () => {
+		mockGetProductPrice.mockResolvedValueOnce({
+			productMerchantUrl: 'https://shop.example.com/products/123',
+			region: 'GB',
+			removed: 'true',
+			disabled: 'true',
+		});
+
+		const response = await request(app())
+			.delete('/api/disabledPrice')
+			.send({ productMerchantUrl: 'https://shop.example.com/products/123' });
+
+		expect(response.status).toBe(404);
+		expect(mockReplaceProduct).not.toHaveBeenCalled();
+	});
+
+	it('rejects a malformed disable request', async () => {
+		const response = await request(app())
+			.post('/api/disabledPrice')
+			.send({ productMerchantUrl: 123 });
+
+		expect(response.status).toBe(400);
+		expect(mockGetProductPrice).not.toHaveBeenCalled();
+	});
+
+	it.each([
+		['disables', 'post', 'true'],
+		['enables', 'delete', undefined],
+	] as const)(
+		"%s a Skimlinks link's product under its retailer's URL",
+		async (_action, method, disabled) => {
+			const retailUrl = 'https://shop.example.com/products/123';
+			const product: Product = {
+				productMerchantUrl: retailUrl,
+				region: 'GB',
+				...(method === 'delete' && { disabled: 'true' }),
+			};
+			mockGetProductPrice.mockResolvedValueOnce(product);
+			mockReplaceProduct.mockResolvedValueOnce(true);
+
+			const skimlinksUrl = `https://go.skimresources.com/?id=1&url=${encodeURIComponent(retailUrl)}`;
+			const response = await request(app())[method]('/api/disabledPrice').send({
+				productMerchantUrl: skimlinksUrl,
+			});
+
+			expect(response.status).toBe(204);
+			expect(mockGetProductPrice).toHaveBeenCalledWith(retailUrl);
+			expect(mockReplaceProduct).toHaveBeenCalledWith(
+				{ productMerchantUrl: retailUrl, region: 'GB', disabled },
+				product,
+			);
+		},
+	);
+
+	it.each([
+		['disabling', 'post', '/api/disabledPrice', {}],
+		['enabling', 'delete', '/api/disabledPrice', { disabled: 'true' }],
+		['setting a manual price', 'post', '/api/manualOverride', {}],
+	] as const)(
+		'refuses %s a product that changed while it was being saved',
+		async (_action, method, path, stored) => {
+			const product: Product = {
+				productMerchantUrl: 'https://shop.example.com/products/123',
+				region: 'GB',
+				updatedAt: 1,
+				...stored,
+			};
+			mockGetProductPrice.mockResolvedValueOnce(product);
+			mockReplaceProduct.mockResolvedValueOnce(false);
+
+			const response = await request(app())[method](path).send({
+				productMerchantUrl: product.productMerchantUrl,
+				currency: 'GBP',
+				price: 12,
+			});
+
+			expect(response.status).toBe(409);
+			expect(response.body).toEqual({
+				error: 'The product changed while this was being saved. Try again.',
+			});
+			// Only written if the product is still as it was read.
+			expect(mockReplaceProduct.mock.calls[0]?.[1]).toEqual(product);
+		},
+	);
 
 	const previewRequest = {
 		products: [

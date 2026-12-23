@@ -9,9 +9,13 @@ import { S3FileWriter } from '@prices-csv/S3FileWriter';
 // batches after a price run would no longer be skipped.
 const CLOCK_MARGIN_MS = 5_000;
 
-/** The products the CSV lists: those still in the directory that have a price. */
+/**
+ * The products the CSV lists: those still in the directory that have a price, unless an
+ * editor has disabled it, so that articles show the price written in them instead.
+ */
 const isPublishable = (product: Product): product is PricedProduct =>
 	product.removed !== 'true' &&
+	product.disabled !== 'true' &&
 	product.price !== undefined &&
 	product.currency !== undefined;
 

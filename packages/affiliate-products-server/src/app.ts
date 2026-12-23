@@ -15,6 +15,10 @@ import {
 	createCapiArticles,
 	getComposerBaseUrl,
 } from './capi';
+import {
+	handleDisableRequest,
+	handleEnableRequest,
+} from './disabled-price/disabledPriceHandlers';
 import { embedProducts } from './embedProducts';
 import { linksCsv, shortTitle } from './linkCounts';
 import {
@@ -322,6 +326,24 @@ export function createApp({
 	app.delete('/api/manualOverride', async (req, res) => {
 		// ToDo: check user has permission to perform this
 		const result = await handleOverrideDeleteRequest(req.body, dynamoService);
+		if (!result.ok) {
+			return res.status(result.status).json({ error: result.error });
+		}
+		return res.sendStatus(204);
+	});
+
+	// Stops a product's price being used in articles, removing any manual price.
+	app.post('/api/disabledPrice', async (req, res) => {
+		const result = await handleDisableRequest(req.body, dynamoService);
+		if (!result.ok) {
+			return res.status(result.status).json({ error: result.error });
+		}
+		return res.sendStatus(204);
+	});
+
+	// Lets articles use a disabled product's price again.
+	app.delete('/api/disabledPrice', async (req, res) => {
+		const result = await handleEnableRequest(req.body, dynamoService);
 		if (!result.ok) {
 			return res.status(result.status).json({ error: result.error });
 		}

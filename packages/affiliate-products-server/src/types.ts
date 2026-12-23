@@ -51,10 +51,13 @@ export type ProductPrices = Map<
 		| 'updatedBy'
 		| 'expiresAt'
 		| 'availability'
-	>
+	> & { disabled?: boolean }
 >;
 
-/** Returns the directory's price for each of these URLs that is an active product with one. */
+/**
+ * Returns the directory's price for each of these URLs that is an active product with one,
+ * or that has been disabled.
+ */
 export type GetProductPrices = (urls: string[]) => Promise<ProductPrices>;
 
 /** Gets one article by its CAPI ID, or undefined if there isn't one. */
@@ -115,3 +118,10 @@ export const SearchResponseSchema = z.object({
 		results: z.array(SearchResultSchema),
 	}),
 });
+
+/** A change refused because the product changed between being read and being written. */
+export const changedWhileSaving = {
+	ok: false,
+	status: 409,
+	error: 'The product changed while this was being saved. Try again.',
+} as const;
