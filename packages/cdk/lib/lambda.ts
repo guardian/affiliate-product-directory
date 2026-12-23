@@ -151,6 +151,8 @@ export function createPriceReportLambda(
 		environment: {
 			BUCKET: reportBucketName,
 		},
+		// The BigQuery query and the scan of the whole pricing table, which run together.
+		timeout: Duration.minutes(5),
 		architecture: Architecture.ARM_64,
 		monitoringConfiguration: {
 			toleratedErrorPercentage: 1, // alarm on essentially any error
@@ -163,7 +165,7 @@ export function createPriceReportLambda(
 		// Used for defining cron job execution
 		rules: [
 			{
-				// 	// UTC time, one hour after price update cron
+				// UTC time, one hour after the price update cron, so the stock is the day's
 				schedule: Schedule.cron({ hour: '13', minute: '0' }),
 				description: `${appName} price report lambda cron`,
 				input: undefined,

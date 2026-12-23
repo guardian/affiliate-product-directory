@@ -1,6 +1,9 @@
 import { registerMetric } from '@common/cloudwatch';
 import type { Product } from '@common/models';
-import { PriceProvider } from '@price-update/price-providers/PriceProvider';
+import {
+	PriceProvider,
+	type PriceRequest,
+} from '@price-update/price-providers/PriceProvider';
 import {
 	ShopifyProductResponseSchema,
 	type ShopifyVariant,
@@ -18,16 +21,16 @@ export class ShopifyPriceProvider extends PriceProvider {
 		super('shopify');
 	}
 
-	protected async fetchPrices(products: Product[]): Promise<Product[]> {
-		console.log(`Fetching Shopify prices for ${products.length} products`);
+	protected async fetchPrices(requests: PriceRequest[]): Promise<Product[]> {
+		console.log(`Fetching Shopify prices for ${requests.length} products`);
 
 		// Batches run sequentially and promise.all preserves index order within each,
-		// so variants[i] still lines up with products[i].
+		// so variants[i] still lines up with requests[i].
 		const variants: Array<ShopifyVariant | undefined> = [];
-		for (const batch of this.chunk(products, this.batchSize)) {
+		for (const batch of this.chunk(requests, this.batchSize)) {
 			variants.push(
 				...(await Promise.all(
-					batch.map((product) => this.fetchFirstVariant(product)),
+					batch.map(({ retailerUrl }) => this.fetchFirstVariant(retailerUrl)),
 				)),
 			);
 		}
@@ -35,16 +38,16 @@ export class ShopifyPriceProvider extends PriceProvider {
 		const fetchedCount = variants.filter(Boolean).length;
 		await registerMetric('ShopifyProductsFetched', fetchedCount);
 
-		return this.updateProducts(products, variants);
+		return this.updateProducts(requests, variants);
 	}
 
 	/** Returns the product's first variant, or undefined if the link doesn't serve Shopify product JSON. */
 	private async fetchFirstVariant(
-		product: Product,
+		productUrl: string,
 	): Promise<ShopifyVariant | undefined> {
-		const endpoint = ShopifyPriceProvider.jsonUrl(product.productMerchantUrl);
+		const endpoint = ShopifyPriceProvider.jsonUrl(productUrl);
 		if (!endpoint) {
-			console.log('ShopifyInvalidUrl', product.productMerchantUrl);
+			console.log('ShopifyInvalidUrl', productUrl);
 			return undefined;
 		}
 
@@ -69,7 +72,7 @@ export class ShopifyPriceProvider extends PriceProvider {
 					await response.json().catch(() => undefined),
 				);
 				if (!parsed.success) {
-					console.log('ShopifyNoProductJson', product.productMerchantUrl);
+					console.log('ShopifyNoProductJson', productUrl);
 					return undefined;
 				}
 
@@ -77,18 +80,18 @@ export class ShopifyPriceProvider extends PriceProvider {
 			});
 		} catch (error) {
 			// One product failing shouldn't sink every other product's update.
-			console.log('ShopifyRequestFailed', product.productMerchantUrl);
+			console.log('ShopifyRequestFailed', productUrl);
 			return undefined;
 		}
 	}
 
 	private updateProducts(
-		products: Product[],
+		requests: PriceRequest[],
 		variants: Array<ShopifyVariant | undefined>,
 	): Product[] {
 		const updated: Product[] = [];
 
-		products.forEach((product, i) => {
+		requests.forEach(({ product }, i) => {
 			const variant = variants[i];
 			const price = Number(variant?.price);
 

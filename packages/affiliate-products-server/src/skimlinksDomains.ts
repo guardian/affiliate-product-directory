@@ -1,4 +1,4 @@
-import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { S3Service } from '@common/s3-service';
 import type { ReadSkimlinksDomains } from './types';
 
 // The merchants Skimlinks supports, written each day by skimlinks-lambda. frontend reads
@@ -22,7 +22,7 @@ export const parseSkimlinksDomains = (csv: string): Set<string> =>
  * once a day. Undefined if they can't be read, which is tried again on the next request.
  */
 export const createSkimlinksDomains = (
-	s3Client = new S3Client({ region: 'eu-west-1' }),
+	s3 = new S3Service(),
 	now = Date.now,
 ): ReadSkimlinksDomains => {
 	let cached: { domains: Set<string>; readAt: number } | undefined;
@@ -32,11 +32,8 @@ export const createSkimlinksDomains = (
 			return cached.domains;
 		}
 		try {
-			const response = await s3Client.send(
-				new GetObjectCommand({ Bucket: bucket, Key: key }),
-			);
 			const domains = parseSkimlinksDomains(
-				(await response.Body?.transformToString()) ?? '',
+				(await s3.getObjectText(bucket, key)) ?? '',
 			);
 			if (domains.size === 0) {
 				throw new Error(`s3://${bucket}/${key} has no domains`);

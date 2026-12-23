@@ -1,6 +1,7 @@
 import { EmbedProductsRequestSchema } from '@common/embed';
 import type { EmbedProductsResponse } from '@common/embed';
 import type { Product as StoredProduct } from '@common/models';
+import { getRetailerUrl } from '@common/retailer-url';
 import { createProductPrices } from './productPrices';
 
 type Result =
@@ -9,6 +10,8 @@ type Result =
 /**
  * The directory's prices for the URLs the embed has sent. URLs not yet in the directory
  * are previewed, and successfully priced products are saved.
+ *
+ * If a URL is a Skimlinks redirect, the retail URL is extracted and used for lookups.
  */
 export const embedProducts = async (
 	request: unknown,
@@ -22,15 +25,22 @@ export const embedProducts = async (
 
 	const { region, urls } = message.data;
 
-	const stored = urls.length > 0 ? await getProductsByUrl(urls) : [];
+	// Map incoming URLs to their retail URLs (extract if they're Skimlinks URLs)
+	const urlMapping = new Map<string, string>(
+		urls.map((url) => [url, getRetailerUrl(url) ?? url]),
+	);
+
+	const retailUrls = Array.from(urlMapping.values());
+	const stored =
+		retailUrls.length > 0 ? await getProductsByUrl(retailUrls) : [];
 	const storedUrls = new Set(
 		stored.map((product) => product.productMerchantUrl),
 	);
-	const missingUrls = urls.filter((url) => !storedUrls.has(url));
+	const missingRetailUrls = retailUrls.filter((url) => !storedUrls.has(url));
 	const previewed =
-		missingUrls.length > 0
+		missingRetailUrls.length > 0
 			? await getPreviewPrices(
-					missingUrls.map((productMerchantUrl) => ({
+					missingRetailUrls.map((productMerchantUrl) => ({
 						productMerchantUrl,
 						region,
 					})),
@@ -43,18 +53,21 @@ export const embedProducts = async (
 	);
 	const prices = await createProductPrices(() =>
 		Promise.resolve([...stored, ...previewed]),
-	)(urls);
+	)(retailUrls);
 	return {
 		ok: true,
 		body: {
 			prices: Object.fromEntries(
-				urls.map((url) => [
-					url,
-					{
-						...prices.get(url),
-						...(!inDirectory.has(url) && { notInDirectory: true }),
-					},
-				]),
+				urls.map((url) => {
+					const retailUrl = urlMapping.get(url)!;
+					return [
+						url,
+						{
+							...prices.get(retailUrl),
+							...(!inDirectory.has(retailUrl) && { notInDirectory: true }),
+						},
+					];
+				}),
 			),
 		},
 	};

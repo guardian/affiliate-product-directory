@@ -1,5 +1,6 @@
 import type { S3Client } from '@aws-sdk/client-s3';
 import type { DynamoService } from '@common/database-service';
+import { S3Service } from '@common/s3-service';
 import { jest } from '@jest/globals';
 import type { GetArticlesForProduct } from './price-reports';
 import {
@@ -29,7 +30,7 @@ const s3With = (records: unknown[]) => {
 			},
 		}),
 	);
-	return { client: { send } as unknown as S3Client, send };
+	return { client: new S3Service({ send } as unknown as S3Client), send };
 };
 
 describe('getPriceReport', () => {
@@ -133,7 +134,9 @@ describe('listPriceReports', () => {
 				],
 			}),
 		);
-		const listReports = listPriceReports({ send } as unknown as S3Client);
+		const listReports = listPriceReports(
+			new S3Service({ send } as unknown as S3Client),
+		);
 
 		const reports = await listReports('CODE');
 

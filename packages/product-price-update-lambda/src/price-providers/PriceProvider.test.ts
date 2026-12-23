@@ -4,11 +4,18 @@ import '@mocks/ConfigMock';
 import { mockGetParametersFromParameterStore } from '@mocks/ParameterStoreMock';
 import { buildProduct } from '@mocks/ProductFixtures';
 import type * as PriceProviderModule from './PriceProvider';
+import type { PriceRequest } from './PriceProvider';
 
 const enabledKey = '/TEST/test-stack/affiliate-product-directory/test/enabled';
 
+const request = (product: Product): PriceRequest => ({
+	product,
+	retailerUrl: product.productMerchantUrl,
+});
+
 let TestPriceProvider: new () => PriceProviderModule.PriceProvider;
-const mockFetchPrices = jest.fn<(products: Product[]) => Promise<Product[]>>();
+const mockFetchPrices =
+	jest.fn<(requests: PriceRequest[]) => Promise<Product[]>>();
 
 beforeAll(async () => {
 	const { PriceProvider } = await import('./PriceProvider');
@@ -18,8 +25,8 @@ beforeAll(async () => {
 			super('test');
 		}
 
-		protected fetchPrices(products: Product[]): Promise<Product[]> {
-			return mockFetchPrices(products);
+		protected fetchPrices(requests: PriceRequest[]): Promise<Product[]> {
+			return mockFetchPrices(requests);
 		}
 	};
 });
@@ -27,7 +34,9 @@ beforeAll(async () => {
 beforeEach(() => {
 	jest.clearAllMocks();
 	jest.spyOn(console, 'log').mockImplementation(() => {});
-	mockFetchPrices.mockImplementation((products) => Promise.resolve(products));
+	mockFetchPrices.mockImplementation((requests) =>
+		Promise.resolve(requests.map(({ product }) => product)),
+	);
 });
 
 afterEach(() => {
@@ -54,12 +63,12 @@ describe('enabled parameter', () => {
 		const product = buildProduct();
 
 		await expect(
-			new TestPriceProvider().refreshPrices([product]),
+			new TestPriceProvider().refreshPrices([request(product)]),
 		).resolves.toEqual({ updated: [product], notUpdated: [] });
-		expect(mockFetchPrices).toHaveBeenCalledWith([product]);
+		expect(mockFetchPrices).toHaveBeenCalledWith([request(product)]);
 	});
 
-	it('returns the products fetchPrices did not update as notUpdated', async () => {
+	it('returns the requests fetchPrices did not update as notUpdated', async () => {
 		mockGetParametersFromParameterStore.mockResolvedValue({
 			[enabledKey]: 'true',
 		});
@@ -68,13 +77,13 @@ describe('enabled parameter', () => {
 		mockFetchPrices.mockResolvedValue([priced]);
 
 		const result = await new TestPriceProvider().refreshPrices([
-			priced,
-			unpriced,
+			request(priced),
+			request(unpriced),
 		]);
 
 		expect(result.updated).toEqual([priced]);
 		expect(result.notUpdated).toHaveLength(1);
-		expect(result.notUpdated[0]).toBe(unpriced);
+		expect(result.notUpdated[0]?.product).toBe(unpriced);
 	});
 
 	it.each(['false', 'TRUE', 'yes', ''])(
@@ -86,8 +95,8 @@ describe('enabled parameter', () => {
 			const product = buildProduct();
 
 			await expect(
-				new TestPriceProvider().refreshPrices([product]),
-			).resolves.toEqual({ updated: [], notUpdated: [product] });
+				new TestPriceProvider().refreshPrices([request(product)]),
+			).resolves.toEqual({ updated: [], notUpdated: [request(product)] });
 			expect(mockFetchPrices).not.toHaveBeenCalled();
 			expect(console.log).toHaveBeenCalledWith(
 				'test price provider is disabled, skipping 1 products',
@@ -103,8 +112,8 @@ describe('enabled parameter', () => {
 		const product = buildProduct();
 
 		await expect(
-			new TestPriceProvider().refreshPrices([product]),
-		).resolves.toEqual({ updated: [], notUpdated: [product] });
+			new TestPriceProvider().refreshPrices([request(product)]),
+		).resolves.toEqual({ updated: [], notUpdated: [request(product)] });
 		expect(mockFetchPrices).not.toHaveBeenCalled();
 	});
 
@@ -123,9 +132,9 @@ describe('enabled parameter', () => {
 
 		const product = buildProduct();
 
-		await expect(second.refreshPrices([product])).resolves.toEqual({
+		await expect(second.refreshPrices([request(product)])).resolves.toEqual({
 			updated: [],
-			notUpdated: [product],
+			notUpdated: [request(product)],
 		});
 		expect(mockGetParametersFromParameterStore).toHaveBeenCalledTimes(2);
 	});

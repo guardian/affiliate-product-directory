@@ -1,8 +1,10 @@
+import type { Product } from '@common/models';
 import { jest } from '@jest/globals';
 import { mockRegisterMetric } from '@mocks/CloudwatchMock';
 import '@mocks/ConfigMock';
 import { mockGetParametersFromParameterStore } from '@mocks/ParameterStoreMock';
 import { buildProduct } from '@mocks/ProductFixtures';
+import type { PriceRequest } from '@price-update/price-providers/PriceProvider';
 import type * as AmazonAuthModule from './amazonAuth';
 import type * as AmazonPriceProviderModule from './AmazonPriceProvider';
 
@@ -106,8 +108,25 @@ afterEach(() => {
 	jest.useRealTimers();
 });
 
+/**
+ * Tests price each product from its stored URL, so the retailer URL is the same
+ * as the stored one unless a test passes an explicit request.
+ */
 function provider() {
-	return new AmazonPriceProvider();
+	const amazon = new AmazonPriceProvider();
+	return {
+		async refreshPrices(products: Product[]) {
+			const result = await amazon.refreshPrices(products.map(request));
+			return {
+				updated: result.updated,
+				notUpdated: result.notUpdated.map(({ product }) => product),
+			};
+		},
+	};
+}
+
+function request(product: Product): PriceRequest {
+	return { product, retailerUrl: product.productMerchantUrl };
 }
 
 /** Advances past every throttle sleep between fetch calls without waiting in real time. */

@@ -164,6 +164,48 @@ describe('embedProducts', () => {
 		expect(getProductsByUrl).not.toHaveBeenCalled();
 	});
 
+	it('extracts retail URL from Skimlinks URL and looks it up in the directory', async () => {
+		const skimlinksUrl =
+			'https://go.skimresources.com/?id=123&url=https%3A%2F%2Fwww.amazon.co.uk%2Fdp%2FB0EXAMPLE15';
+		const getProductsByUrl = jest.fn<
+			(urls: string[]) => Promise<StoredProduct[]>
+		>((urls) => {
+			// Verify the retail URL was extracted and passed to the database lookup
+			expect(urls).toEqual([amazonUrl]);
+			return Promise.resolve([
+				{
+					productMerchantUrl: amazonUrl,
+					region: 'GB',
+					price: 599,
+					currency: 'GBP',
+					updatedAt: 1,
+					updatedBy: 'amazon',
+				},
+			]);
+		});
+
+		const result = await embedProducts(
+			{ region: 'GB', urls: [skimlinksUrl] },
+			getProductsByUrl,
+			noPreviewPrices,
+		);
+
+		// The price is returned keyed by the original Skimlinks URL
+		expect(result).toEqual({
+			ok: true,
+			body: {
+				prices: {
+					[skimlinksUrl]: {
+						price: 599,
+						currency: 'GBP',
+						updatedAt: 1,
+						updatedBy: 'amazon',
+					},
+				},
+			},
+		});
+	});
+
 	it.each([
 		['an unknown region', { region: 'FR', urls: [amazonUrl] }],
 		['no URLs', { region: 'GB' }],

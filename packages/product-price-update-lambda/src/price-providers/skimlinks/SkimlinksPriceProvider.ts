@@ -14,7 +14,10 @@ import {
 	REGIONS,
 	SkimlinksProductsResponseSchema,
 } from '@price-update/models';
-import { PriceProvider } from '@price-update/price-providers/PriceProvider';
+import {
+	PriceProvider,
+	type PriceRequest,
+} from '@price-update/price-providers/PriceProvider';
 import {
 	getSkimlinksAccessToken,
 	getSkimlinksCredentials,
@@ -30,18 +33,18 @@ export class SkimlinksPriceProvider extends PriceProvider {
 		super('skimlinks');
 	}
 
-	protected async fetchPrices(products: Product[]): Promise<Product[]> {
-		console.log(`Fetching Skimlinks prices for ${products.length} products`);
-		const productData = await this.fetchProductData(products);
-		return this.updateProducts(products, productData);
+	protected async fetchPrices(requests: PriceRequest[]): Promise<Product[]> {
+		console.log(`Fetching Skimlinks prices for ${requests.length} products`);
+		const productData = await this.fetchProductData(requests);
+		return this.updateProducts(requests, productData);
 	}
 
 	private async fetchProductData(
-		products: Product[],
+		requests: PriceRequest[],
 	): Promise<SkimlinksProductsResponse['results']> {
 		const { publisherId, publisherDomainId } = await getSkimlinksCredentials();
 		const accessToken = await getSkimlinksAccessToken();
-		const byRegion = groupByRegion(products);
+		const byRegion = groupByRegion(requests, ({ product }) => product.region);
 		const productData: SkimlinksProductsResponse['results'] = {};
 
 		for (const region of REGIONS) {
@@ -72,7 +75,7 @@ export class SkimlinksPriceProvider extends PriceProvider {
 		publisherDomainId,
 		accessToken,
 	}: {
-		batch: Product[];
+		batch: PriceRequest[];
 		region: Region;
 		publisherId: string;
 		publisherDomainId: string;
@@ -98,7 +101,7 @@ export class SkimlinksPriceProvider extends PriceProvider {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
-					product_urls: batch.map((product) => product.productMerchantUrl),
+					product_urls: batch.map(({ retailerUrl }) => retailerUrl),
 				}),
 			});
 			if (!response.ok) {
@@ -115,13 +118,13 @@ export class SkimlinksPriceProvider extends PriceProvider {
 	}
 
 	private updateProducts(
-		products: Product[],
+		requests: PriceRequest[],
 		productData: SkimlinksProductsResponse['results'],
 	): Product[] {
 		const updated: Product[] = [];
 
-		for (const product of products) {
-			const match = productData[product.productMerchantUrl]?.[0];
+		for (const { product, retailerUrl } of requests) {
+			const match = productData[retailerUrl]?.[0];
 
 			if (!match) {
 				continue;

@@ -242,7 +242,7 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
       },
       "Type": "AWS::ApiGateway::BasePathMapping",
     },
-    "AffiliateProductsToolAffiliateProductsToolApiDeploymentBDABE07Ae0229580b7cc6806be2fdcaab9c08082": {
+    "AffiliateProductsToolAffiliateProductsToolApiDeploymentBDABE07A63b6f926e9ef490bb2bc6d5bfaa7c2ab": {
       "DependsOn": [
         "AffiliateProductsToolAffiliateProductsToolApiAccessDeniedUnauthenticatedC5C001E6",
         "AffiliateProductsToolAffiliateProductsToolApiapiarticlesGET214242AF",
@@ -260,6 +260,8 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
         "AffiliateProductsToolAffiliateProductsToolApiapimanualOverrideDELETE40806ED1",
         "AffiliateProductsToolAffiliateProductsToolApiapimanualOverridePOSTBD1BA8CD",
         "AffiliateProductsToolAffiliateProductsToolApiapimanualOverrideBE28F071",
+        "AffiliateProductsToolAffiliateProductsToolApiapioutofstockGET53F287EA",
+        "AffiliateProductsToolAffiliateProductsToolApiapioutofstock7144EC72",
         "AffiliateProductsToolAffiliateProductsToolApiapipreviewPOST3A1FA59D",
         "AffiliateProductsToolAffiliateProductsToolApiapipreview74E74A58",
         "AffiliateProductsToolAffiliateProductsToolApiapipricereportskeyGET91A04EE2",
@@ -297,7 +299,7 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
       ],
       "Properties": {
         "DeploymentId": {
-          "Ref": "AffiliateProductsToolAffiliateProductsToolApiDeploymentBDABE07Ae0229580b7cc6806be2fdcaab9c08082",
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApiDeploymentBDABE07A63b6f926e9ef490bb2bc6d5bfaa7c2ab",
         },
         "MethodSettings": [
           {
@@ -1445,6 +1447,127 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
         },
       },
       "Type": "AWS::ApiGateway::Method",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapioutofstock7144EC72": {
+      "Properties": {
+        "ParentId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApiapi3DD40048",
+        },
+        "PathPart": "out-of-stock",
+        "RestApiId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+        },
+      },
+      "Type": "AWS::ApiGateway::Resource",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapioutofstockGET53F287EA": {
+      "Properties": {
+        "AuthorizationType": "CUSTOM",
+        "AuthorizerId": {
+          "Ref": "AffiliateProductsToolPandaAuthorizerC98B76A3",
+        },
+        "HttpMethod": "GET",
+        "Integration": {
+          "IntegrationHttpMethod": "POST",
+          "Type": "AWS_PROXY",
+          "Uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":apigateway:eu-west-1:lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": [
+                    "AffiliateProductsToolF751CC93",
+                    "Arn",
+                  ],
+                },
+                "/invocations",
+              ],
+            ],
+          },
+        },
+        "ResourceId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApiapioutofstock7144EC72",
+        },
+        "RestApiId": {
+          "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+        },
+      },
+      "Type": "AWS::ApiGateway::Method",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapioutofstockGETApiPermissionAffiliateProductDirectoryLambdaAffiliateProductsToolAffiliateProductsToolApi7A84643BGETapioutofstock1F5F3300": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "AffiliateProductsToolF751CC93",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:eu-west-1:",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+              },
+              "/",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApiDeploymentStageprodFDECAD93",
+              },
+              "/GET/api/out-of-stock",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "AffiliateProductsToolAffiliateProductsToolApiapioutofstockGETApiPermissionTestAffiliateProductDirectoryLambdaAffiliateProductsToolAffiliateProductsToolApi7A84643BGETapioutofstockD831EBA8": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "AffiliateProductsToolF751CC93",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:eu-west-1:",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "AffiliateProductsToolAffiliateProductsToolApi641AB241",
+              },
+              "/test-invoke-stage/GET/api/out-of-stock",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
     },
     "AffiliateProductsToolAffiliateProductsToolApiapipreview74E74A58": {
       "Properties": {
@@ -4330,7 +4453,7 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
             "Value": "TEST",
           },
         ],
-        "Timeout": 30,
+        "Timeout": 300,
       },
       "Type": "AWS::Lambda::Function",
     },
@@ -5335,6 +5458,9 @@ exports[`The AffiliateProductDirectoryLambda stack matches the snapshot 1`] = `
           },
           {
             "Ref": "ProductDirectoryUpdateLambdaServiceRoleB5BDC4A1",
+          },
+          {
+            "Ref": "pricereportlambda8520907B",
           },
           {
             "Ref": "AffiliateProductsToolServiceRole931B917D",
