@@ -51,8 +51,7 @@ export type ProductPrices = Map<
 		| 'updatedBy'
 		| 'expiresAt'
 		| 'availability'
-		| 'disabled'
-	>
+	> & { disabled?: boolean }
 >;
 
 /**

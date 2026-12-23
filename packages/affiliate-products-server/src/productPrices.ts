@@ -24,7 +24,7 @@ export const createProductPrices =
 					(product) =>
 						product.removed !== 'true' &&
 						((product.price !== undefined && product.currency !== undefined) ||
-							product.disabled === true),
+							product.disabled === 'true'),
 				)
 				.map(
 					({
@@ -45,7 +45,7 @@ export const createProductPrices =
 							updatedBy,
 							expiresAt,
 							availability,
-							disabled,
+							...(disabled === 'true' && { disabled: true }),
 						},
 					],
 				),

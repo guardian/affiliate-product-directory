@@ -902,7 +902,7 @@ describe('createApp', () => {
 		mockGetProductPrice.mockResolvedValueOnce({
 			productMerchantUrl: 'https://shop.example.com/products/123',
 			region: 'GB',
-			disabled: true,
+			disabled: 'true',
 		});
 
 		const response = await request(app()).post('/api/manualOverride').send({
@@ -933,7 +933,7 @@ describe('createApp', () => {
 
 		expect(response.status).toBe(204);
 		expect(mockUpdateProducts).toHaveBeenCalledWith({
-			items: [{ ...product, disabled: true }],
+			items: [{ ...product, disabled: 'true' }],
 		});
 	});
 
@@ -963,7 +963,7 @@ describe('createApp', () => {
 				region: 'GB',
 				updatedAt: now,
 				updatedBy: 'manualOverrideRemoved',
-				disabled: true,
+				disabled: 'true',
 			});
 		} finally {
 			dateNow.mockRestore();
@@ -985,7 +985,7 @@ describe('createApp', () => {
 				{
 					productMerchantUrl: 'https://shop.example.com/products/new',
 					region: 'US',
-					disabled: true,
+					disabled: 'true',
 				},
 			],
 		});
@@ -1011,7 +1011,7 @@ describe('createApp', () => {
 			updatedAt: 1,
 			updatedBy: 'shopify',
 		};
-		mockGetProductPrice.mockResolvedValueOnce({ ...product, disabled: true });
+		mockGetProductPrice.mockResolvedValueOnce({ ...product, disabled: 'true' });
 		mockUpdateProducts.mockResolvedValueOnce({ skipped: [] });
 
 		const response = await request(app())
@@ -1029,7 +1029,7 @@ describe('createApp', () => {
 			productMerchantUrl: 'https://shop.example.com/products/123',
 			region: 'GB',
 			removed: 'true',
-			disabled: true,
+			disabled: 'true',
 		});
 
 		const response = await request(app())

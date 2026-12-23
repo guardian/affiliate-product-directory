@@ -22,9 +22,9 @@ export interface Product {
 	// Missing if the price provider that last priced the product doesn't report stock.
 	availability?: Availability;
 	expiresAt?: number;
-	// True while an editor has stopped the product's price being used in articles: it's left
+	// 'true' while an editor has stopped the product's price being used in articles: it's left
 	// out of the prices CSV, but the price providers keep pricing it. Missing otherwise.
-	disabled?: boolean;
+	disabled?: string;
 }
 
 export type ArticleProduct = {

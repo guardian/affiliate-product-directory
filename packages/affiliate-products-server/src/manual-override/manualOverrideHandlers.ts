@@ -32,7 +32,7 @@ export async function handleOverrideRequest(
 	const activeProduct =
 		storedProduct?.removed === 'true' ? undefined : storedProduct;
 	// A disabled product's price isn't used in articles, so it isn't set by hand either.
-	if (activeProduct?.disabled) {
+	if (activeProduct?.disabled === 'true') {
 		return {
 			ok: false,
 			status: 409,

@@ -41,7 +41,7 @@ describe('publishPricesCsv', () => {
 		const pricedEarlier = buildProduct({ updatedAt: 1760000000000 });
 		const removed = buildProduct({ removed: 'true', removedAt: 1 });
 		// Still priced by the providers, but an editor has stopped articles using the price.
-		const disabled = buildProduct({ disabled: true });
+		const disabled = buildProduct({ disabled: 'true' });
 		// As the directory adds a product, before any provider has priced it.
 		const neverPriced: Product = {
 			productMerchantUrl: 'https://www.argos.co.uk/product/4',
