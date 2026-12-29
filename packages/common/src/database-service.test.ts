@@ -136,7 +136,7 @@ describe('DynamoService', () => {
 				{ send } as unknown as DynamoDBDocumentClient,
 			);
 
-			await expect(service.getAllProducts({})).resolves.toEqual(items);
+			await expect(service.getAllProducts()).resolves.toEqual(items);
 			expect(send).toHaveBeenCalledTimes(1);
 			expect(send.mock.calls[0]![0].input).toMatchObject({
 				TableName: 'affiliate-product-directory-pricing-TEST',
@@ -165,7 +165,7 @@ describe('DynamoService', () => {
 				{ send } as unknown as DynamoDBDocumentClient,
 			);
 
-			await expect(service.getAllProducts({})).resolves.toEqual([
+			await expect(service.getAllProducts()).resolves.toEqual([
 				...firstPage,
 				...secondPage,
 			]);

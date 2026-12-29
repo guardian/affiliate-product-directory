@@ -1,7 +1,7 @@
-import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getBucketName, getConfig } from '@common/config';
 import { getCurrencySymbol } from '@common/currency';
 import type { PricedProduct } from '@common/models';
+import { S3Service } from '@common/s3-service';
 
 const PRODUCT_PRICES_FILE_KEY = 'affiliates/product-prices.csv' as const;
 const { stage } = getConfig();
@@ -15,33 +15,16 @@ function formatCsvProduct({
 	return `${productMerchantUrl},${getCurrencySymbol(currency)},${price}`;
 }
 
+/** Writes the prices CSV the prices CSV lambda builds from the pricing table. */
 export class S3FileWriter {
-	constructor(private readonly s3Client = new S3Client({})) {}
-
-	async writeToS3File({
-		bucket,
-		key,
-		content,
-	}: {
-		bucket: string;
-		key: string;
-		content: string;
-	}): Promise<void> {
-		await this.s3Client.send(
-			new PutObjectCommand({
-				Bucket: bucket,
-				Key: key,
-				Body: content,
-			}),
-		);
-	}
+	constructor(private readonly s3 = new S3Service()) {}
 
 	public convertProductsToCsv(products: PricedProduct[]): string {
 		return products.map(formatCsvProduct).join('\n');
 	}
 
 	public async writeProductsToS3File(products: PricedProduct[]) {
-		await this.writeToS3File({
+		await this.s3.putObject({
 			bucket: pathToBucket,
 			key: `${stage}/${PRODUCT_PRICES_FILE_KEY}`,
 			content: this.convertProductsToCsv(products),

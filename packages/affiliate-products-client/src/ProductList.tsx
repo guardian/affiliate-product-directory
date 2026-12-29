@@ -15,10 +15,12 @@ import {
 import { Typography } from '@guardian/stand/Typography';
 import { convertTypographyToEmotionStringStyle } from '@guardian/stand/utils';
 import { useState } from 'react';
+import { availabilityLabels } from './availability';
 import { ButtonPreview } from './ButtonPreview';
-import { type Currency, currencySymbol } from './currency';
+import { type Currency } from './currency';
+import { DateWithTime } from './DateWithTime';
 import { formatDate, formatDateTime } from './formatDate';
-import { formatPrice } from './formatPrice';
+import { formatPrice, formatPriceWithCurrency } from './formatPrice';
 import { PriceOverrideModal } from './PriceOverrideModal';
 import { hasPriceGap, priceDifference } from './productStats';
 import { priceGapAccent } from './style';
@@ -64,9 +66,6 @@ const ellipsisStyles = css`
 /** A URL as shown in the list: without its scheme or www, as those only take up room. */
 const shortenUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '');
 
-const formatCurrentPrice = (currency: string, price: number) =>
-	`${currencySymbol(currency)}${formatPrice(price)}`;
-
 const gapCellStyles = css`
 	${numberStyles};
 	background-color: ${priceGapAccent.tint};
@@ -85,9 +84,9 @@ const describeDifference = (difference: number) =>
 	`${Math.round(Math.abs(difference) * 100)}% ${difference > 0 ? 'higher' : 'lower'}`;
 
 // Out of stock stands out, as it's the one an editor may need to act on.
-const availabilityText: Record<
+const availabilityThemes: Record<
 	NonNullable<ProductLink['availability']>,
-	{ label: string; theme: { color: string } }
+	{ color: string }
 > = {
 	'in-stock': { label: 'In stock', theme: weakText },
 	'out-of-stock': {
@@ -107,9 +106,9 @@ const Availability = ({
 		<Typography
 			element="div"
 			variant="bodyXs"
-			theme={availabilityText[availability].theme}
+			theme={availabilityThemes[availability]}
 		>
-			{availabilityText[availability].label}
+			{availabilityLabels[availability]}
 		</Typography>
 	);
 
@@ -162,7 +161,7 @@ const CurrentPrice = ({
 	const { currency, price, updatedBy } = link;
 	const shown =
 		currency !== undefined && price !== undefined ? (
-			formatCurrentPrice(currency, price)
+			formatPriceWithCurrency(currency, price)
 		) : (
 			<Missing>—</Missing>
 		);
@@ -319,12 +318,7 @@ const renderDetailCells = (link: ProductLink) => {
 			<TableCell>
 				{updatedAt !== undefined ? (
 					<div>
-						<time
-							dateTime={new Date(updatedAt).toISOString()}
-							title={formatDateTime(updatedAt)}
-						>
-							{formatDate(updatedAt)}
-						</time>
+						<DateWithTime date={updatedAt} />
 						{updatedBy === 'manualOverride' ? (
 							<Typography element="div" variant="bodyXs" theme={weakText}>
 								set manually

@@ -101,7 +101,7 @@ describe('getProductsFromDB', () => {
 		await expect(updater().getProductsFromDB()).resolves.toEqual(
 			products.slice(0, 2),
 		);
-		expect(mockGetAllProducts).toHaveBeenCalledWith({});
+		expect(mockGetAllProducts).toHaveBeenCalledWith();
 	});
 });
 

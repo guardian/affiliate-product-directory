@@ -9,6 +9,7 @@
 	"devDependencies": {
 		"@aws-sdk/client-cloudwatch": "^3.1189.0",
 		"@aws-sdk/client-dynamodb": "^3.1189.0",
+		"@aws-sdk/client-s3": "^3.1189.0",
 		"@aws-sdk/client-ssm": "^3.1189.0",
 		"@aws-sdk/lib-dynamodb": "^3.1189.0",
 		"esbuild": "0.28.2",

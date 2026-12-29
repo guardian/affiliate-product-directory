@@ -115,6 +115,7 @@ export function createTool(
 		{ path: '/api/embed/products', methods: ['POST'] },
 		{ path: '/api/price-reports', methods: ['GET'] },
 		{ path: '/api/price-reports/{key}', methods: ['GET'] },
+		{ path: '/api/out-of-stock', methods: ['GET'] },
 	];
 	const { api } = toolLambda;
 	for (const { path, methods } of routes) {
