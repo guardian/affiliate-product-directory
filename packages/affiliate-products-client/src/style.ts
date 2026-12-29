@@ -17,8 +17,14 @@ const stageBannerColours: Record<
 	Exclude<Stage, 'PROD'>,
 	{ background: string; text: string }
 > = {
-	DEV: { background: '#FFBB00', text: '#000000' },
-	CODE: { background: '#A42C0E', text: '#FFFFFF' },
+	DEV: {
+		background: semantic.colors.fill.draftStrong,
+		text: semantic.colors.text.strong,
+	},
+	CODE: {
+		background: semantic.colors.fill.errorStrong,
+		text: semantic.colors.text.strongInverse,
+	},
 };
 
 export const stageBannerTheme = (stage: Exclude<Stage, 'PROD'>) => {
@@ -98,7 +104,7 @@ export const sectionBadgeStyles = (colour: string) => css`
 	vertical-align: baseline;
 	border-radius: 2px;
 	background-color: ${colour};
-	color: #fff;
+	color: ${semantic.colors.text.strongerInverse};
 `;
 
 // A price report's changes are marked in Stand's red where an editor may need to act, a
