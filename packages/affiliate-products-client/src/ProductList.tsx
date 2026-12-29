@@ -1,6 +1,7 @@
 import type { Product, ProductLink } from '@common/tool-models';
 import { css } from '@emotion/react';
 import { semantic } from '@guardian/stand';
+import { Badge } from '@guardian/stand/Badge';
 import { Icon } from '@guardian/stand/Icon';
 import { IconButton } from '@guardian/stand/IconButton';
 import { Link } from '@guardian/stand/Link';
@@ -421,9 +422,9 @@ export const ProductList = ({
 
 	return (
 		<>
-			<Typography element="p" variant="bodySm">
-				{products.length} product{products.length > 1 ? 's' : ''} found.
-			</Typography>
+			<Badge size="sm" color="green">
+				{products.length} product{products.length > 1 ? 's' : ''} found
+			</Badge>
 			{products.map((product) => (
 				// A URL is only in one product, so the first identifies it.
 				<ProductTable
