@@ -107,13 +107,13 @@ export const sectionBadgeStyles = (colour: string) => css`
 // availability, and the filter's button for that change.
 export const reportChangeAccents = {
 	worse: {
-		text: semanticColors.text.error,
-		tint: baseColors.red[900],
-		border: baseColors.red[700],
+		text: semantic.colors.text.error,
+		tint: base.light.colors.red[900],
+		border: base.light.colors.red[700],
 	},
 	better: {
-		text: semanticColors.text.success,
-		tint: baseColors.green[900],
-		border: baseColors.green[700],
+		text: semantic.colors.text.success,
+		tint: base.light.colors.green[900],
+		border: base.light.colors.green[700],
 	},
 };

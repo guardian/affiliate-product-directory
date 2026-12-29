@@ -88,12 +88,9 @@ const availabilityThemes: Record<
 	NonNullable<ProductLink['availability']>,
 	{ color: string }
 > = {
-	'in-stock': { label: 'In stock', theme: weakText },
-	'out-of-stock': {
-		label: 'Out of stock',
-		theme: { color: semantic.colors.text.error },
-	},
-	'pre-order': { label: 'Pre-order', theme: weakText },
+	'in-stock': weakText,
+	'out-of-stock': { color: semantic.colors.text.error },
+	'pre-order': weakText,
 };
 
 /** Whether the price provider that last priced a link reported it in stock. Nothing if it didn't say. */

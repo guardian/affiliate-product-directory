@@ -7,11 +7,7 @@ import {
 	reportChanges,
 } from '@common/price-report';
 import { css } from '@emotion/react';
-import {
-	semanticColors,
-	semanticSpacing,
-	semanticTypography,
-} from '@guardian/stand';
+import { semantic } from '@guardian/stand';
 import { Icon } from '@guardian/stand/Icon';
 import type { IconProps } from '@guardian/stand/Icon';
 import { TableCell } from '@guardian/stand/Table';
@@ -58,8 +54,6 @@ export const reportChangeDisplay: Record<
 	},
 };
 
-const weakText = semanticColors.text.weak;
-
 const numberStyles = css`
 	text-align: right;
 	font-variant-numeric: tabular-nums;
@@ -69,7 +63,7 @@ const numberStyles = css`
 // What it was, once it's changed: quieter than what it is now.
 const previousStyles = css`
 	${numberStyles};
-	color: ${weakText};
+	color: ${semantic.colors.text.weak};
 `;
 
 const changedCellStyles = (change: ReportChange) => css`
@@ -81,17 +75,17 @@ const changedCellStyles = (change: ReportChange) => css`
 const changedValueStyles = css`
 	display: inline-flex;
 	align-items: center;
-	gap: ${semanticSpacing.stackXxs};
+	gap: ${semantic.spacing.stackXxs};
 	font-weight: 700;
 `;
 
 const percentageStyles = css`
-	${convertTypographyToEmotionStringStyle(semanticTypography.bodyXs)};
+	${convertTypographyToEmotionStringStyle(semantic.typography.bodyXs)};
 	display: block;
 `;
 
 const missingStyles = css`
-	color: ${weakText};
+	color: ${semantic.colors.text.weak};
 `;
 
 /** A changed value with its change's icon, and the change for screen readers. */
@@ -138,11 +132,13 @@ export const PriceCells = ({ record }: { record: QueryRecord }) => {
 	const fraction = priceChangeFraction(record);
 	return (
 		<>
-			<TableCell cssOverrides={change ? previousStyles : numberStyles}>
+			<TableCell
+				dangerouslyOverrideCss={change ? previousStyles : numberStyles}
+			>
 				{record.previous_price ?? <Missing />}
 			</TableCell>
 			{change ? (
-				<TableCell cssOverrides={changedCellStyles(change)}>
+				<TableCell dangerouslyOverrideCss={changedCellStyles(change)}>
 					<div>
 						<ChangedValue change={change}>{record.current_price}</ChangedValue>
 						{fraction !== undefined && (
@@ -151,7 +147,7 @@ export const PriceCells = ({ record }: { record: QueryRecord }) => {
 					</div>
 				</TableCell>
 			) : (
-				<TableCell cssOverrides={numberStyles}>
+				<TableCell dangerouslyOverrideCss={numberStyles}>
 					{record.current_price ?? <Missing />}
 				</TableCell>
 			)}
@@ -179,17 +175,19 @@ export const AvailabilityCells = ({ record }: { record: QueryRecord }) => {
 	const change = availabilityChange(record);
 	return (
 		<>
-			<TableCell cssOverrides={change ? previousStyles : numberStyles}>
+			<TableCell
+				dangerouslyOverrideCss={change ? previousStyles : numberStyles}
+			>
 				<AvailabilityName availability={record.previous_availability} />
 			</TableCell>
 			{change ? (
-				<TableCell cssOverrides={changedCellStyles(change)}>
+				<TableCell dangerouslyOverrideCss={changedCellStyles(change)}>
 					<ChangedValue change={change}>
 						<AvailabilityName availability={record.current_availability} />
 					</ChangedValue>
 				</TableCell>
 			) : (
-				<TableCell cssOverrides={numberStyles}>
+				<TableCell dangerouslyOverrideCss={numberStyles}>
 					<AvailabilityName availability={record.current_availability} />
 				</TableCell>
 			)}
@@ -201,34 +199,34 @@ const filterStyles = css`
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: ${semanticSpacing.stackXs};
-	margin-bottom: ${semanticSpacing.stackMd};
+	gap: ${semantic.spacing.stackXs};
+	margin-bottom: ${semantic.spacing.stackMd};
 `;
 
 const filterLabelStyles = css`
-	${convertTypographyToEmotionStringStyle(semanticTypography.bodyBoldSm)};
-	margin-right: ${semanticSpacing.stackXxs};
+	${convertTypographyToEmotionStringStyle(semantic.typography.bodyBoldSm)};
+	margin-right: ${semantic.spacing.stackXxs};
 `;
 
 const optionStyles = ({
 	selected,
-	tint = semanticColors.fill.selectedWeaker,
-	border = semanticColors.border.selected,
+	tint = semantic.colors.fill.selectedWeaker,
+	border = semantic.colors.border.selected,
 }: {
 	selected: boolean;
 	tint?: string;
 	border?: string;
 }) => css`
-	${convertTypographyToEmotionStringStyle(semanticTypography.bodySm)};
+	${convertTypographyToEmotionStringStyle(semantic.typography.bodySm)};
 	display: inline-flex;
 	align-items: center;
-	gap: ${semanticSpacing.stackXxs};
+	gap: ${semantic.spacing.stackXxs};
 	padding: 4px 10px;
-	border: 1px solid ${selected ? border : semanticColors.border.weak};
+	border: 1px solid ${selected ? border : semantic.colors.border.weak};
 	border-radius: 999px;
-	background-color: ${selected ? tint : semanticColors.bg.base};
+	background-color: ${selected ? tint : semantic.colors.bg.base};
 	box-shadow: ${selected ? `inset 0 0 0 1px ${border}` : 'none'};
-	color: ${semanticColors.text.strong};
+	color: ${semantic.colors.text.strong};
 	cursor: pointer;
 
 	&:hover {
@@ -238,13 +236,13 @@ const optionStyles = ({
 	&:disabled {
 		cursor: default;
 		opacity: 0.5;
-		border-color: ${semanticColors.border.weak};
+		border-color: ${semantic.colors.border.weak};
 	}
 `;
 
 const countStyles = css`
 	font-variant-numeric: tabular-nums;
-	color: ${weakText};
+	color: ${semantic.colors.text.weak};
 `;
 
 /**

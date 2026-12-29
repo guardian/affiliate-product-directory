@@ -1,36 +1,32 @@
 import { css } from '@emotion/react';
-import {
-	semanticColors,
-	semanticSpacing,
-	semanticTypography,
-} from '@guardian/stand';
+import { semantic } from '@guardian/stand';
 import { Button } from '@guardian/stand/Button';
 import { InlineMessage } from '@guardian/stand/InlineMessage';
 import { convertTypographyToEmotionStringStyle } from '@guardian/stand/utils';
 import type { ComponentProps, ReactNode } from 'react';
 
 const pageStyles = css`
-	padding: ${semanticSpacing.stackLg} ${semanticSpacing.stackMd};
+	padding: ${semantic.spacing.stackLg} ${semantic.spacing.stackMd};
 `;
 
 const titleStyles = css`
-	${convertTypographyToEmotionStringStyle(semanticTypography.headingCompactMd)};
+	${convertTypographyToEmotionStringStyle(semantic.typography.headingMd)};
 	margin: 0;
 `;
 
 /** The line under a page's title saying what it shows. */
 export const pageDescriptionStyles = css`
-	${convertTypographyToEmotionStringStyle(semanticTypography.bodySm)};
-	margin: ${semanticSpacing.stackXxs} 0 ${semanticSpacing.stackLg};
-	color: ${semanticColors.text.weak};
+	${convertTypographyToEmotionStringStyle(semantic.typography.bodySm)};
+	margin: ${semantic.spacing.stackXxs} 0 ${semantic.spacing.stackLg};
+	color: ${semantic.colors.text.weak};
 `;
 
 const messageStyles = css`
 	display: grid;
 	justify-items: start;
-	gap: ${semanticSpacing.stackMd};
+	gap: ${semantic.spacing.stackMd};
 	max-width: 40rem;
-	padding: ${semanticSpacing.stackMd} 0;
+	padding: ${semantic.spacing.stackMd} 0;
 `;
 
 /** A page of the tool other than the article list, such as the reports: its title over its content. */
