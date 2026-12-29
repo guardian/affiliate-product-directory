@@ -421,6 +421,7 @@ export const ProductList = ({
 
 	return (
 		<>
+			{products.length} product{products.length > 1 ? 's' : ''} found.
 			{products.map((product) => (
 				// A URL is only in one product, so the first identifies it.
 				<ProductTable
