@@ -1,11 +1,6 @@
 import type { Article, LinkCounts } from '@common/tool-models';
 import { css } from '@emotion/react';
-import {
-	semanticColors,
-	semanticRadius,
-	semanticSpacing,
-	semanticTypography,
-} from '@guardian/stand';
+import { semantic } from '@guardian/stand';
 import { AlertBanner } from '@guardian/stand/AlertBanner';
 import { Link } from '@guardian/stand/Link';
 import { LinkButton } from '@guardian/stand/LinkButton';
@@ -25,16 +20,16 @@ import {
 } from './productStats';
 import { describeSection } from './sections';
 import { skimlinksUrl } from './skimlinksUrl';
-import { accent, wrappingBannerTheme } from './style';
+import { accent, wrappingBannerStyles, wrappingBannerTheme } from './style';
 
-const weakText = { color: semanticColors.text.weak };
+const weakText = { color: semantic.colors.text.weak };
 
 // The article's details and its links beside its products, then a bar
 // of links to the article in other tools.
 const columnsStyles = css`
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
-	background-color: ${semanticColors.bg.base};
+	background-color: ${semantic.colors.bg.base};
 
 	${from.lg} {
 		grid-template-columns: minmax(16rem, 1fr) minmax(0, 3fr);
@@ -43,12 +38,12 @@ const columnsStyles = css`
 
 const columnStyles = css`
 	min-width: 0;
-	padding: ${semanticSpacing.stackMd};
-	border-bottom: 1px solid ${semanticColors.border.weak};
+	padding: ${semantic.spacing.stackMd};
+	border-bottom: 1px solid ${semantic.colors.border.weak};
 
 	${from.lg} {
 		border-bottom: none;
-		border-right: 1px solid ${semanticColors.border.weak};
+		border-right: 1px solid ${semantic.colors.border.weak};
 
 		&:last-of-type {
 			border-right: none;
@@ -59,16 +54,16 @@ const columnStyles = css`
 // The banners about the article's prices, spaced apart.
 const bannersStyles = css`
 	display: grid;
-	gap: ${semanticSpacing.stackXs};
+	gap: ${semantic.spacing.stackXs};
 `;
 
 const skimlinksMarkStyles = css`
 	display: inline-flex;
 	width: 12px;
 	height: 12px;
-	margin-left: ${semanticSpacing.stackXxs};
+	margin-left: ${semantic.spacing.stackXxs};
 	vertical-align: -1px;
-	color: ${semanticColors.text.weak};
+	color: ${semantic.colors.text.weak};
 
 	svg {
 		width: 100%;
@@ -79,15 +74,15 @@ const skimlinksMarkStyles = css`
 
 const retailersStyles = css`
 	margin: 0;
-	padding-left: ${semanticSpacing.stackMd};
+	padding-left: ${semantic.spacing.stackMd};
 `;
 
 // Each heading after the first in a column starts a new part of it.
 const headingStyles = css`
-	${convertTypographyToEmotionStringStyle(semanticTypography.headingXs)};
-	margin: ${semanticSpacing.stackLg} 0 ${semanticSpacing.stackXs};
+	${convertTypographyToEmotionStringStyle(semantic.typography.headingXs)};
+	margin: ${semantic.spacing.stackLg} 0 ${semantic.spacing.stackXs};
 	text-transform: uppercase;
-	color: ${semanticColors.text.weak};
+	color: ${semantic.colors.text.weak};
 
 	&:first-child {
 		margin-top: 0;
@@ -98,10 +93,10 @@ const fieldsStyles = css`
 	margin: 0;
 
 	dt {
-		${convertTypographyToEmotionStringStyle(semanticTypography.bodyXs)};
-		margin: ${semanticSpacing.stackSm} 0 ${semanticSpacing.stackXxs};
+		${convertTypographyToEmotionStringStyle(semantic.typography.bodyXs)};
+		margin: ${semantic.spacing.stackSm} 0 ${semantic.spacing.stackXxs};
 		text-transform: uppercase;
-		color: ${semanticColors.text.weak};
+		color: ${semantic.colors.text.weak};
 	}
 
 	dt:first-of-type {
@@ -109,23 +104,23 @@ const fieldsStyles = css`
 	}
 
 	dd {
-		${convertTypographyToEmotionStringStyle(semanticTypography.bodySm)};
+		${convertTypographyToEmotionStringStyle(semantic.typography.bodySm)};
 		margin: 0;
-		color: ${semanticColors.text.strong};
+		color: ${semantic.colors.text.strong};
 		overflow-wrap: anywhere;
 	}
 `;
 
 const headlineStyles = css`
 	&& {
-		${convertTypographyToEmotionStringStyle(semanticTypography.bodyBoldLg)};
+		${convertTypographyToEmotionStringStyle(semantic.typography.bodyBoldLg)};
 	}
 `;
 
 const pathStyles = css`
-	padding: 1px ${semanticSpacing.stackXxs};
-	border-radius: ${semanticRadius.cornerSm};
-	background-color: ${semanticColors.bg.raisedLevel1};
+	padding: 1px ${semantic.spacing.stackXxs};
+	border-radius: ${semantic.radius.cornerSm};
+	background-color: ${semantic.colors.bg.raisedLevel1};
 	font-family: inherit;
 `;
 
@@ -135,27 +130,27 @@ const statsStyles = css`
 	grid-template-columns: 1fr 1fr;
 	gap: 1px;
 	margin: 0;
-	border: 1px solid ${semanticColors.border.weak};
-	border-radius: ${semanticRadius.cornerSm};
+	border: 1px solid ${semantic.colors.border.weak};
+	border-radius: ${semantic.radius.cornerSm};
 	overflow: hidden;
-	background-color: ${semanticColors.border.weak};
+	background-color: ${semantic.colors.border.weak};
 `;
 
 const statStyles = css`
-	padding: ${semanticSpacing.stackXs} ${semanticSpacing.stackSm};
-	background-color: ${semanticColors.bg.base};
+	padding: ${semantic.spacing.stackXs} ${semantic.spacing.stackSm};
+	background-color: ${semantic.colors.bg.base};
 `;
 
 const statLabelStyles = css`
-	margin-top: ${semanticSpacing.stackXxs};
+	margin-top: ${semantic.spacing.stackXxs};
 	text-transform: uppercase;
 `;
 
 const actionBarStyles = css`
 	display: flex;
 	flex-wrap: wrap;
-	gap: ${semanticSpacing.stackXs};
-	padding: ${semanticSpacing.stackSm} ${semanticSpacing.stackMd};
+	gap: ${semantic.spacing.stackXs};
+	padding: ${semantic.spacing.stackSm} ${semantic.spacing.stackMd};
 	border-top: 1px solid ${accent.tintBorder};
 	background-color: ${accent.tint};
 `;
@@ -169,7 +164,7 @@ const Stat = ({ value, label }: { value: string; label: string }) => (
 			element="div"
 			variant="bodyXs"
 			theme={weakText}
-			cssOverrides={statLabelStyles}
+			dangerouslyOverrideCss={statLabelStyles}
 		>
 			{label}
 		</Typography>
@@ -258,6 +253,7 @@ export const ArticleDetail = ({
 									showIcon={true}
 									icon="update"
 									theme={wrappingBannerTheme}
+									dangerouslyOverrideCss={wrappingBannerStyles}
 								>
 									Live pricing is enabled.
 								</AlertBanner>
@@ -268,6 +264,7 @@ export const ArticleDetail = ({
 									showIcon={true}
 									icon="update_disabled"
 									theme={wrappingBannerTheme}
+									dangerouslyOverrideCss={wrappingBannerStyles}
 								>
 									<span>
 										Live pricing is disabled. You can enable live pricing within{' '}
@@ -293,6 +290,7 @@ export const ArticleDetail = ({
 									showIcon={true}
 									icon="warning"
 									theme={wrappingBannerTheme}
+									dangerouslyOverrideCss={wrappingBannerStyles}
 								>
 									<span>
 										{gaps === 1 ? '1 link has' : `${gaps} links have`} a Current

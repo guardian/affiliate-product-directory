@@ -1,11 +1,6 @@
 import type { Article } from '@common/tool-models';
 import { css } from '@emotion/react';
-import {
-	semanticColors,
-	semanticRadius,
-	semanticSpacing,
-	semanticTypography,
-} from '@guardian/stand';
+import { semantic } from '@guardian/stand';
 import { Icon } from '@guardian/stand/Icon';
 import { convertTypographyToEmotionStringStyle } from '@guardian/stand/utils';
 import { type ReactNode, useId } from 'react';
@@ -27,11 +22,11 @@ const listStyles = css`
 // A label too long for its column, such as "Retailer links", wraps onto a second line.
 const headerStyles = css`
 	${articleColumnsStyles};
-	${convertTypographyToEmotionStringStyle(semanticTypography.headingCompactMd)};
+	${convertTypographyToEmotionStringStyle(semantic.typography.headingMd)};
 	min-height: 3rem;
-	border-bottom: 1px solid ${semanticColors.border.strong};
-	background-color: ${semanticColors.bg.raisedLevel2};
-	color: ${semanticColors.text.weak};
+	border-bottom: 1px solid ${semantic.colors.border.strong};
+	background-color: ${semantic.colors.bg.raisedLevel2};
+	color: ${semantic.colors.text.weak};
 `;
 
 const ArticleListHeader = () => (
@@ -48,31 +43,31 @@ const ArticleListHeader = () => (
 // Starts a group of rows, lined up with the headlines. The published articles' heading is
 // also the divider between them and the drafts above.
 const groupHeadingStyles = (kind: ArticleGroup['kind']) => css`
-	${convertTypographyToEmotionStringStyle(semanticTypography.headingXs)};
+	${convertTypographyToEmotionStringStyle(semantic.typography.headingXs)};
 	margin: 0;
-	padding: ${semanticSpacing.stackXs} ${semanticSpacing.stackMd};
+	padding: ${semantic.spacing.stackXs} ${semantic.spacing.stackMd};
 	padding-left: ${headlineInset};
 	display: flex;
 	align-items: center;
-	gap: ${semanticSpacing.stackXxs};
+	gap: ${semantic.spacing.stackXxs};
 	border-top: ${
-		kind === 'published' ? `3px solid ${semanticColors.border.strong}` : 'none'
+		kind === 'published' ? `3px solid ${semantic.colors.border.strong}` : 'none'
 	};
-	border-bottom: 1px solid ${semanticColors.border.weak};
+	border-bottom: 1px solid ${semantic.colors.border.weak};
 	background-color: ${
-		kind === 'drafts' ? draftAccent.tint : semanticColors.bg.raisedLevel1
+		kind === 'drafts' ? draftAccent.tint : semantic.colors.bg.raisedLevel1
 	};
-	color: ${semanticColors.text.weak};
+	color: ${semantic.colors.text.weak};
 	text-transform: uppercase;
 `;
 
 const emptyGroupStyles = css`
-	${convertTypographyToEmotionStringStyle(semanticTypography.bodySm)};
+	${convertTypographyToEmotionStringStyle(semantic.typography.bodySm)};
 	margin: 0;
-	padding: ${semanticSpacing.stackSm} ${semanticSpacing.stackMd};
+	padding: ${semantic.spacing.stackSm} ${semantic.spacing.stackMd};
 	padding-left: ${headlineInset};
-	border-bottom: 1px solid ${semanticColors.border.weak};
-	color: ${semanticColors.text.weak};
+	border-bottom: 1px solid ${semantic.colors.border.weak};
+	color: ${semantic.colors.text.weak};
 `;
 
 const ArticleRows = ({
@@ -162,15 +157,15 @@ export const ArticleList = ({
 const placeholderRowStyles = css`
 	${articleColumnsStyles};
 	min-height: 4.5rem;
-	border-bottom: 1px solid ${semanticColors.border.weak};
+	border-bottom: 1px solid ${semantic.colors.border.weak};
 `;
 
 const barStyles = (width: string, height = '0.75rem') => css`
 	display: block;
 	width: ${width};
 	height: ${height};
-	border-radius: ${semanticRadius.cornerSm};
-	background-color: ${semanticColors.bg.raisedLevel2};
+	border-radius: ${semantic.radius.cornerSm};
+	background-color: ${semantic.colors.bg.raisedLevel2};
 
 	@media (prefers-reduced-motion: no-preference) {
 		animation: pulse 1.4s ease-in-out infinite;
@@ -185,7 +180,7 @@ const barStyles = (width: string, height = '0.75rem') => css`
 
 const headlineBarsStyles = css`
 	display: grid;
-	gap: ${semanticSpacing.stackXxs};
+	gap: ${semantic.spacing.stackXxs};
 `;
 
 // Varied so the placeholder looks like a list of headlines rather than a grid.

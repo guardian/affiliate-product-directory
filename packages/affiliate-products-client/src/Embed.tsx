@@ -5,7 +5,7 @@ import {
 } from '@common/embed';
 import type { ComposerContentMessage, EmbedMessage } from '@common/embed';
 import { css, Global } from '@emotion/react';
-import { semanticColors, semanticSpacing } from '@guardian/stand';
+import { semantic } from '@guardian/stand';
 import { InlineMessage } from '@guardian/stand/InlineMessage';
 import { Link } from '@guardian/stand/Link';
 import { Typography } from '@guardian/stand/Typography';
@@ -21,12 +21,12 @@ type State = { status: 'waiting' } | { status: 'loading' } | EmbedProductsState;
 
 const rootStyles = css`
 	display: grid;
-	gap: ${semanticSpacing.stackSm};
-	padding: ${semanticSpacing.stackSm};
-	background-color: #f6f6f6;
+	gap: ${semantic.spacing.stackSm};
+	padding: ${semantic.spacing.stackSm};
+	background-color: ${semantic.colors.bg.base};
 `;
 
-const weakText = { color: semanticColors.text.weak };
+const weakText = { color: semantic.colors.text.weak };
 
 // The space kept below the price modal when the iframe grows to fit it.
 const modalMargin = 16;

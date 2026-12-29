@@ -1,6 +1,6 @@
 import type { OutOfStockProduct } from '@common/out-of-stock';
 import { css } from '@emotion/react';
-import { semanticSpacing } from '@guardian/stand';
+import { semantic } from '@guardian/stand';
 import { Checkbox } from '@guardian/stand/Checkbox';
 import {
 	Table,
@@ -27,7 +27,7 @@ import {
 import { pageDescriptionStyles, PageMessage, ToolPage } from './ToolPage';
 
 const optionsStyles = css`
-	margin-bottom: ${semanticSpacing.stackMd};
+	margin-bottom: ${semantic.spacing.stackMd};
 `;
 
 /**
@@ -49,13 +49,13 @@ const OutOfStockTable = ({
 		>
 			<TableHeader>
 				<TableColumnHeader isRowHeader>Product</TableColumnHeader>
-				<TableColumnHeader cssOverrides={numberStyles}>
+				<TableColumnHeader dangerouslyOverrideCss={numberStyles}>
 					Last price
 				</TableColumnHeader>
-				<TableColumnHeader cssOverrides={numberStyles}>
+				<TableColumnHeader dangerouslyOverrideCss={numberStyles}>
 					Region
 				</TableColumnHeader>
-				<TableColumnHeader cssOverrides={numberStyles}>
+				<TableColumnHeader dangerouslyOverrideCss={numberStyles}>
 					Last priced
 				</TableColumnHeader>
 			</TableHeader>
@@ -64,7 +64,7 @@ const OutOfStockTable = ({
 					<TableRow
 						key={product.productMerchantUrl}
 						id={product.productMerchantUrl}
-						cssOverrides={productRowStyles}
+						dangerouslyOverrideCss={productRowStyles}
 					>
 						<TableCell>
 							<ProductWithArticles
@@ -72,13 +72,15 @@ const OutOfStockTable = ({
 								articleUrls={articlesByProduct?.[product.productMerchantUrl]}
 							/>
 						</TableCell>
-						<TableCell cssOverrides={numberStyles}>
+						<TableCell dangerouslyOverrideCss={numberStyles}>
 							{product.price !== undefined && product.currency !== undefined
 								? formatPriceWithCurrency(product.currency, product.price)
 								: '—'}
 						</TableCell>
-						<TableCell cssOverrides={numberStyles}>{product.region}</TableCell>
-						<TableCell cssOverrides={numberStyles}>
+						<TableCell dangerouslyOverrideCss={numberStyles}>
+							{product.region}
+						</TableCell>
+						<TableCell dangerouslyOverrideCss={numberStyles}>
 							{product.updatedAt !== undefined ? (
 								<DateWithTime date={product.updatedAt} />
 							) : (

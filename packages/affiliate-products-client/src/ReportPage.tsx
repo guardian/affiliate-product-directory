@@ -6,11 +6,7 @@ import {
 	reportKeyDate,
 } from '@common/price-report';
 import { css } from '@emotion/react';
-import {
-	semanticColors,
-	semanticSpacing,
-	semanticTypography,
-} from '@guardian/stand';
+import { semantic } from '@guardian/stand';
 import { Button } from '@guardian/stand/Button';
 import {
 	Table,
@@ -51,16 +47,16 @@ const extractDateFromReportKey = (key: string): string => {
 
 const tableContainerStyles = css`
 	overflow-x: auto;
-	margin-bottom: ${semanticSpacing.stackLg};
+	margin-bottom: ${semantic.spacing.stackLg};
 `;
 
 const backButtonStyles = css`
-	margin-bottom: ${semanticSpacing.stackMd};
+	margin-bottom: ${semantic.spacing.stackMd};
 `;
 
 const tabPanelStyles = css`
-	padding-top: ${semanticSpacing.stackMd};
-	padding-bottom: ${semanticSpacing.stackLg};
+	padding-top: ${semantic.spacing.stackMd};
+	padding-bottom: ${semantic.spacing.stackLg};
 `;
 
 type ReportsListProps = {
@@ -145,9 +141,9 @@ type ReportDetailsProps = {
 };
 
 const filterSummaryStyles = css`
-	${convertTypographyToEmotionStringStyle(semanticTypography.bodySm)};
-	margin: 0 0 ${semanticSpacing.stackMd};
-	color: ${semanticColors.text.weak};
+	${convertTypographyToEmotionStringStyle(semantic.typography.bodySm)};
+	margin: 0 0 ${semantic.spacing.stackMd};
+	color: ${semantic.colors.text.weak};
 `;
 
 const ReportDetails = ({ reportKey, report, onBack }: ReportDetailsProps) => {
@@ -192,7 +188,7 @@ const ReportDetails = ({ reportKey, report, onBack }: ReportDetailsProps) => {
 					<Tabs.Tab id="articles">Articles</Tabs.Tab>
 				</Tabs.TabList>
 				<Tabs.TabPanels>
-					<Tabs.TabPanel id="products" cssOverrides={tabPanelStyles}>
+					<Tabs.TabPanel id="products" dangerouslyOverrideCss={tabPanelStyles}>
 						{records.length === 0 ? (
 							<NoMatchingRecords />
 						) : (
@@ -202,7 +198,7 @@ const ReportDetails = ({ reportKey, report, onBack }: ReportDetailsProps) => {
 							/>
 						)}
 					</Tabs.TabPanel>
-					<Tabs.TabPanel id="articles" cssOverrides={tabPanelStyles}>
+					<Tabs.TabPanel id="articles" dangerouslyOverrideCss={tabPanelStyles}>
 						{records.length === 0 ? (
 							<NoMatchingRecords />
 						) : (

@@ -1,10 +1,6 @@
 import type { Product, ProductLink } from '@common/tool-models';
 import { css } from '@emotion/react';
-import {
-	semanticColors,
-	semanticSpacing,
-	semanticTypography,
-} from '@guardian/stand';
+import { semantic } from '@guardian/stand';
 import { Icon } from '@guardian/stand/Icon';
 import { IconButton } from '@guardian/stand/IconButton';
 import { Link } from '@guardian/stand/Link';
@@ -34,17 +30,17 @@ const columns = { sm: 'minmax(0, 1fr) 5.5rem 7rem 6.5rem 30%' };
 // Composer's narrow panel has room for just the prices, so the rest goes under the retailer.
 const compactColumns = { sm: 'minmax(0, 1fr) 5.5rem 5.5rem' };
 
-const weakText = { color: semanticColors.text.weak };
+const weakText = { color: semantic.colors.text.weak };
 
 // Each product is its name as a heading, over Stand's table with a row for each retailer.
 // The space between them is what tells one product from the next.
 const productStyles = css`
-	margin-bottom: ${semanticSpacing.stackMd};
+	margin-bottom: ${semantic.spacing.stackMd};
 `;
 
 const productNameStyles = css`
-	${convertTypographyToEmotionStringStyle(semanticTypography.bodyBoldSm)};
-	margin: 0 0 ${semanticSpacing.stackXxs};
+	${convertTypographyToEmotionStringStyle(semantic.typography.bodyBoldSm)};
+	margin: 0 0 ${semantic.spacing.stackXxs};
 `;
 
 const numberStyles = css`
@@ -78,7 +74,7 @@ const gapCellStyles = css`
 const gapPriceStyles = css`
 	display: inline-flex;
 	align-items: center;
-	gap: ${semanticSpacing.stackXxs};
+	gap: ${semantic.spacing.stackXxs};
 `;
 
 const gapTheme = { color: priceGapAccent.text };
@@ -93,7 +89,7 @@ const availabilityThemes: Record<
 	{ color: string }
 > = {
 	'in-stock': weakText,
-	'out-of-stock': { color: semanticColors.text.error },
+	'out-of-stock': { color: semantic.colors.text.error },
 	'pre-order': weakText,
 };
 
@@ -123,14 +119,14 @@ const currentPriceStyles = css`
 	display: inline-flex;
 	align-items: center;
 	white-space: nowrap;
-	gap: ${semanticSpacing.stackXxs};
+	gap: ${semantic.spacing.stackXxs};
 `;
 
 // Stand's outline still shows when the edit button has keyboard focus.
 const plainIconTheme = {
 	tertiary: {
 		shared: {
-			color: semanticColors.text.weak,
+			color: semantic.colors.text.weak,
 			border: 'none',
 			hover: { border: 'none', backgroundColor: 'transparent' },
 			active: { border: 'none', backgroundColor: 'transparent' },
@@ -142,7 +138,7 @@ const plainIconTheme = {
 const plainIconStyles = css`
 	&[data-hovered],
 	&[data-pressed] {
-		color: ${semanticColors.text.strong};
+		color: ${semantic.colors.text.strong};
 	}
 `;
 
@@ -175,7 +171,7 @@ const CurrentPrice = ({
 				variant="tertiary"
 				size="xs"
 				theme={plainIconTheme}
-				cssOverrides={plainIconStyles}
+				dangerouslyOverrideCss={plainIconStyles}
 				ariaLabel={`${updatedBy === 'manualOverride' ? 'Change' : 'Set'} the price at ${link.retailer ?? link.url} by hand`}
 				onPress={(event) => {
 					setAnchorTop(event.target.getBoundingClientRect().top);
@@ -247,7 +243,7 @@ const renderLinkRow = (
 								element="div"
 								variant="bodyXs"
 								theme={weakText}
-								cssOverrides={ellipsisStyles}
+								dangerouslyOverrideCss={ellipsisStyles}
 								title={url}
 							>
 								{shortenUrl(url)}
@@ -267,14 +263,14 @@ const renderLinkRow = (
 					)}
 				</div>
 			</TableCell>
-			<TableCell cssOverrides={numberStyles}>
+			<TableCell dangerouslyOverrideCss={numberStyles}>
 				{basePrice ? (
 					`${basePrice.currencySymbol}${formatPrice(basePrice.amount)}`
 				) : (
 					<Missing>—</Missing>
 				)}
 			</TableCell>
-			<TableCell cssOverrides={gap ? gapCellStyles : numberStyles}>
+			<TableCell dangerouslyOverrideCss={gap ? gapCellStyles : numberStyles}>
 				{gap && difference !== undefined ? (
 					<div>
 						<span css={gapPriceStyles}>
@@ -347,7 +343,7 @@ const renderDetailCells = (link: ProductLink) => {
 						target="_blank"
 						rel="noreferrer"
 						typography="bodySm"
-						cssOverrides={ellipsisStyles}
+						dangerouslyOverrideCss={ellipsisStyles}
 					>
 						{shortenUrl(url)}
 					</Link>
@@ -382,8 +378,10 @@ const ProductTable = ({
 		>
 			<TableHeader>
 				<TableColumnHeader isRowHeader>Retailer</TableColumnHeader>
-				<TableColumnHeader cssOverrides={numberStyles}>Base</TableColumnHeader>
-				<TableColumnHeader cssOverrides={numberStyles}>
+				<TableColumnHeader dangerouslyOverrideCss={numberStyles}>
+					Base
+				</TableColumnHeader>
+				<TableColumnHeader dangerouslyOverrideCss={numberStyles}>
 					Current
 				</TableColumnHeader>
 				{!compact && <TableColumnHeader>Updated</TableColumnHeader>}
