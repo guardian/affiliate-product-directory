@@ -111,7 +111,15 @@ export class SkimlinksPriceProvider extends PriceProvider {
 			}
 
 			await registerMetric('SkimlinksProductsFetched', batch.length);
-			return SkimlinksProductsResponseSchema.parse(await response.json());
+			const parsedResponse = SkimlinksProductsResponseSchema.parse(
+				await response.json(),
+			);
+			for (const [retailerUrl, matches] of Object.entries(
+				parsedResponse.results,
+			)) {
+				console.log('Skimlinks result: ', { region, retailerUrl, matches });
+			}
+			return parsedResponse;
 		});
 
 		return results;

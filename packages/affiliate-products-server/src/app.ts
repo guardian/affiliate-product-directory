@@ -338,6 +338,7 @@ export function createApp({
 
 	// The products in a draft that Composer has sent to the embed, with their prices.
 	app.post('/api/embed/products', async (req, res) => {
+		console.log('Embed request from user: ', res.locals.user);
 		const result = await embedProducts(
 			req.body,
 			(urls) => dynamoService.getProductsByUrl(urls),
