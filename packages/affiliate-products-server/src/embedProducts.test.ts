@@ -35,6 +35,7 @@ describe('embedProducts', () => {
 
 		const result = await embedProducts(
 			draftUrls,
+			'local.user@guardian.co.uk',
 			getProductsByUrl,
 			noPreviewPrices,
 		);
@@ -79,6 +80,7 @@ describe('embedProducts', () => {
 
 		const result = await embedProducts(
 			draftUrls,
+			'local.user@guardian.co.uk',
 			pricingTable([]),
 			getPreviewPrices,
 		);
@@ -105,6 +107,7 @@ describe('embedProducts', () => {
 
 		await embedProducts(
 			{ region: 'US', urls: [amazonUrl] },
+			'local.user@guardian.co.uk',
 			pricingTable([]),
 			getPreviewPrices,
 		);
@@ -119,6 +122,7 @@ describe('embedProducts', () => {
 
 		const result = await embedProducts(
 			{ region: 'GB', urls: [] },
+			'local.user@guardian.co.uk',
 			getProductsByUrl,
 			noPreviewPrices,
 		);
@@ -149,6 +153,7 @@ describe('embedProducts', () => {
 
 		const result = await embedProducts(
 			{ region: 'GB', urls: [skimlinksUrl] },
+			'local.user@guardian.co.uk',
 			getProductsByUrl,
 			noPreviewPrices,
 		);
@@ -176,6 +181,7 @@ describe('embedProducts', () => {
 	])('rejects a request with %s', async (_name, request) => {
 		const result = await embedProducts(
 			request,
+			'local.user@guardian.co.uk',
 			pricingTable([]),
 			noPreviewPrices,
 		);

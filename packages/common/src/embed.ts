@@ -44,6 +44,7 @@ export type ComposerContentMessage = z.infer<
 export const EmbedProductsRequestSchema = z.object({
 	region: z.enum(['GB', 'US']),
 	urls: z.array(z.string()),
+	composerId: z.string(),
 });
 
 export type EmbedProductsRequest = z.infer<typeof EmbedProductsRequestSchema>;

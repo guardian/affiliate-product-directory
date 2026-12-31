@@ -15,6 +15,7 @@ type Result =
  */
 export const embedProducts = async (
 	request: unknown,
+	userEmail: string,
 	getProductsByUrl: (urls: string[]) => Promise<StoredProduct[]>,
 	getPreviewPrices: (products: StoredProduct[]) => Promise<StoredProduct[]>,
 ): Promise<Result> => {
@@ -23,7 +24,7 @@ export const embedProducts = async (
 		return { ok: false, error: message.error.message };
 	}
 
-	const { region, urls } = message.data;
+	const { region, urls, composerId } = message.data;
 
 	// Map incoming URLs to their retail URLs (extract if they're Skimlinks URLs)
 	const urlMapping = new Map<string, string>(
@@ -54,6 +55,17 @@ export const embedProducts = async (
 	const prices = await createProductPrices(() =>
 		Promise.resolve([...stored, ...previewed]),
 	)(retailUrls);
+	console.log('Embed products summary:', {
+		region,
+		requested: urls.length,
+		uniqueRetailUrls: new Set(retailUrls).size,
+		storedRecords: stored.length,
+		missingUrls: missingRetailUrls.length,
+		previewRecords: previewed.length,
+		pricedRetailUrls: prices.size,
+		composerId,
+		userEmail,
+	});
 	return {
 		ok: true,
 		body: {
