@@ -11,7 +11,11 @@ const pricingTable = (products: StoredProduct[]) =>
 		Promise.resolve(products),
 	);
 
-const draftUrls = { region: 'GB', urls: [amazonUrl, johnLewisUrl, argosUrl] };
+const draftUrls = {
+	region: 'GB',
+	urls: [amazonUrl, johnLewisUrl, argosUrl],
+	composerId: 'test-id',
+};
 
 const noPreviewPrices = jest.fn<
 	(products: StoredProduct[]) => Promise<StoredProduct[]>
@@ -106,7 +110,7 @@ describe('embedProducts', () => {
 		>(() => Promise.resolve([]));
 
 		await embedProducts(
-			{ region: 'US', urls: [amazonUrl] },
+			{ region: 'US', urls: [amazonUrl], composerId: 'test-id' },
 			'local.user@guardian.co.uk',
 			pricingTable([]),
 			getPreviewPrices,
@@ -121,7 +125,7 @@ describe('embedProducts', () => {
 		const getProductsByUrl = pricingTable([]);
 
 		const result = await embedProducts(
-			{ region: 'GB', urls: [] },
+			{ region: 'GB', urls: [], composerId: 'test-id' },
 			'local.user@guardian.co.uk',
 			getProductsByUrl,
 			noPreviewPrices,
@@ -152,7 +156,7 @@ describe('embedProducts', () => {
 		});
 
 		const result = await embedProducts(
-			{ region: 'GB', urls: [skimlinksUrl] },
+			{ region: 'GB', urls: [skimlinksUrl], composerId: 'test-id' },
 			'local.user@guardian.co.uk',
 			getProductsByUrl,
 			noPreviewPrices,
@@ -175,8 +179,12 @@ describe('embedProducts', () => {
 	});
 
 	it.each([
-		['an unknown region', { region: 'FR', urls: [amazonUrl] }],
-		['no URLs', { region: 'GB' }],
+		[
+			'an unknown region',
+			{ region: 'FR', urls: [amazonUrl], composerId: 'test-id' },
+		],
+		['no composerId', { region: 'GB', urls: [amazonUrl] }],
+		['no URLs', { region: 'GB', composerId: 'test-id' }],
 		['nothing', undefined],
 	])('rejects a request with %s', async (_name, request) => {
 		const result = await embedProducts(
