@@ -345,6 +345,9 @@ export function createApp({
 			(products) => productsUpdater.getPreviewPrices(products),
 		);
 		if (!result.ok) {
+			console.log(
+				`Error serving embed to user ${res.locals.user}, error: ${result.error}`,
+			);
 			return res.status(400).json({ error: result.error });
 		}
 		return res.json(result.body);
