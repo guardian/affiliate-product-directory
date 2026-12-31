@@ -981,7 +981,7 @@ describe('createApp', () => {
 
 			const response = await request(app())
 				.post('/api/embed/products')
-				.send({ region: 'GB', urls: [amazonUrl] });
+				.send({ region: 'GB', urls: [amazonUrl], composerId: 'test-id' });
 
 			expect(response.status).toBe(200);
 			expect(mockAmazonRefreshPrices).toHaveBeenCalledWith([
@@ -1016,7 +1016,7 @@ describe('createApp', () => {
 				),
 			)
 				.post('/api/embed/products')
-				.send({ region: 'GB', urls: [argosUrl] });
+				.send({ region: 'GB', urls: [argosUrl], composerId: 'test-id' });
 
 			expect(response.status).toBe(200);
 			const body = EmbedProductsResponseSchema.parse(response.body);
@@ -1026,9 +1026,11 @@ describe('createApp', () => {
 		});
 
 		it('rejects a message it can not read', async () => {
-			const response = await request(app())
-				.post('/api/embed/products')
-				.send({ region: 'GB', urls: 'https://www.amazon.co.uk' });
+			const response = await request(app()).post('/api/embed/products').send({
+				region: 'GB',
+				urls: 'https://www.amazon.co.uk',
+				composerId: 'test-id',
+			});
 
 			expect(response.status).toBe(400);
 		});
@@ -1036,7 +1038,7 @@ describe('createApp', () => {
 		it("tells a logged-out embed it isn't logged in", async () => {
 			const response = await request(app(loggedOut))
 				.post('/api/embed/products')
-				.send({ region: 'GB', urls: [] });
+				.send({ region: 'GB', urls: [], composerId: 'test-id' });
 
 			expect(response.status).toBe(401);
 		});

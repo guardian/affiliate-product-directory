@@ -68,7 +68,12 @@ export const fetchEmbedProducts = async (
 	// A draft with no links still sends one request, which checks the editor is logged in.
 	const batches = urls.length > 0 ? chunk(urls, embedRequestMaxUrls) : [[]];
 	const results = await Promise.all(
-		batches.map((batch) => fetchPrices({ region, urls: batch }, signal)),
+		batches.map((batch) =>
+			fetchPrices(
+				{ region, urls: batch, composerId: content.composerId },
+				signal,
+			),
+		),
 	);
 
 	const prices: EmbedProductsResponse['prices'] = {};

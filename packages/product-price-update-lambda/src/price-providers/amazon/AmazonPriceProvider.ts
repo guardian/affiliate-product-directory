@@ -155,6 +155,10 @@ export class AmazonPriceProvider extends PriceProvider {
 			await registerMetric('AmazonProductsFetched', asins.length);
 
 			const parsed = AmazonGetItemsResponseSchema.parse(await response.json());
+			console.log(
+				'Amazon GetItems response:',
+				JSON.stringify({ region, parsed }),
+			);
 			return parsed.itemsResult?.items ?? [];
 		});
 	}
